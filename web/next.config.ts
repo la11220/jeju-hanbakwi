@@ -11,6 +11,16 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // 첫 화면 주소(/)에서 시안(public/scene-jeju.html)을 보여 줍니다.
+  // 주소창은 / 그대로 두려고 이동(redirect)이 아니라 바꿔 읽기(rewrite)를 씁니다.
+  // beforeFiles: app/page.tsx 보다 먼저 적용해야 시안이 나옵니다.
+  async rewrites() {
+    return {
+      beforeFiles: [{ source: "/", destination: "/scene-jeju.html" }],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
 };
 
 export default nextConfig;
