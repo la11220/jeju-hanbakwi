@@ -294,7 +294,7 @@ footer .wrap{padding-block:20px 32px;color:var(--muted);font-size:.85rem;display
 <footer>
   <div class="wrap">
     <span>촬영지 정보는 언론 기사와 여행 매체에 소개된 내용을 바탕으로 한 예시예요. 방문 전 운영 여부를 꼭 확인하세요.</span>
-    <span>장소 사진의 출처는 <a href="https://www.visitjeju.net" target="_blank" rel="noopener noreferrer" style="color:inherit">비짓제주(제주관광공사)</a>이며, 저작권은 제주관광공사에 있어요. 사진을 누르면 원래 페이지로 가요. 사진 파일은 저장소에 올리지 않았어요.</span>
+    <span>장소 사진은 <a href="https://commons.wikimedia.org" target="_blank" rel="noopener noreferrer" style="color:inherit">위키미디어 공용</a>의 공개 라이선스(CC BY-SA · CC0 · 퍼블릭 도메인) 사진을 크기를 줄이고 3:2 로 잘라 썼어요(같은 라이선스를 따라요). 사진마다 저작자와 라이선스를 적었고, 누르면 원본 페이지로 가요. 알맞은 공개 사진이 없는 곳은 선 그림으로 두었어요.</span>
     <span>작품의 넷플릭스 제공 여부는 시기에 따라 바뀔 수 있어요. 《폭싹 속았수다》의 바닷가 마을 '도동리'는 경북 안동 세트장에서 찍어 제주 목록에서 뺐어요.</span>
   </div>
 </footer>
@@ -335,17 +335,21 @@ const SPOTS = [
   {id:15, name:"오조포구", work:"삼달리", scenery:"바다", area:"seogwipo-east", town:"성산읍 오조리", order:5, x:528, y:104, scene:"일출봉이 바라보이는 잔잔한 포구."}
 ];
 
-// 사진: 비짓제주(제주관광공사) 대표 이미지. [비짓제주 콘텐츠 ID, 비짓제주의 장소 이름]
-// 종달리 논길(4)과 오라동 청보리밭(7)은 비짓제주에 같은 장소가 없어 선 그림을 씁니다.
+// 사진: 위키미디어 공용의 공개 라이선스 사진. [위키미디어 파일 이름, 저작자, 라이선스]
+// CC BY·CC BY-SA 는 저작자와 라이선스를 밝혀야 해서 사진마다 출처를 붙입니다. 목록: docs/prototype/README.md
+// 그 장소를 찍은 공개 사진을 찾지 못한 곳(3·4·7·8·11·12·15)은 다른 곳 사진을 쓰지 않고 선 그림을 둡니다.
 const PHOTOS = {
-  1:["CONT_000000000500551","제주목 관아"], 2:["CONT_000000000500083","김녕해수욕장"], 3:["CNTS_300000000013112","세기알 해변"],
-  5:["CNTS_200000000007676","신창풍차해안도로"], 6:["CONT_000000000500143","도두봉"], 8:["CNTS_300000000013099","뿔소라공원"],
-  9:["CNTS_200000000014386","송악산둘레길"], 10:["CNTS_000000000018432","가파도"], 11:["CNTS_000000000000975","가시리 유채꽃길"],
-  12:["CONT_000000000500714","고성오일시장"], 13:["CONT_000000000500343","섭지코지"], 14:["CONT_000000000500349","성산일출봉"],
-  15:["CNTS_000000000020987","오조포구"]
+  1:["Jejumok-Gwana_01.JPG","Abasaa","퍼블릭 도메인"],
+  2:["김녕성세기해변.JPG","Bohyunlee","CC BY-SA 4.0"],
+  5:["Sinchang_Windmill_Coastal_Road_10.jpg","Grapesurgeon","CC BY-SA 4.0"],
+  6:["Dodubong_04.jpg","Grapesurgeon","CC BY-SA 4.0"],
+  9:["Songaksan.jpg","Lcarrion88","CC BY-SA 4.0"],
+  10:["Gapado_scenery.JPG","Naturehead","CC BY-SA 3.0"],
+  13:["Seopjikoji.jpg","Lcarrion88","CC BY-SA 4.0"],
+  14:["Seongsan_Ilchulbong_01.jpg","Bernard Gagnon","CC0"]
 };
-const vjUrl = id => `https://www.visitjeju.net/kr/detail/view?contentsid=${PHOTOS[id][0]}`;
-const credit = id => `<a class="credit" href="${vjUrl(id)}" target="_blank" rel="noopener noreferrer">사진: 비짓제주 · ${PHOTOS[id][1]}</a>`;
+const photoUrl = id => "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(PHOTOS[id][0]);
+const credit = id => `<a class="credit" href="${photoUrl(id)}" target="_blank" rel="noopener noreferrer">사진: ${PHOTOS[id][1]} · ${PHOTOS[id][2]}</a>`;
 
 const $ = s => document.querySelector(s);
 const state = {view:"scenery", scenery:"바다", work:"전체", area:"seogwipo-east", saved:new Set()};
@@ -396,7 +400,7 @@ function card(s){
   const c = s.scenery ? SCENERY[s.scenery] : "tangerine";
   return `<article class="card" style="--c:var(--${c});--cs:var(--${c}-soft)">
     <div class="art"><svg aria-hidden="true"><use href="#sc-${kind}"/></svg>${PHOTOS[s.id]
-      ? `<img src="img/spot-${s.id}.webp" alt="${PHOTOS[s.id][1]} 풍경 사진" loading="lazy" width="480" height="320" onerror="this.parentElement.classList.add('nophoto')">${credit(s.id)}`
+      ? `<img src="img/spot-${s.id}.webp" alt="${s.name} 풍경 사진" loading="lazy" width="480" height="320" onerror="this.parentElement.classList.add('nophoto')">${credit(s.id)}`
       : ""}<span class="kind">${kind}</span></div>
     <div class="body">
       <span class="work">《${WORKS[s.work].name}》</span>
@@ -434,7 +438,7 @@ function renderRoute(){
       <div><span class="label">STEP ${i+1} · ${s.town}</span>
         <div class="row"><h3>${s.name}</h3>${heart(s.id)}</div>
         <p>${s.scene}</p><span class="work">《${WORKS[s.work].name}》</span>
-        ${PHOTOS[s.id] ? `<figure class="shot"><img src="img/spot-${s.id}.webp" alt="${PHOTOS[s.id][1]} 풍경 사진" loading="lazy" width="480" height="320" onerror="this.parentElement.hidden=true"><figcaption>${credit(s.id)}</figcaption></figure>` : ""}</div></li>`).join("");
+        ${PHOTOS[s.id] ? `<figure class="shot"><img src="img/spot-${s.id}.webp" alt="${s.name} 풍경 사진" loading="lazy" width="480" height="320" onerror="this.parentElement.hidden=true"><figcaption>${credit(s.id)}</figcaption></figure>` : ""}</div></li>`).join("");
 }
 
 function setView(v, scroll){
