@@ -92,6 +92,8 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 /* 홈: 계절 그림 위의 귤복이 */
 .greet{position:relative;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;padding:28px 16px 18px;min-height:400px;background:var(--soft)}
 .greet .backdrop{position:absolute;inset:0;width:100%;height:100%}
+/* 계절 수채화. 그림이 있으면 그 위에 덮고, 못 불러오면 숨겨서 아래의 SVG 그림이 보이게 합니다 */
+.greet img.backdrop{object-fit:cover;object-position:50% var(--py,50%)}
 .greet .season{position:absolute;left:14px;top:14px;background:var(--bg);color:var(--ink);border-radius:999px;padding:2px 12px;font-size:.8rem;font-weight:700}
 .greet .speech{position:relative;background:var(--bg);border:2px solid var(--ink);border-radius:18px;padding:10px 22px 8px;transform:rotate(-2deg);margin-bottom:6px}
 .greet .speech::after{content:"";position:absolute;left:50%;bottom:-9px;width:14px;height:14px;background:var(--bg);border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateX(-50%) rotate(45deg)}
@@ -433,6 +435,7 @@ body[data-view="home"] footer{display:none}
   <section class="view" id="view-home" aria-label="홈">
     <div class="greet">
       <svg class="backdrop" id="seasonArt" role="img" viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice"></svg>
+      <img class="backdrop" id="seasonPhoto" alt="" hidden onerror="this.hidden=true">
       <span class="season" id="seasonTag"></span>
       <div class="speech"><span class="hand">내가 제주를 알려줄게.</span></div>
       <svg class="mascot" role="img" aria-label="감귤 캐릭터 귤복이"><use href="#gyul"/></svg>
@@ -976,10 +979,11 @@ function renderMy(){
 
 // 계절: 3~5월 봄, 6~8월 여름, 9~11월 가을, 12~2월 겨울. 주소에 ?season=summer 처럼 붙이면 그 계절로 볼 수 있어요.
 const SEASONS = {
-  spring:{name:"봄",   note:"유채꽃과 벚꽃이 피고, 성산일출봉 아래 들판이 노랗게 물들어요."},
-  summer:{name:"여름", note:"바다 물빛이 가장 맑고, 길가에 수국이 피어요."},
-  autumn:{name:"가을", note:"오름마다 억새가 은빛으로 흔들려요."},
-  winter:{name:"겨울", note:"한라산에 눈이 쌓이고, 동백꽃과 감귤이 한창이에요."}
+  // py: 가로로 긴 칸에 정사각형 그림을 채울 때 세로로 어디를 보여 줄지 (산·바다가 잘리지 않게)
+  spring:{name:"봄",   py:"30%", alt:"유채꽃밭과 벚꽃길 너머 성산일출봉", note:"유채꽃과 벚꽃이 피고, 성산일출봉 아래 들판이 노랗게 물들어요."},
+  summer:{name:"여름", py:"40%", alt:"수국이 핀 바닷가와 옥빛 바다", note:"바다 물빛이 가장 맑고, 길가에 수국이 피어요."},
+  autumn:{name:"가을", py:"30%", alt:"노을 진 오름과 억새, 귤나무", note:"오름마다 억새가 은빛으로 흔들려요."},
+  winter:{name:"겨울", py:"18%", alt:"눈 덮인 한라산과 초가집, 동백꽃과 돌하르방", note:"한라산에 눈이 쌓이고, 동백꽃과 감귤이 한창이에요."}
 };
 const seasonOf = month => ["winter","winter","spring","spring","spring","summer","summer","summer","autumn","autumn","autumn","winter"][month];
 function renderSeason(){
@@ -988,6 +992,13 @@ function renderSeason(){
   const month = new Date().getMonth(), key = SEASONS[q] ? q : seasonOf(month), se = SEASONS[key];
   $("#seasonArt").innerHTML = `<use href="#season-${key}"/>`;
   $("#seasonArt").setAttribute("aria-label", `${se.name} 제주 풍경 그림`);
+  // 계절 수채화(img/season-*.webp). 다 불러온 뒤에만 보여 줘서, 느린 곳에서도 빈칸 대신 SVG 그림이 먼저 보입니다.
+  const ph = $("#seasonPhoto");
+  ph.hidden = true;
+  ph.alt = `${se.name} 제주 — ${se.alt}`;
+  ph.style.setProperty("--py", se.py);
+  ph.onload = () => { ph.hidden = false; $("#seasonArt").setAttribute("aria-hidden", "true"); };
+  ph.src = `img/season-${key}.webp`;
   $("#seasonTag").textContent = SEASONS[q] ? `${se.name} 제주` : `${month+1}월 · ${se.name} 제주`;
   $("#seasonName").textContent = `지금 제주 · ${se.name}`;
   $("#seasonNote").textContent = se.note;
