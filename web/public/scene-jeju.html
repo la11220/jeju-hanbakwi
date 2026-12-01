@@ -178,11 +178,20 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .areas{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
 .area{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;text-align:left;font-weight:700;font-size:.9rem;display:flex;justify-content:space-between;gap:6px}
 .area span{font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
-.area[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+/* 선택된 지역은 색만이 아니라 테두리 굵기와 ✓ 표시로도 알 수 있게 합니다 */
+.area[aria-checked="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--soft)}
+.area[aria-checked="true"]::before{content:"✓";margin-right:4px}
+.area b{font-weight:inherit;margin-right:auto}
 .mapnote{margin:8px 2px 0;font-size:.78rem;color:var(--muted)}
 #routeMap .zone{cursor:pointer}
-.zone:focus-visible{outline:none}
-.zone:focus-visible path{stroke:var(--ink);stroke-width:3}
+/* 화면 읽기 프로그램에만 읽히는 글 */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* 코스 공유 */
+.share{display:flex;flex-wrap:wrap;gap:8px;margin:-10px 0 20px}
+.share button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:.88rem;font-weight:700}
+.share button:hover{border-color:var(--ink)}
+.share svg{width:16px;height:16px}
+.asof{font-size:.8rem;color:var(--muted);margin:0}
 
 .trip h2{font-size:1.6rem}
 .trip .sub{color:var(--muted);margin:4px 0 22px;font-size:.92rem}
@@ -438,14 +447,20 @@ body[data-view="home"] footer{display:none}
       <p class="sub">머무는 지역을 고르면 한 방향으로 도는 하루 코스를 보여 줘요.</p></div>
     <div class="route">
       <div class="mapcard">
-        <svg class="map" id="routeMap" viewBox="0 0 600 320" role="group" aria-label="제주 지역 고르기"></svg>
-        <div class="areas" id="areas"></div>
-        <p class="mapnote">지도 칸이나 아래 버튼으로 지역을 고르세요. 점의 위치는 대략이에요.</p>
+        <!-- 지도는 마우스로 누르는 그림이고, 키보드·화면 읽기 프로그램은 아래 지역 버튼(라디오 묶음) 하나로 고릅니다. 같은 선택지가 두 번 읽히지 않게 하려고요. -->
+        <svg class="map" id="routeMap" viewBox="0 0 600 320" role="img"></svg>
+        <div class="areas" id="areas" role="radiogroup" aria-label="지역 고르기"></div>
+        <p class="mapnote">지도 칸을 누르거나 아래 지역 버튼을 고르세요. 키보드는 Tab 으로 버튼에 온 뒤 ← → 키로 바꿔요. 점의 위치는 대략이에요.</p>
+        <p class="sr-only" id="routeStatus" role="status" aria-live="polite"></p>
       </div>
       <div class="trip">
         <span class="hand" id="tripHand"></span>
-        <h2 id="routeTitle"></h2>
+        <h2 id="routeTitle" tabindex="-1"></h2>
         <p class="sub" id="routeSub"></p>
+        <div class="share">
+          <button id="copyCourse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>코스 주소 복사</button>
+          <button id="shareCourse" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>공유하기</button>
+        </div>
         <div class="guide" id="guide"></div>
         <ol class="steps" id="steps"></ol>
         <div class="guide after" id="guideAfter"></div>
@@ -483,10 +498,11 @@ body[data-view="home"] footer{display:none}
 
 <footer>
   <div class="wrap">
+    <span><b id="asofFooter"></b></span>
     <span>촬영지 정보는 언론 기사와 여행 매체에 소개된 내용을 바탕으로 한 예시예요. 방문 전 운영 여부를 꼭 확인하세요.</span>
     <span>장소 사진은 <a href="https://commons.wikimedia.org" target="_blank" rel="noopener noreferrer" style="color:inherit">위키미디어 공용</a>의 공개 라이선스(CC BY-SA · CC0 · 퍼블릭 도메인) 사진을 크기를 줄이고 3:2 로 잘라 썼어요(같은 라이선스를 따라요). 사진마다 저작자와 라이선스를 적었고, 누르면 원본 페이지로 가요. 알맞은 공개 사진이 없는 곳은 선 그림으로 두었어요.</span>
     <span>회차는 비짓제주, 제주특별자치도 공식 블로그, 언론 기사에 적힌 것만 옮겼어요. 회차를 찾지 못한 곳은 '회차 확인 중'으로 두었어요.</span>
-    <span>코스의 추천 시각과 이동 시간은 대략이에요. 계절(해 뜨고 지는 시각), 물때, 배 시간표, 길 사정에 맞춰 바꿔 주세요.</span>
+    <span>코스의 이동 시간은 앞 장소(첫 단계는 출발 기준지)에서 오는 시간을 거리로 어림한 범위예요. 지도 앱으로 잰 값이 아니니 계절(해 뜨고 지는 시각), 주말 정체, 물때, 배 시간표에 맞춰 바꿔 주세요.</span>
     <span>작품의 넷플릭스 제공 여부는 시기에 따라 바뀔 수 있어요. 《폭싹 속았수다》의 바닷가 마을 '도동리'는 경북 안동 세트장에서 찍어 제주 목록에서 뺐어요.</span>
   </div>
 </footer>
@@ -525,7 +541,8 @@ const AREAS = {
 };
 // 지역별 하루 코스 안내 — why: 이 장소들을 고른 이유 / order: 순서를 정한 이유 / best: 추천 시간대
 // others: 같은 지역의 다른 촬영지(출처에 회차가 있는 곳)와 이번 코스에서 뺀 이유
-// times: 코스 순서대로의 추천 시각과 이동. 이동 시간은 차로 대략이고 길 사정에 따라 달라요.
+// start/end: 출발·도착 기준 / legs: [추천 시각, 이동 수단, 앞 장소(첫 단계는 출발지)에서 오는 시간 범위, 메모]
+// 시간 범위는 거리로 어림한 추정값이에요(지도 앱 실측 아님). 계절·주말 정체에 따라 달라요.
 const GUIDE = {
   "jeju-west": {
     best:"오전 9시 출발 → 오후 5시 무렵 원도심에서 마무리",
@@ -534,7 +551,8 @@ const GUIDE = {
     tipEnd:"노을을 보고 싶다면 순서를 거꾸로 해서 신창 풍차해안도로에서 일몰로 끝내도 좋아요.",
     others:[["한림항","블루스 1화 · 폭싹 14화"],["금능포구","폭싹 14화"],["생이기정","폭싹 12화"]],
     othersWhy:"한림·한경 해안은 볼 곳이 많아 하루에 다 넣으면 이동만 길어져요. 서쪽 바다 코스로 하루를 따로 잡는 걸 추천해요.",
-    times:[["09:00","출발 · 오전 순광"],["10:30","차로 약 50분"],["12:30","점심 뒤 · 차로 약 15분"],["15:30","차로 약 15분"]]
+    start:"제주 시내(공항 근처)", end:"제주시 원도심 — 공항까지 차량 15~25분",
+    legs:[["09:00","차량","50~70분","오전 순광"],["10:30","차량","40~55분",""],["12:30","차량","15~25분","점심 뒤"],["15:30","차량","15~20분",""]]
   },
   "jeju-east": {
     best:"오전 10시~오후 2시 바다, 늦은 오후 논길",
@@ -543,7 +561,8 @@ const GUIDE = {
     tipEnd:"김녕 바다는 썰물 때 얕은 물이 넓게 드러나 사진이 더 예뻐요. 물때표를 보고 가세요.",
     others:[["평대리 팽나무","삼달리 3화"],["해녀박물관","폭싹 16화"],["비밀의숲","삼달리 10화"]],
     othersWhy:"평대리·해녀박물관은 길목이라 시간이 남으면 들르기 좋고, 비밀의숲은 내륙이라 해안 코스에서 뺐어요.",
-    times:[["10:00","바다 물빛이 맑아지는 시간"],["11:00","걸어서 약 10분"],["15:30","점심 뒤 · 차로 약 25분"]]
+    start:"제주 시내(공항 근처)", end:"종달리 — 제주 시내까지 차량 50~65분, 성산까지 15~20분",
+    legs:[["10:00","차량","40~55분","바다 물빛이 맑아지는 시간"],["11:00","도보","5~15분",""],["15:30","차량","20~30분","점심 뒤"]]
   },
   "seogwipo-west": {
     best:"오전 바다 전망 → 오후 가파도 (배 시간 먼저 확인)",
@@ -552,7 +571,8 @@ const GUIDE = {
     tipEnd:"가파도 배는 계절·날씨에 따라 시간표가 바뀌고 바람이 세면 쉬어요. 돌아오는 마지막 배 시간을 꼭 확인하세요.",
     others:[["신도포구","삼달리 7화"],["영락리 해안도로","폭싹 11화"],["군산오름","폭싹 15화 · 삼달리 7화"]],
     othersWhy:"신도포구·영락리 해안도로는 첫 장소 근처라 함께 들르기 좋고, 군산오름은 중문 쪽이라 동선이 갈라져 뺐어요.",
-    times:[["09:00","잔잔한 오전 바다"],["11:00","차로 약 25분"],["13:30","운진항에서 배 약 15분"]]
+    start:"서귀포 시내", end:"가파도 → 운진항(배) — 서귀포 시내까지 차량 45~60분",
+    legs:[["09:00","차량","45~60분","잔잔한 오전 바다"],["11:00","차량","20~30분",""],["13:30","차량+배","차량 5~10분, 배 10~20분","운진항에서 배"]]
   },
   "seogwipo-east": {
     best:"이른 아침 들판 → 오전 장터 → 해 질 녘 성산 일대",
@@ -561,7 +581,8 @@ const GUIDE = {
     tipEnd:"고성오일시장은 날짜 끝자리로 장이 서는 날이 정해져 있어요. 장날을 확인하고, 오조포구의 일출봉 반영은 바람 없는 다음 날 이른 아침에 다시 보면 더 좋아요.",
     others:[["광치기해변","삼달리 8화"]],
     othersWhy:"광치기해변은 성산일출봉 바로 앞이라 일출봉에서 사진 찍는 자리로 함께 들르면 돼요(사진 팁 참고).",
-    times:[["08:00","사람 적은 이른 아침"],["10:00","장터가 활기찬 오전 · 차로 약 30분"],["12:30","점심 뒤 · 차로 약 10분"],["15:00","차로 약 15분"],["17:30","노을 무렵 · 차로 약 5분"]]
+    start:"서귀포 시내", end:"오조포구 — 성산 숙소 추천, 서귀포 시내까지 차량 60~75분",
+    legs:[["08:00","차량","35~50분","사람 적은 이른 아침"],["10:00","차량","30~40분","장터가 활기찬 오전"],["12:30","차량","10~15분","점심 뒤"],["15:00","차량","10~15분",""],["17:30","차량","5~10분","노을 무렵"]]
   }
 };
 const SCENERY = {"바다":"sea","산":"oreum","들":"field"};
@@ -657,8 +678,9 @@ function drawMap(svg, focus){
   const zones = Object.entries(AREAS).map(([k,a]) => {
     const on = focus===k;
     const fill = focus ? (on ? `var(--${a.c}-soft)` : "transparent") : "transparent";
-    return `<g class="zone" data-area="${k}" ${focus? `tabindex="0" role="button" aria-label="${a.name}" aria-pressed="${on}"`:""}>
-      <path d="M${a.x} ${a.y}h${a.w}v${a.h}h-${a.w}z" fill="${fill}"/>
+    // 선택된 칸은 색에 더해 굵은 안쪽 테두리로도 표시합니다(색을 구별하기 어려운 사람도 알아보게).
+    return `<g class="zone" data-area="${k}">
+      <path d="M${a.x} ${a.y}h${a.w}v${a.h}h-${a.w}z" fill="${fill}" ${on ? `stroke="var(--ink)" stroke-width="4"` : ""}/>
       <text x="${a.lx}" y="${a.ly}" text-anchor="middle" font-size="15" font-weight="${on?800:500}" fill="var(--${on?"ink":"muted"})">${a.name}</text></g>`;
   }).join("");
   const routes = Object.keys(AREAS).filter(k => !focus || k===focus).map(k => {
@@ -816,29 +838,78 @@ function renderScenery(){
     : empty(`《${WORKS[state.work]?.name}》에는 '${state.scenery}' 촬영지가 아직 등록되지 않았어요.`);
 }
 
-function renderRoute(){
+// 정보 기준일 — 회차·코스·시간 안내를 마지막으로 살펴본 날
+const INFO_DATE = "2026년 12월 1일";
+
+// 이동 줄: "앞 장소 → 이 장소 · 차량 15~25분 (추정)". 서버에서 촬영지가 늘어 코스 길이가 안내와 다르면 시간을 숨깁니다.
+function legLine(g, list, i){
+  const leg = g.legs[i];
+  if (!leg || g.legs.length !== list.length) return {at:"", text:""};
+  const from = i===0 ? g.start : list[i-1].name;
+  const memo = leg[3] ? ` · ${leg[3]}` : "";
+  return {at:leg[0], text:`${from} → ${list[i].name} · ${leg[1]} ${leg[2]} (추정)${memo}`};
+}
+
+function renderRoute(focusArea){
+  const a = AREAS[state.area], list = inArea(state.area), g = GUIDE[state.area];
   drawMap($("#routeMap"), state.area);
-  $("#areas").innerHTML = Object.entries(AREAS).map(([k,a]) =>
-    `<button class="area" data-area="${k}" aria-pressed="${k===state.area}">${a.name}<span>${inArea(k).length}곳</span></button>`).join("");
-  const a = AREAS[state.area], list = inArea(state.area);
+  $("#routeMap").setAttribute("aria-label",
+    `제주 지도. ${a.name} 코스: ${list.map((s,i) => `${i+1}. ${s.name}`).join(", ")}`);
+  // 라디오 묶음: 선택된 버튼만 Tab 으로 들어오고(roving tabindex), ← → 로 옮겨 다닙니다.
+  $("#areas").innerHTML = Object.entries(AREAS).map(([k,x]) => {
+    const on = k===state.area, n = inArea(k).length;
+    return `<button class="area" role="radio" data-area="${k}" aria-checked="${on}" tabindex="${on ? 0 : -1}"
+      aria-label="${x.name} (${x.hint}) 촬영지 ${n}곳"><b>${x.name}</b><span>${n}곳</span></button>`;
+  }).join("");
+  if (focusArea) $(`#areas [data-area="${state.area}"]`).focus();   // 다시 그려도 키보드 위치를 잃지 않게
   $("#tripHand").textContent = a.hint;
   $("#routeTitle").textContent = `${a.name} 하루 코스`;
-  const g = GUIDE[state.area];
-  $("#routeSub").textContent = `촬영지 ${list.length}곳 · 한 방향으로 도는 순서`;
+  $("#routeSub").textContent = `촬영지 ${list.length}곳 · 출발 기준 ${g.start} · 정보 기준일 ${INFO_DATE}`;
+  $("#shareCourse").hidden = !navigator.share;
+  // 주소에 지역을 넣어 두면 그대로 복사·공유해 같은 코스를 열 수 있어요. (#route/서귀포시-동쪽 처럼)
+  const hash = `#route/${state.area}`;
+  if (state.view==="route" && location.hash !== hash) history.replaceState(null, "", hash);
   $("#guide").innerHTML = `<div class="best"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>추천 시간대 · ${g.best}</div>
     <div><h4>왜 이 ${list.length}곳인가요?</h4><p>${g.why}</p></div>
     <div><h4>왜 이 순서인가요?</h4><p>${g.order}</p></div>`;
   $("#guideAfter").innerHTML = `<div><h4>같은 지역의 다른 촬영지</h4>
       <ul>${g.others.map(([n,w]) => `<li>${n}<small>${w}</small></li>`).join("")}</ul></div>
-    <p>${g.othersWhy}</p><p><b>알아 두세요</b> ${g.tipEnd}</p>`;
-  $("#steps").innerHTML = list.map((s,i) => `<li class="step">
+    <p><b>코스 끝</b> ${g.end}</p>
+    <p>${g.othersWhy}</p><p><b>알아 두세요</b> ${g.tipEnd}</p>
+    <p class="asof">정보 기준일 ${INFO_DATE} · 이동 시간은 지도 앱 실측이 아닌 추정 범위예요.</p>`;
+  $("#steps").innerHTML = list.map((s,i) => { const leg = legLine(g, list, i); return `<li class="step">
       <span class="dot">${i+1}</span>
-      <div><span class="label">STEP ${i+1} · <span class="time">${g.times[i]?.[0] ?? ""}</span> · ${s.town}</span>
-        <span class="move">${g.times[i]?.[1] ?? ""}</span>
+      <div><span class="label">STEP ${i+1}${leg.at ? ` · <span class="time">${leg.at}</span>` : ""} · ${s.town}</span>
+        <span class="move">${leg.text}</span>
         <div class="row"><h3>${s.name}</h3>${acts(s)}</div>
         <p>${s.scene}</p><span class="work">《${WORKS[s.work].name}》</span>${epBadge(s)}
         ${tipBox(s)}
-        ${s.photo ? `<figure class="shot"><img src="${s.photo.url}" alt="${s.name} 풍경 사진" loading="lazy" width="480" height="320" onerror="this.parentElement.hidden=true"><figcaption>${credit(s)}</figcaption></figure>` : ""}</div></li>`).join("");
+        ${s.photo ? `<figure class="shot"><img src="${s.photo.url}" alt="${s.name} 풍경 사진" loading="lazy" width="480" height="320" onerror="this.parentElement.hidden=true"><figcaption>${credit(s)}</figcaption></figure>` : ""}</div></li>`; }).join("");
+}
+
+function selectArea(k, fromKeyboard){
+  if (!AREAS[k]) return;
+  state.area = k;
+  renderRoute(fromKeyboard);
+  $("#routeStatus").textContent = `${AREAS[k].name} 코스를 골랐어요. 촬영지 ${inArea(k).length}곳.`;
+}
+
+// 코스 주소 복사: 클립보드 기능이 막힌 곳(오래된 브라우저, http)에서는 숨은 입력칸으로 한 번 더 시도합니다.
+async function copyCourse(){
+  const url = location.href;
+  let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; } catch (e) {
+    try {
+      const t = document.createElement("textarea");
+      t.value = url; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.appendChild(t); t.select(); ok = document.execCommand("copy"); t.remove();
+    } catch (e2) {}
+  }
+  toast(ok ? `${AREAS[state.area].name} 코스 주소를 복사했어요.` : "복사하지 못했어요. 주소창의 주소를 직접 복사해 주세요.");
+}
+async function shareCourse(){
+  try { await navigator.share({title:`장면 따라 제주 · ${AREAS[state.area].name} 하루 코스`, url:location.href}); }
+  catch (e) { /* 사용자가 공유 창을 닫은 경우 — 아무것도 하지 않아요 */ }
 }
 
 function renderWorks(){
@@ -903,7 +974,7 @@ function setView(v, keepScroll){
   else if (v==="route") renderRoute();
   else if (v==="scenery") renderScenery();
   else if (v==="my") renderMy();
-  const hash = v==="home" ? "" : "#"+v;
+  const hash = v==="home" ? "" : v==="route" ? `#route/${state.area}` : "#"+v;
   if (location.hash !== hash) history.replaceState(null, "", hash || location.pathname + location.search);
   if (!keepScroll) window.scrollTo(0, 0);
 }
@@ -931,15 +1002,29 @@ document.addEventListener("click", e => {
   }
   else if (t.dataset.reset) { state.work = "전체"; renderScenery(); }
   else if (t.dataset.course) { state.area = t.dataset.course; setView("route"); }
-  else if (t.dataset.area && t.closest("#routeMap,#areas")) { state.area = t.dataset.area; renderRoute(); }
+  else if (t.dataset.area && t.closest("#routeMap,#areas")) selectArea(t.dataset.area, false);
+  else if (t.id==="copyCourse") copyCourse();
+  else if (t.id==="shareCourse") shareCourse();
   else if (t.dataset.heart) toggleMark("liked", +t.dataset.heart);
   else if (t.dataset.mark) toggleMark("marked", +t.dataset.mark);
 });
+// 지역 라디오 묶음: ← → ↑ ↓ 로 옆 지역, Home/End 로 처음·끝 지역
 document.addEventListener("keydown", e => {
-  const z = e.target.closest && e.target.closest("#routeMap .zone");
-  if (z && (e.key==="Enter" || e.key===" ")) { e.preventDefault(); state.area = z.dataset.area; renderRoute(); }
+  const b = e.target.closest && e.target.closest("#areas [role=radio]");
+  if (!b) return;
+  const keys = Object.keys(AREAS), i = keys.indexOf(b.dataset.area);
+  const next = {ArrowRight:i+1, ArrowDown:i+1, ArrowLeft:i-1, ArrowUp:i-1, Home:0, End:keys.length-1}[e.key];
+  if (next === undefined) return;
+  e.preventDefault();
+  selectArea(keys[(next + keys.length) % keys.length], true);
 });
-window.addEventListener("hashchange", () => setView(location.hash.slice(1) || "home"));
+// 주소 읽기: #route/seogwipo-east 처럼 지역이 붙어 있으면 그 코스를 엽니다(공유한 주소로 들어온 경우).
+function openFromHash(){
+  const [v, k] = location.hash.slice(1).split("/");
+  if (v==="route" && AREAS[k]) state.area = k;
+  setView(v || "home");
+}
+window.addEventListener("hashchange", openFromHash);
 
 // 서버 데이터가 오면 다시 부릅니다. (작품 수·배지·지금 화면)
 function renderSummary(){
@@ -955,7 +1040,8 @@ Object.entries(SCENERY).forEach(([k,c]) => $("#sceneryBar").insertAdjacentHTML("
 renderSeason();
 setMyNote();
 renderSummary();
-setView(location.hash.slice(1) || "home");
+$("#asofFooter").textContent = `정보 기준일: ${INFO_DATE}`;
+openFromHash();
 
 // ---------- 서버 DB 의 촬영지로 바꾸기 ----------
 // 웹(Next.js)의 /scene-data 가 FastAPI 서버 → DB 에서 받아 온 촬영지를 줍니다.
