@@ -17,7 +17,8 @@ def test_spots_default_page(client):
     assert len(body["items"]) == 12
     assert body["total"] == 12
     first = body["items"][0]
-    assert set(first) == {"id", "title", "category", "area", "address", "lat", "lng", "image_url", "image_credit", "image_source_url", "overview", "one_liner", "theme_tags", "indoor"}
+    assert set(first) == {"id", "title", "category", "area", "address", "lat", "lng", "image_url", "image_credit", "image_source_url", "overview", "one_liner", "theme_tags", "indoor",
+                          "road_address", "hours", "closed_days", "fee", "parking", "visit_note", "visit_status", "visit_checked_on", "visit_sources"}
 
 
 def test_spots_paging(client):
@@ -38,3 +39,18 @@ def test_spot_detail_and_404(client):
     missing = client.get("/spots/9999")
     assert missing.status_code == 404
     assert "detail" in missing.json()
+
+
+def test_spot_visit_info(client):
+    """방문 정보: 확인한 곳은 값과 확인한 날·출처가, 아직 안 본 곳은 null 과 빈 목록이 나옵니다."""
+    checked = client.get("/spots/1").json()
+    assert checked["road_address"] == "제주특별자치도 제주시 관덕로 25"
+    assert checked["visit_status"] == "checked"
+    assert checked["visit_checked_on"] == "2026-12-01"
+    assert checked["visit_sources"] == ["https://example.org/jejumok"]
+
+    unknown = client.get("/spots/2").json()
+    assert unknown["hours"] is None
+    assert unknown["visit_status"] is None
+    assert unknown["visit_checked_on"] is None
+    assert unknown["visit_sources"] == []

@@ -37,6 +37,19 @@ SPOTS = [
     make_spot(12, "고성오일시장", "마을", "서귀포시 동쪽", ["우리들의 블루스", "마을"], False),
 ]
 
+# 1번만 방문 정보를 확인한 곳으로 둡니다. 나머지는 003 이전처럼 방문 정보 칸이 아예 없는 줄입니다.
+SPOTS[0].update({
+    "road_address": "제주특별자치도 제주시 관덕로 25",
+    "hours": "09:00~18:00",
+    "closed_days": "연중무휴",
+    "fee": "어른 1,500원",
+    "parking": "무료 주차",
+    "visit_note": None,
+    "visit_status": "checked",
+    "visit_checked_on": "2026-12-01",
+    "visit_sources": ["https://example.org/jejumok"],
+})
+
 
 class FakeRepo:
     def __init__(self):

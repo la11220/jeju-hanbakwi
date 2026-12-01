@@ -1,5 +1,5 @@
 -- seed_scene.sql — 내 주제 데이터: 넷플릭스·드라마 제주 촬영지 15곳
--- 001·002 다음에 실행합니다. (로컬 Docker 는 dev/docker-compose.yml 이 처음 켤 때 자동으로 넣습니다)
+-- 001·002·003 다음에 실행합니다. (로컬 Docker 는 dev/docker-compose.yml 이 처음 켤 때 자동으로 넣습니다)
 -- 내용은 시안 web/public/scene-jeju.html 의 SPOTS·WORKS·PHOTOS 를 옮긴 것입니다. 시안을 고치면 이 파일도 다시 만듭니다.
 --
 -- spots 테이블 칸을 이 주제에 맞춰 이렇게 씁니다. (테이블 모양은 그대로 둡니다)
@@ -34,3 +34,28 @@ on conflict (source, source_id) do update set
   lat = excluded.lat, lng = excluded.lng, image_url = excluded.image_url, image_credit = excluded.image_credit,
   image_source_url = excluded.image_source_url, overview = excluded.overview, one_liner = excluded.one_liner,
   theme_tags = excluded.theme_tags, indoor = excluded.indoor, updated_at = now();
+
+-- 방문 정보 (003_visit_info.sql 다음에 실행되어야 합니다)
+-- 2026-12-01 에 한국관광공사 관광정보(TourAPI)를 옮겨 실은 자료와 운항사·언론 자료로 확인했습니다.
+-- 공식 자료를 찾지 못한 곳은 needs_check 로 두고 이유를 visit_note 에 적습니다.
+update public.spots s set
+  road_address = v.road_address, hours = v.hours, closed_days = v.closed_days, fee = v.fee, parking = v.parking,
+  visit_note = v.visit_note, visit_status = v.visit_status, visit_checked_on = date '2026-12-01', visit_sources = v.visit_sources
+from (values
+  ('F01', '제주특별자치도 제주시 관덕로 25', '09:00~18:00 (야간 개장은 시기마다 달라요)', '연중무휴', '어른 1,500원 · 청소년 800원 · 어린이 400원', '무료 주차', null, 'checked', array['https://www.ktriptips.com/kor/tourspot/128641']::text[]),
+  ('F02', '제주특별자치도 제주시 구좌읍 구좌해안로 237', '상시 개방', '연중무휴', '무료', '주차 가능 (요금 표기 없음)', null, 'checked', array['https://www.ktriptips.com/kor/tourspot/129400']::text[]),
+  ('F03', '제주특별자치도 제주시 구좌읍 김녕리 1200-5', '상시 개방', '연중무휴', '무료', '주차 가능 (요금 표기 없음)', null, 'checked', array['https://www.ktriptips.com/kor/tourspot/3097814']::text[]),
+  ('F04', '제주특별자치도 제주시 구좌읍 종달리 일대', '상시 (마을길)', null, '무료', '전용 주차장 없음', '논길만 따로 소개한 공식 자료가 없어 종달리 마을 자료로 대신했어요. 주민이 쓰는 농로라 차는 들어가지 마세요.', 'needs_check', array['https://www.ktriptips.com/kor/tourspot/2779454']::text[]),
+  ('F05', '제주특별자치도 제주시 한경면 한경해안로 485 (신창리 1322-1)', '상시 개방', '연중무휴', null, '주차 가능 (요금 표기 없음)', null, 'checked', array['https://www.ktriptips.com/kor/tourspot/2663250']::text[]),
+  ('F06', '제주특별자치도 제주시 도두항길 4-17', '상시 개방 (상황에 따라 출입 통제)', '연중무휴', '무료', '주차 가능', null, 'checked', array['https://www.ktriptips.com/kor/tourspot/2738665']::text[]),
+  ('F07', '제주특별자치도 제주시 오라이동 산76 일대', '꽃 피는 시기에만 개방 (해마다 달라요)', null, '유료 (금액은 해마다 달라요)', '주차장 있음', '공식 자료를 찾지 못해 블로그 글로만 확인했어요. 12월에는 개방 기간이 아닐 가능성이 높아요.', 'needs_check', array['https://www.jeju.com/blog/jeju-oradong-buckwheat']::text[]),
+  ('F08', '제주특별자치도 서귀포시 대정읍 신도리 3125-5', '상시 개방', '연중무휴', '무료', '주차장 없음 (화장실도 없음)', '정식 이름은 "뿔소라공원"이에요. 돌고래를 보러 많이 찾는 곳이에요.', 'checked', array['https://www.ktriptips.com/kor/tourspot/4071128']::text[]),
+  ('F09', '제주특별자치도 서귀포시 대정읍 송악관광로 421-1', '상시 개방 (둘레길)', '연중무휴', '무료', '무료 주차', '정상부는 2027년 7월 31일까지 자연휴식년으로 출입 제한이에요. 2025년 9월 해안 절벽 일부가 무너졌다는 보도가 있어 통제 구간을 현장에서 확인하세요.', 'checked', array['https://www.ktriptips.com/kor/tourspot/3013283', 'https://www.ktriptips.com/kor/tourspot/126672', 'https://www.seoul.co.kr/news/society/accident/2025/09/23/20250923500142']::text[]),
+  ('F10', '제주특별자치도 서귀포시 대정읍 최남단해안로 120 (운진항)', '운진항에서 하루 여러 차례 배 (계절·날씨에 따라 바뀜)', '기상이 나쁘면 결항', '배삯은 운항사 누리집에서 확인', '운진항 주차 가능', '시간표와 예매는 운항사 누리집에서 확인하세요. 돌아오는 마지막 배를 꼭 확인하세요.', 'checked', array['https://www.ktriptips.com/kor/tourspot/2621914', 'https://wonderfulis.co.kr/boarding_guide/time/']::text[]),
+  ('F11', '제주특별자치도 서귀포시 표선면 녹산로 일대', '상시 (도로)', null, '무료', '전용 주차장 없음 (길가 주차 주의)', '자료의 마지막 갱신이 2024년이고 주소가 자료마다 달라 다시 확인이 필요해요.', 'needs_check', array['https://www.ktriptips.com/eng/tourspot/3079500']::text[]),
+  ('F12', '제주특별자치도 서귀포시 성산읍 고성오조로 93', '장날 08:00~14:00 무렵 (점포마다 달라요)', '장날(날짜 끝자리 4·9일)에만 열려요', '무료', '주차 가능 (요금 표기 없음)', null, 'checked', array['https://www.ktriptips.com/kor/shopping/132159']::text[]),
+  ('F13', '제주특별자치도 서귀포시 성산읍 섭지코지로 262', '상시 개방', '연중무휴', '무료', '주차 가능 (유료 여부 확인 못 함)', null, 'checked', array['https://www.ktriptips.com/kor/tourspot/127813']::text[]),
+  ('F14', '제주특별자치도 서귀포시 성산읍 일출로 284-12', '11~2월 06:00~18:00 · 3·4·9·10월 05:00~19:00 · 5~8월 04:30~20:00 (매표는 1시간 전 마감)', '매월 첫째 월요일 (공휴일이면 다음 날)', '어른 5,000원 · 청소년·어린이 2,500원', '무료 주차', null, 'checked', array['https://www.ktriptips.com/kor/tourspot/126435']::text[]),
+  ('F15', '제주특별자치도 서귀포시 성산읍 오조로80번길 47', '상시 개방', '연중무휴', '무료', '주차 가능 (요금 표기 없음)', null, 'checked', array['https://www.ktriptips.com/kor/tourspot/2742256']::text[])
+) as v(source_id, road_address, hours, closed_days, fee, parking, visit_note, visit_status, visit_sources)
+where s.source = 'scene' and s.source_id = v.source_id;

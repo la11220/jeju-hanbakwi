@@ -26,10 +26,25 @@
   "overview": "장면 설명. 사진 팁: 찍는 요령",
   "one_liner": "《폭싹 속았수다》 2화 촬영지",
   "theme_tags": ["폭싹 속았수다", "산"],
-  "indoor": false
+  "indoor": false,
+  "road_address": "제주특별자치도 서귀포시 성산읍 일출로 284-12",
+  "hours": "11~2월 06:00~18:00 · 3·4·9·10월 05:00~19:00 · 5~8월 04:30~20:00 (매표는 1시간 전 마감)",
+  "closed_days": "매월 첫째 월요일 (공휴일이면 다음 날)",
+  "fee": "어른 5,000원 · 청소년·어린이 2,500원",
+  "parking": "무료 주차장",
+  "visit_note": null,
+  "visit_status": "checked",
+  "visit_checked_on": "2026-12-01",
+  "visit_sources": ["https://www.ktriptips.com/kor/tourspot/126435"]
 }
 ```
 
+- **방문 정보**(`road_address` ~ `visit_sources`)는 촬영지를 "예시"에서 "확인된 정보"로 하나씩 바꾸기 위한 칸입니다. 모두 `null`(목록은 `[]`)일 수 있습니다.
+  - `road_address`: 찾아갈 실제 주소. (`address` 는 지역 표시용 짧은 주소로 그대로 둡니다)
+  - `hours` · `closed_days` · `fee` · `parking`: 운영 시간 · 휴무일 · 입장료 · 주차. 출처에 없으면 `null` → 화면은 "자료 없음".
+  - `visit_note`: 출입 통제, 계절 개방처럼 꼭 알아야 할 점.
+  - `visit_status`: `checked`(공공 자료로 확인함) · `needs_check`(공식 자료를 찾지 못해 확인이 더 필요함) · `null`(아직 살펴보지 않음).
+  - `visit_checked_on`: 마지막으로 확인한 날(`YYYY-MM-DD`). `visit_sources`: 확인에 쓴 자료 주소 목록.
 - `image_url` 은 `null` 일 수 있습니다(화면은 대체 그림을 보여 줍니다). 값이 있으면 항상 `http` 로 시작하는 완성된 주소입니다. 우리 서버에 있는 사진은 요청이 들어온 서버 주소가 앞에 붙어 옵니다(예: `http://localhost:8000/photos/S001.jpg`, 에뮬레이터에서는 `http://10.0.2.2:8000/photos/S001.jpg`).
 - `image_credit` 은 사진의 저작자와 라이선스입니다(예: `"홍길동 · CC BY-SA 4.0"`). 값이 있으면 **상세 화면의 사진 아래에 반드시 보여 줍니다.** `image_source_url` 이 있으면 그 글자를 원본 쪽으로 가는 링크로 만듭니다. 둘 다 `null` 일 수 있습니다.
 - 이 저장소의 주제는 **넷플릭스·드라마 제주 촬영지**입니다. 관광지 칸을 그대로 쓰되 뜻을 이렇게 맞춥니다.

@@ -1,5 +1,8 @@
 """주고받는 자료의 모양. docs/api.md 와 같아야 합니다."""
 
+from datetime import date
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 
@@ -18,6 +21,16 @@ class Spot(BaseModel):
     one_liner: str = ""
     theme_tags: list[str] = []
     indoor: bool = False
+    # 방문 정보 — 촬영지를 "예시"에서 "확인된 정보"로 바꾸기 위한 칸 (docs/api.md)
+    road_address: str | None = None
+    hours: str | None = None
+    closed_days: str | None = None
+    fee: str | None = None
+    parking: str | None = None
+    visit_note: str | None = None
+    visit_status: Literal["checked", "needs_check"] | None = None
+    visit_checked_on: date | None = None    # JSON 에서는 "2026-12-01" 처럼 나갑니다
+    visit_sources: list[str] = []
 
 
 class SpotList(BaseModel):
