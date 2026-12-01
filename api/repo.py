@@ -6,6 +6,7 @@
 다른 파일이 기대하는 함수는 아래가 전부입니다. 가짜 DB 도 이 이름과 모양만 맞추면 됩니다.
   list_spots(page, size) → (목록, 전체 개수)
   get_spot(spot_id) → 한 곳 또는 None
+  list_favorites(user_id) → 찜한 관광지 목록(최근에 찜한 순) / add_favorite / remove_favorite
 """
 
 from functools import lru_cache
@@ -38,6 +39,30 @@ class SupabaseRepo:
     def get_spot(self, spot_id: int):
         result = self.db.table("spots").select("*").eq("id", spot_id).limit(1).execute()
         return result.data[0] if result.data else None
+
+
+    # ---------- 찜 ----------
+    # 모든 질의에 user_id 조건을 붙입니다. 서버는 비밀 키로 접속해 RLS 를 건너뛰므로,
+    # "내 것만" 보이게 하는 책임은 이 조건에 있습니다.
+    def list_favorites(self, user_id: str):
+        """최근에 찜한 순으로 관광지를 돌려줍니다. favorites 와 연결된 spots 를 한 번에 가져옵니다."""
+        result = (
+            self.db.table("favorites")
+            .select("created_at, spots(*)")
+            .eq("user_id", user_id)
+            .order("created_at", desc=True)
+            .execute()
+        )
+        return [row["spots"] for row in result.data if row.get("spots")]
+
+    def add_favorite(self, user_id: str, spot_id: int) -> None:
+        """이미 찜했으면 그대로 둡니다. (같은 곳을 두 번 눌러도 한 줄)"""
+        self.db.table("favorites").upsert(
+            {"user_id": user_id, "spot_id": spot_id}, on_conflict="user_id,spot_id", ignore_duplicates=True
+        ).execute()
+
+    def remove_favorite(self, user_id: str, spot_id: int) -> None:
+        self.db.table("favorites").delete().eq("user_id", user_id).eq("spot_id", spot_id).execute()
 
 
 def get_repo() -> SupabaseRepo:

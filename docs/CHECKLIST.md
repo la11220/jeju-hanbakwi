@@ -209,6 +209,13 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | 서버 `ALLOWED_ORIGINS` | 비워 둠 | — 웹이 서버를 브라우저가 아니라 Next 서버(`/scene-data`)에서 부르므로 필요 없음 |
 | 구글 로그인 · Supabase 공개 키 | 넣지 않음 | ⏳ 이 화면은 로그인을 쓰지 않음. 로그인 기능을 붙일 때 설정 |
 
+## 하트를 서버 찜에 저장 — 익명 로그인 (2026-12-01)
+
+| 항목 | 상태 |
+|---|---|
+| 서버: 로그인 확인 `auth.py`(토큰 → Supabase `/auth/v1/user`), `GET /me`, `GET·POST /me/favorites`, `DELETE /me/favorites/{id}` | ✅ pytest 11건(새 6건: 401 두 가지, 내 정보, 추가·중복·목록 순서·삭제, 없는 관광지 404·0 은 422, 다른 사용자 찜 안 보임·못 지움) / ✅ 로컬 도커 DB 실측: 토큰 없음·틀림 401, 추가 201·중복 201·없는 곳 404, 최근 순 목록, 삭제 204 |
+| 로컬 도커 가짜 Supabase 에 익명 가입·토큰 새로 받기 흉내(`dev/nginx.conf`) | ✅ `POST /auth/v1/signup` 이 `local-dev-token` 을 돌려줌 |
+
 ## 확인하다 찾아 고친 것
 
 | 날짜 | 문제 | 원인과 수정 |

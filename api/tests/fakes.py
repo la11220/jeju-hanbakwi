@@ -41,6 +41,7 @@ SPOTS = [
 class FakeRepo:
     def __init__(self):
         self.spots = [dict(spot) for spot in SPOTS]
+        self.favorites = []  # [(user_id, spot_id)] 찜한 순서대로
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
@@ -48,3 +49,15 @@ class FakeRepo:
 
     def get_spot(self, spot_id):
         return next((s for s in self.spots if s["id"] == spot_id), None)
+
+    # ---------- 찜 (repo.SupabaseRepo 와 같은 모양) ----------
+    def list_favorites(self, user_id):
+        ids = [spot_id for uid, spot_id in reversed(self.favorites) if uid == user_id]   # 최근에 찜한 순
+        return [self.get_spot(spot_id) for spot_id in ids]
+
+    def add_favorite(self, user_id, spot_id):
+        if (user_id, spot_id) not in self.favorites:
+            self.favorites.append((user_id, spot_id))
+
+    def remove_favorite(self, user_id, spot_id):
+        self.favorites = [f for f in self.favorites if f != (user_id, spot_id)]

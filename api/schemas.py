@@ -31,3 +31,18 @@ class Meta(BaseModel):
     themes: list[str]
     areas: list[str]
     categories: list[str]
+
+
+class User(BaseModel):
+    """Supabase 가 토큰으로 확인해 준 사용자. 익명 로그인이면 email 이 없습니다."""
+    id: str
+    email: str | None = None
+
+
+class Me(BaseModel):
+    id: str
+    email: str | None = None
+
+
+class FavoriteIn(BaseModel):
+    spot_id: int = Field(ge=1)

@@ -8,9 +8,14 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import main  # noqa: E402
+import auth  # noqa: E402
 from config import settings  # noqa: E402
 from repo import get_repo  # noqa: E402
+from schemas import User  # noqa: E402
 from tests.fakes import FakeRepo  # noqa: E402
+
+# 테스트용 토큰 → 사용자. 진짜 Supabase 대신 이 표로 확인합니다. (익명 사용자처럼 email 없음)
+FAKE_USERS = {"token-a": User(id="user-a"), "token-b": User(id="user-b")}
 
 
 @pytest.fixture(autouse=True)
@@ -18,6 +23,7 @@ def no_real_keys(monkeypatch):
     """테스트는 진짜 Supabase 를 부르지 않습니다. (PC 에 키가 있어도 비웁니다)"""
     monkeypatch.setattr(settings, "supabase_url", "")
     monkeypatch.setattr(settings, "supabase_service_role_key", "")
+    monkeypatch.setattr(auth, "verify_token", lambda token: FAKE_USERS.get(token))
 
 
 @pytest.fixture
