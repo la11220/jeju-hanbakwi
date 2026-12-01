@@ -34,6 +34,7 @@ describe("toSceneSpot", () => {
       lat: 33.4581,
       lng: 126.9426,
       photo: { url: "https://example.org/a.jpg", credit: "Bernard Gagnon · CC0", source: "https://example.org/File:a.jpg" },
+      visit: { address: null, hours: null, closed: null, fee: null, parking: null, note: null, status: null, checkedOn: null, sources: [] },
     });
   });
 
@@ -53,5 +54,30 @@ describe("toSceneSpot", () => {
   it("시안이 모르는 작품·지역은 버립니다", () => {
     const list = toSceneSpots([base, { ...base, theme_tags: ["다른 작품"] }, { ...base, area: "동부" }]);
     expect(list).toHaveLength(1);
+  });
+  it("방문 정보를 옮기고, 출처는 http 주소만 남깁니다", () => {
+    const s = toSceneSpot({
+      ...base,
+      road_address: "제주특별자치도 서귀포시 성산읍 일출로 284-12",
+      hours: "06:00~18:00",
+      closed_days: "매월 첫째 월요일",
+      fee: "어른 5,000원",
+      parking: "무료 주차",
+      visit_note: null,
+      visit_status: "checked",
+      visit_checked_on: "2026-12-01",
+      visit_sources: ["https://example.org/a", "javascript:alert(1)"],
+    });
+    expect(s?.visit).toEqual({
+      address: "제주특별자치도 서귀포시 성산읍 일출로 284-12",
+      hours: "06:00~18:00",
+      closed: "매월 첫째 월요일",
+      fee: "어른 5,000원",
+      parking: "무료 주차",
+      note: null,
+      status: "checked",
+      checkedOn: "2026-12-01",
+      sources: ["https://example.org/a"],
+    });
   });
 });

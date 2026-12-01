@@ -15,6 +15,16 @@ export type Spot = {
   one_liner: string;
   theme_tags: string[];
   indoor: boolean;
+  // 방문 정보 (docs/api.md). 003 이전 DB 에는 칸이 없을 수 있어 모두 선택 칸입니다.
+  road_address?: string | null;
+  hours?: string | null;
+  closed_days?: string | null;
+  fee?: string | null;
+  parking?: string | null;
+  visit_note?: string | null;
+  visit_status?: "checked" | "needs_check" | null;
+  visit_checked_on?: string | null; // "2026-12-01"
+  visit_sources?: string[];
 };
 
 // GET /spots 의 응답 (docs/api.md)

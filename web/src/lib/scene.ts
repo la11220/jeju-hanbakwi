@@ -20,6 +20,19 @@ const TIP_MARK = " 사진 팁: ";
 
 export type ScenePhoto = { url: string; credit: string; source: string | null };
 
+// 방문 정보. status 가 null 이면 아직 살펴보지 않은 곳 → 화면은 "예시 · 확인 전"
+export type SceneVisit = {
+  address: string | null;
+  hours: string | null;
+  closed: string | null;
+  fee: string | null;
+  parking: string | null;
+  note: string | null;
+  status: "checked" | "needs_check" | null;
+  checkedOn: string | null;
+  sources: string[];
+};
+
 export type SceneSpot = {
   id: number; // 서버(DB)의 관광지 번호. 하트를 서버 찜에 저장할 때 씁니다.
   name: string;
@@ -33,6 +46,7 @@ export type SceneSpot = {
   lat: number | null;
   lng: number | null;
   photo: ScenePhoto | null;
+  visit: SceneVisit;
 };
 
 /** 시안이 알 수 없는 작품·지역이면 null (화면이 깨지지 않게 버립니다). */
@@ -61,6 +75,18 @@ export function toSceneSpot(spot: Spot): SceneSpot | null {
     photo: spot.image_url
       ? { url: spot.image_url, credit: spot.image_credit ?? "", source: spot.image_source_url }
       : null,
+    visit: {
+      address: spot.road_address ?? null,
+      hours: spot.hours ?? null,
+      closed: spot.closed_days ?? null,
+      fee: spot.fee ?? null,
+      parking: spot.parking ?? null,
+      note: spot.visit_note ?? null,
+      status: spot.visit_status ?? null,
+      checkedOn: spot.visit_checked_on ?? null,
+      // 화면에서 링크로 쓰므로 http(s) 주소만 넘깁니다.
+      sources: (spot.visit_sources ?? []).filter((u) => /^https?:\/\//.test(u)),
+    },
   };
 }
 

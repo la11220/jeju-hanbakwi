@@ -192,6 +192,22 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .share button:hover{border-color:var(--ink)}
 .share svg{width:16px;height:16px}
 .asof{font-size:.8rem;color:var(--muted);margin:0}
+/* 방문 정보 */
+.visit{margin-top:8px;border:1px solid var(--line);border-radius:8px;font-size:.85rem}
+.visit summary{cursor:pointer;padding:7px 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;list-style:none}
+.visit summary::-webkit-details-marker{display:none}
+.visit summary::after{content:"▾";margin-left:auto;color:var(--muted)}
+.visit[open] summary::after{content:"▴"}
+.vbadge{font-size:.72rem;font-weight:700;border-radius:5px;padding:0 7px}
+.vbadge.checked{background:var(--oreum-soft);color:var(--ink)}
+.vbadge.needs_check{background:var(--tangerine-soft);color:var(--ink)}
+.vbadge.none{background:var(--soft);color:var(--muted);font-weight:500}
+.visit dl{margin:0;padding:2px 10px 8px;display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:4px 10px}
+.visit dt{color:var(--muted)}
+.visit dd{margin:0;overflow-wrap:anywhere}
+.visit .vnote{margin:0 10px 8px;padding:6px 8px;border-radius:6px;background:var(--soft)}
+.visit .vsrc{margin:0 10px 8px;color:var(--muted);font-size:.78rem}
+.visit .vsrc a{color:inherit}
 
 .trip h2{font-size:1.6rem}
 .trip .sub{color:var(--muted);margin:4px 0 22px;font-size:.92rem}
@@ -499,7 +515,7 @@ body[data-view="home"] footer{display:none}
 <footer>
   <div class="wrap">
     <span><b id="asofFooter"></b></span>
-    <span>촬영지 정보는 언론 기사와 여행 매체에 소개된 내용을 바탕으로 한 예시예요. 방문 전 운영 여부를 꼭 확인하세요.</span>
+    <span>촬영 장면은 언론 기사와 여행 매체에 소개된 내용을 바탕으로 했어요. 장소의 주소·운영 시간·휴무·주차는 촬영지마다 '방문 정보'에 확인한 날과 자료를 함께 적었고, 공식 자료를 찾지 못한 곳은 '확인 필요'로 표시했어요. 방문 전 꼭 다시 확인하세요.</span>
     <span>장소 사진은 <a href="https://commons.wikimedia.org" target="_blank" rel="noopener noreferrer" style="color:inherit">위키미디어 공용</a>의 공개 라이선스(CC BY-SA · CC0 · 퍼블릭 도메인) 사진을 크기를 줄이고 3:2 로 잘라 썼어요(같은 라이선스를 따라요). 사진마다 저작자와 라이선스를 적었고, 누르면 원본 페이지로 가요. 알맞은 공개 사진이 없는 곳은 선 그림으로 두었어요.</span>
     <span>회차는 비짓제주, 제주특별자치도 공식 블로그, 언론 기사에 적힌 것만 옮겼어요. 회차를 찾지 못한 곳은 '회차 확인 중'으로 두었어요.</span>
     <span>코스의 이동 시간은 앞 장소(첫 단계는 출발 기준지)에서 오는 시간을 거리로 어림한 범위예요. 지도 앱으로 잰 값이 아니니 계절(해 뜨고 지는 시각), 주말 정체, 물때, 배 시간표에 맞춰 바꿔 주세요.</span>
@@ -578,7 +594,7 @@ const GUIDE = {
     best:"이른 아침 들판 → 오전 장터 → 해 질 녘 성산 일대",
     why:"촬영지가 가장 많이 모인 곳이라 다섯 곳을 넣었어요. 들판, 장터, 초원 언덕, 봉우리, 포구까지 서로 다른 풍경이 이어져요.",
     order:"가시리는 사람이 적은 이른 아침에 찍고, 오일장은 장이 활기찬 오전에 들러요. 이후 성산 쪽 세 곳은 서로 차로 10분 안팎이라 해안을 따라 북쪽으로 올라가며 차례로 보고, 오조포구에서 노을 진 일출봉으로 마무리해요.",
-    tipEnd:"고성오일시장은 날짜 끝자리로 장이 서는 날이 정해져 있어요. 장날을 확인하고, 오조포구의 일출봉 반영은 바람 없는 다음 날 이른 아침에 다시 보면 더 좋아요.",
+    tipEnd:"고성오일시장은 날짜 끝자리가 4·9인 날에만 장이 서요(4·9·14·19·24·29일). 오조포구의 일출봉 반영은 바람 없는 다음 날 이른 아침에 다시 보면 더 좋아요.",
     others:[["광치기해변","삼달리 8화"]],
     othersWhy:"광치기해변은 성산일출봉 바로 앞이라 일출봉에서 사진 찍는 자리로 함께 들르면 돼요(사진 팁 참고).",
     start:"서귀포 시내", end:"오조포구 — 성산 숙소 추천, 서귀포 시내까지 차량 60~75분",
@@ -806,6 +822,20 @@ async function syncLikes(){
 const epBadge = s => s.ep ? `<span class="ep">${s.ep}</span>` : `<span class="ep unknown">회차 확인 중</span>`;
 const tipBox = s => !s.tip ? "" : `<p class="tip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span><b>사진 팁</b>${s.tip}</span></p>`;
 
+// 방문 정보 상자: 확인한 곳은 "확인 · 날짜", 공식 자료가 부족한 곳은 "확인 필요", 서버에 없으면 "예시"
+const VISIT_LABEL = {checked:"방문 정보 확인", needs_check:"방문 정보 확인 필요"};
+function visitBox(s){
+  const v = s.visit;
+  if (!v || !v.status) return `<details class="visit"><summary>방문 정보 <span class="vbadge none">예시 · 확인 전</span></summary>
+    <p class="vnote">${v ? "아직 운영 여부·주소·주차를 확인하지 않은 곳이에요." : "서버에 연결되면 확인한 주소·운영 시간·주차 정보를 보여 드려요."} 방문 전 꼭 확인하세요.</p></details>`;
+  const row = (k, val) => `<dt>${k}</dt><dd>${val || "자료 없음"}</dd>`;
+  const src = v.sources.map((u,i) => `<a href="${u}" target="_blank" rel="noopener noreferrer">자료 ${i+1}</a>`).join(" · ");
+  return `<details class="visit"><summary>방문 정보 <span class="vbadge ${v.status}">${VISIT_LABEL[v.status]}${v.checkedOn ? ` · ${v.checkedOn}` : ""}</span></summary>
+    <dl>${row("주소", v.address)}${row("운영", v.hours)}${row("휴무", v.closed)}${row("입장료", v.fee)}${row("주차", v.parking)}</dl>
+    ${v.note ? `<p class="vnote">${v.note}</p>` : ""}
+    ${src ? `<p class="vsrc">확인한 자료: ${src}. 운영 정보는 바뀔 수 있어요.</p>` : ""}</details>`;
+}
+
 function card(s){
   const kind = s.scenery || "마을";
   const c = s.scenery ? SCENERY[s.scenery] : "tangerine";
@@ -818,6 +848,7 @@ function card(s){
       <h3>${s.name}</h3>
       <p>${s.scene}</p>
       ${tipBox(s)}
+      ${visitBox(s)}
       <button class="more" data-course="${s.area}">${AREAS[s.area].name} 코스에서 보기 →</button>
       <div class="foot"><span class="place">${AREAS[s.area].name} · ${s.town}</span>${acts(s)}</div>
     </div></article>`;
@@ -884,6 +915,7 @@ function renderRoute(focusArea){
         <div class="row"><h3>${s.name}</h3>${acts(s)}</div>
         <p>${s.scene}</p><span class="work">《${WORKS[s.work].name}》</span>${epBadge(s)}
         ${tipBox(s)}
+        ${visitBox(s)}
         ${s.photo ? `<figure class="shot"><img src="${s.photo.url}" alt="${s.name} 풍경 사진" loading="lazy" width="480" height="320" onerror="this.parentElement.hidden=true"><figcaption>${credit(s)}</figcaption></figure>` : ""}</div></li>`; }).join("");
 }
 
@@ -1050,6 +1082,12 @@ const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 // 지도에 자리가 정해지지 않은 새 촬영지는 위도·경도로 섬 그림 위의 대략 자리를 계산합니다.
 const toXY = (lat,lng) => ({x:Math.round(40 + (lng-126.15)/0.8*526), y:Math.round(56 + (33.57-lat)/0.46*214)});
 
+// 방문 정보는 서버 DB 에만 있습니다(화면에 따로 적어 두지 않아요). 글자는 모두 이스케이프해서 넣습니다.
+const escVisit = v => ({address:v.address ? esc(v.address) : null, hours:v.hours ? esc(v.hours) : null,
+  closed:v.closed ? esc(v.closed) : null, fee:v.fee ? esc(v.fee) : null, parking:v.parking ? esc(v.parking) : null,
+  note:v.note ? esc(v.note) : null, status:["checked","needs_check"].includes(v.status) ? v.status : null,
+  checkedOn:v.checkedOn ? esc(v.checkedOn) : null, sources:(v.sources || []).filter(u => /^https?:\/\//.test(u)).map(esc)});
+
 // 지도 위 자리(x,y)와 코스 순서는 화면에만 있는 값이라, 이름이 같은 촬영지에서 이어 받습니다.
 function mergeServer(list){
   let nextId = Math.max(...SPOTS.map(s => s.id)) + 1;
@@ -1059,7 +1097,8 @@ function mergeServer(list){
     return {id: local ? local.id : nextId++, sid: Number(it.id) || null, name:esc(it.name), work:it.work, ep: it.ep ? esc(it.ep) : null,
       scenery:it.scenery, area:it.area, town:esc(it.town), order: local ? local.order : 100 + pos.x, x:pos.x, y:pos.y,
       scene:esc(it.scene), tip:esc(it.tip),
-      photo: it.photo ? {url:esc(it.photo.url), credit:esc(it.photo.credit), source: it.photo.source ? esc(it.photo.source) : null} : null};
+      photo: it.photo ? {url:esc(it.photo.url), credit:esc(it.photo.credit), source: it.photo.source ? esc(it.photo.source) : null} : null,
+      visit: it.visit ? escVisit(it.visit) : null};
   });
 }
 
