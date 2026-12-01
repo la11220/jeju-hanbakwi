@@ -4,9 +4,9 @@
 def test_health_and_meta(client):
     assert client.get("/health").json() == {"status": "ok"}
     meta = client.get("/meta").json()
-    assert "바다" in meta["themes"]
-    assert meta["areas"] == ["제주시", "서귀포시", "동부", "서부"]
-    assert "쇼핑" in meta["categories"]
+    assert "폭싹 속았수다" in meta["themes"]
+    assert meta["areas"] == ["제주시 서쪽", "제주시 동쪽", "서귀포시 서쪽", "서귀포시 동쪽"]
+    assert meta["categories"] == ["바다", "산", "들", "마을"]
 
 
 # ---------------------------------------------------------------- 관광지
@@ -34,7 +34,7 @@ def test_spots_bad_query_is_rejected(client):
 
 
 def test_spot_detail_and_404(client):
-    assert client.get("/spots/1").json()["title"] == "성산일출봉"
+    assert client.get("/spots/1").json()["title"] == "제주목관아"
     missing = client.get("/spots/9999")
     assert missing.status_code == 404
     assert "detail" in missing.json()

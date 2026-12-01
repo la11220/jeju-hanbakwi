@@ -15,25 +15,29 @@
 {
   "id": 1,
   "title": "성산일출봉",
-  "category": "관광지",
-  "area": "동부",
-  "address": "제주특별자치도 서귀포시 성산읍 일출로 284-12",
+  "category": "산",
+  "area": "서귀포시 동쪽",
+  "address": "제주특별자치도 성산읍 성산리",
   "lat": 33.4581,
   "lng": 126.9426,
-  "image_url": null,
-  "image_credit": null,
-  "image_source_url": null,
-  "overview": "긴 소개 글",
-  "one_liner": "한 줄 소개",
-  "theme_tags": ["오름", "바다", "사진"],
+  "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Seongsan_Ilchulbong_01.jpg?width=640",
+  "image_credit": "Bernard Gagnon · CC0",
+  "image_source_url": "https://commons.wikimedia.org/wiki/File:Seongsan_Ilchulbong_01.jpg",
+  "overview": "장면 설명. 사진 팁: 찍는 요령",
+  "one_liner": "《폭싹 속았수다》 2화 촬영지",
+  "theme_tags": ["폭싹 속았수다", "산"],
   "indoor": false
 }
 ```
 
 - `image_url` 은 `null` 일 수 있습니다(화면은 대체 그림을 보여 줍니다). 값이 있으면 항상 `http` 로 시작하는 완성된 주소입니다. 우리 서버에 있는 사진은 요청이 들어온 서버 주소가 앞에 붙어 옵니다(예: `http://localhost:8000/photos/S001.jpg`, 에뮬레이터에서는 `http://10.0.2.2:8000/photos/S001.jpg`).
 - `image_credit` 은 사진의 저작자와 라이선스입니다(예: `"홍길동 · CC BY-SA 4.0"`). 값이 있으면 **상세 화면의 사진 아래에 반드시 보여 줍니다.** `image_source_url` 이 있으면 그 글자를 원본 쪽으로 가는 링크로 만듭니다. 둘 다 `null` 일 수 있습니다.
-- `category`: 관광지 · 문화시설 · 축제 · 레포츠 · 쇼핑 · 음식점
-- `area`: 제주시 · 서귀포시 · 동부 · 서부
+- 이 저장소의 주제는 **넷플릭스·드라마 제주 촬영지**입니다. 관광지 칸을 그대로 쓰되 뜻을 이렇게 맞춥니다.
+- `category`: 풍경 종류 — 바다 · 산 · 들 · 마을
+- `area`: 지도 구역 — 제주시 서쪽 · 제주시 동쪽 · 서귀포시 서쪽 · 서귀포시 동쪽
+- `theme_tags`: `[작품 이름, 풍경 종류]` (작품: 폭싹 속았수다 · 우리들의 블루스 · 웰컴투 삼달리)
+- `one_liner`: 《작품》 회차 / `overview`: 장면 설명 + 사진 팁
+- `lat`·`lng`: 지도에 핀을 찍을 정도의 대략 좌표입니다(정확한 촬영 지점이 아님)
 
 ### Itinerary (일정)
 
@@ -90,9 +94,9 @@
 
 ```json
 {
-  "themes": ["바다", "오름", "숲", "폭포", "박물관", "체험", "카페", "시장", "역사", "아이와", "사진", "드라이브"],
-  "areas": ["제주시", "서귀포시", "동부", "서부"],
-  "categories": ["관광지", "문화시설", "축제", "레포츠", "쇼핑", "음식점"]
+  "themes": ["폭싹 속았수다", "우리들의 블루스", "웰컴투 삼달리"],
+  "areas": ["제주시 서쪽", "제주시 동쪽", "서귀포시 서쪽", "서귀포시 동쪽"],
+  "categories": ["바다", "산", "들", "마을"]
 }
 ```
 
