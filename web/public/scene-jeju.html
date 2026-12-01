@@ -4,6 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>장면 따라 제주</title>
+<!-- 링크 미리 보기(카카오톡·메신저·SNS). 미리 보기 로봇은 상대 주소를 못 읽어서 배포 주소를 통째로 적습니다. -->
+<meta name="description" content="《폭싹 속았수다》《우리들의 블루스》《웰컴투 삼달리》 제주 촬영지 15곳. 회차·사진 팁·방문 정보와 지역별 하루 코스를 함께 보여 줘요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="장면 따라 제주">
+<meta property="og:title" content="장면 따라 제주 — 드라마 속 그 장면, 제주에서 다시 만나요">
+<meta property="og:description" content="넷플릭스에서 볼 수 있는 제주 배경 드라마 3편의 촬영지 15곳과 지역별 하루 코스.">
+<meta property="og:url" content="https://my-jeju-web-amber.vercel.app/">
+<meta property="og:image" content="https://my-jeju-web-amber.vercel.app/img/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="유채꽃밭과 벚꽃길 너머 성산일출봉 수채화">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -226,6 +239,16 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 /* 회차 · 사진 팁 */
 .ep{display:inline-block;font-size:.75rem;font-weight:700;border-radius:5px;padding:0 7px;margin-left:6px;background:var(--tangerine-soft);color:var(--ink)}
 .ep.unknown{background:var(--soft);color:var(--muted);font-weight:500}
+/* 줄거리 보호: 장면 설명은 눌러야 보여요 */
+.spoil{margin:2px 0 0;font-size:.92rem}
+.spoil summary{cursor:pointer;color:var(--ink);font-weight:700;font-size:.85rem;width:fit-content}
+.spoil summary small{font-weight:400;color:var(--muted);margin-left:4px}
+.spoil p{margin:4px 0 0;color:var(--muted)}
+/* 길찾기 */
+.maps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.maps a{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:6px;padding:3px 10px;font-size:.8rem;font-weight:700;color:var(--ink);text-decoration:none}
+.maps a:hover{border-color:var(--ink)}
+.maps svg{width:14px;height:14px}
 .tip{margin:8px 0 0;display:flex;gap:8px;align-items:flex-start;background:var(--soft);border-radius:8px;padding:8px 10px;font-size:.85rem;line-height:1.55;color:var(--ink)}
 .tip svg{width:16px;height:16px;flex:none;margin-top:3px;stroke:var(--route)}
 .tip b{font-weight:700;margin-right:4px}
@@ -839,6 +862,23 @@ function visitBox(s){
     ${src ? `<p class="vsrc">확인한 자료: ${src}. 운영 정보는 바뀔 수 있어요.</p>` : ""}</details>`;
 }
 
+// 줄거리 보호: 드라마를 아직 안 본 사람도 쓰니, 장면 설명은 접어 두고 눌러야 보이게 합니다.
+const spoil = s => !s.scene ? "" : `<details class="spoil"><summary>어떤 장면인지 보기<small>줄거리 포함</small></summary><p>${s.scene}</p></details>`;
+
+// 길찾기: 지도 앱의 검색 주소로만 연결합니다(우리 쪽에서 위치나 개인 정보를 보내지 않아요).
+// 확인한 실제 주소가 있으면 주소로, 없으면 "제주 + 장소 이름"으로 찾습니다. 괄호·'일대'는 검색에 방해돼 뺍니다.
+function mapQuery(s){
+  const addr = s.visit && s.visit.address ? s.visit.address.replace(/\s*\(.*?\)/g, "").replace(/\s*일대$/, "") : "";
+  return addr || `제주 ${s.name}`;
+}
+function mapLinks(s){
+  const q = encodeURIComponent(mapQuery(s).replace(/&amp;/g, "&"));
+  const pin = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>`;
+  return `<div class="maps">
+    <a href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener noreferrer" aria-label="${s.name} 카카오맵에서 찾기 (새 창)">${pin}카카오맵</a>
+    <a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener noreferrer" aria-label="${s.name} 네이버 지도에서 찾기 (새 창)">${pin}네이버 지도</a></div>`;
+}
+
 function card(s){
   const kind = s.scenery || "마을";
   const c = s.scenery ? SCENERY[s.scenery] : "tangerine";
@@ -849,9 +889,10 @@ function card(s){
     <div class="body">
       <span class="work">《${WORKS[s.work].name}》${epBadge(s)}</span>
       <h3>${s.name}</h3>
-      <p>${s.scene}</p>
+      ${spoil(s)}
       ${tipBox(s)}
       ${visitBox(s)}
+      ${mapLinks(s)}
       <button class="more" data-course="${s.area}">${AREAS[s.area].name} 코스에서 보기 →</button>
       <div class="foot"><span class="place">${AREAS[s.area].name} · ${s.town}</span>${acts(s)}</div>
     </div></article>`;
@@ -916,9 +957,11 @@ function renderRoute(focusArea){
       <div><span class="label">STEP ${i+1}${leg.at ? ` · <span class="time">${leg.at}</span>` : ""} · ${s.town}</span>
         <span class="move">${leg.text}</span>
         <div class="row"><h3>${s.name}</h3>${acts(s)}</div>
-        <p>${s.scene}</p><span class="work">《${WORKS[s.work].name}》</span>${epBadge(s)}
+        <span class="work">《${WORKS[s.work].name}》</span>${epBadge(s)}
+        ${spoil(s)}
         ${tipBox(s)}
         ${visitBox(s)}
+        ${mapLinks(s)}
         ${s.photo ? `<figure class="shot"><img src="${s.photo.url}" alt="${s.name} 풍경 사진" loading="lazy" width="480" height="320" onerror="this.parentElement.hidden=true"><figcaption>${credit(s)}</figcaption></figure>` : ""}</div></li>`; }).join("");
 }
 
