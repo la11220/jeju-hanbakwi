@@ -14,8 +14,8 @@
   원본을 가로 960 × 세로 640 으로 줄이고 잘라 `img/spot-<번호>.webp` 로 저장했습니다.
 - 화면에서는 사진 오른쪽 아래에 저작자와 라이선스를 보여 주고, 누르면 원본 페이지로 갑니다.
 - CC BY-SA 사진은 고쳐서(줄이고 자른 것 포함) 다시 배포할 때 같은 라이선스를 따릅니다. 저장소의 다른 코드와 별개입니다.
-- 그 장소를 찍은 공개 사진을 찾지 못한 7곳은 **다른 곳 사진으로 대신하지 않고** 선 그림을 둡니다.
-  (세기알해변, 종달리 논길, 오라동 청보리밭, 뿔소라공원 전망대, 가시리, 고성오일시장, 오조포구)
+- 그 장소를 찍은 공개 사진을 찾지 못한 6곳은 **다른 곳 사진으로 대신하지 않고** 선 그림을 둡니다.
+  (세기알해변, 종달 마을길, 오라동 메밀밭, 신도포구, 고성오일시장, 오조포구)
   직접 찍은 사진이나 공공누리 1유형 사진을 찾으면 같은 이름으로 넣고 `PHOTOS` 에 한 줄 더하면 됩니다.
 
 | 파일 | 촬영지 | 저작자 | 라이선스 | 원본 |
@@ -26,7 +26,6 @@
 | `spot-6.webp` | 도두봉 | Grapesurgeon | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Dodubong_04.jpg) |
 | `spot-9.webp` | 송악산 둘레길 | Lcarrion88 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Songaksan.jpg) |
 | `spot-10.webp` | 가파도 | Naturehead | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Gapado_scenery.JPG) |
-| `spot-13.webp` | 섭지코지 | Lcarrion88 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Seopjikoji.jpg) |
 | `spot-14.webp` | 성산일출봉 | Bernard Gagnon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Seongsan_Ilchulbong_01.jpg) |
 
 ## 서버 데이터로 그리기 (2026-12-01)
@@ -58,3 +57,9 @@
 - **하트는 서버 찜에도 저장**합니다(2026-12-01). 구글 로그인 화면 없이 Supabase **익명 로그인**을 씁니다.
   `시안 → /scene-likes (web/src/app/scene-likes/route.ts) → 익명 세션(httpOnly 쿠키) → FastAPI /me/favorites`.
   익명 계정은 이 브라우저에 묶여 있어 다른 기기에서는 보이지 않습니다. 서버에 닿지 못하면 하트도 브라우저에만 저장하고, 다시 연결되면 그사이 누른 하트를 서버로 올립니다(서버 기준이라, 끊긴 동안 뺀 하트는 되살아납니다).
+
+## 촬영지 재검증 (2026-12-01)
+
+비짓제주 《폭싹 속았수다》·《웰컴투 삼달리》 테마 본문과 언론 기사로 근거가 약한 곳을 다시 확인해 15곳 → 13곳이 됐습니다.
+뿔소라공원 → 바로 옆 신도포구(삼달리 7화), 종달리 논길(삼달리) → 종달 마을길(폭싹 14·15화), 오라동 → 메밀밭(폭싹 16화),
+가시리·섭지코지는 촬영지 근거가 없어 뺐습니다(섭지코지 사진 `spot-13.webp` 도 지움).
