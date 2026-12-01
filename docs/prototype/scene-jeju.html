@@ -60,6 +60,8 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 .stat:last-child{border-right:0}
 .stat b{display:block;font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
 .stat span{font-size:.85rem;color:var(--muted)}
+.source{margin:14px 0 0;font-size:.8rem;color:var(--muted)}
+.source[data-state="offline"],.source[data-state="empty"]{color:var(--ink)}
 /* 귤복이 인사 장면 */
 .greet{position:relative;background:var(--soft);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding:32px 16px 20px;min-height:320px}
 .greet .backdrop{position:absolute;inset:0;width:100%;height:100%}
@@ -270,6 +272,7 @@ footer .wrap{padding-block:20px 32px;color:var(--muted);font-size:.85rem;display
       <h1>드라마 속 그 장면,<br>제주에서 다시 만나요.</h1>
       <p>넷플릭스에서 볼 수 있는 제주 배경 드라마의 촬영지를 모았어요. 아래에서 보고 싶은 풍경으로 고르거나, 머무는 지역의 동선으로 하루 코스를 짜 보세요.</p>
       <div class="stats" id="stats"></div>
+      <p class="source" id="source" role="status" aria-live="polite"></p>
     </div>
     <div class="greet">
       <svg class="backdrop" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -409,7 +412,7 @@ const SCENERY = {"바다":"sea","산":"oreum","들":"field"};
 // order: 동선 안에서 서쪽→동쪽으로 도는 순서 / x,y: 지도 위 대략의 위치
 // ep: 나온 회차. 비짓제주·제주도 공식 블로그·언론 기사에서 회차를 찾은 곳만 적고, 못 찾은 곳은 null(화면에 '회차 확인 중').
 // tip: 사진이 잘 나오는 시간·자리·구도
-const SPOTS = [
+let SPOTS = [
   {id:1, name:"제주목관아", work:"폭싹", ep:"8화", scenery:null, area:"jeju-west", town:"제주시 원도심", order:4, x:290, y:92,
     scene:"8화 '한라춘사제' 백일장 장면. 애순이 엄마를 그리워하며 시를 써 내려가던 곳이에요.",
     tip:"정문에서 망경루까지 이어지는 길을 가운데 두고 좌우 대칭으로 찍어 보세요. 처마 끝을 화면 위쪽 테두리처럼 걸치면 옛 관아 느낌이 살아요."},
@@ -470,8 +473,15 @@ const PHOTOS = {
   13:["Seopjikoji.jpg","Lcarrion88","CC BY-SA 4.0"],
   14:["Seongsan_Ilchulbong_01.jpg","Bernard Gagnon","CC0"]
 };
-const photoUrl = id => "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(PHOTOS[id][0]);
-const credit = id => `<a class="credit" href="${photoUrl(id)}" target="_blank" rel="noopener noreferrer">사진: ${PHOTOS[id][1]} · ${PHOTOS[id][2]}</a>`;
+// 처음에는 화면에 들어 있는 사진(img/)을 쓰고, 서버 데이터가 오면 서버가 준 사진 주소로 바꿉니다.
+SPOTS.forEach(s => {
+  const p = PHOTOS[s.id];
+  s.photo = p ? {url:`img/spot-${s.id}.webp`, credit:`${p[1]} · ${p[2]}`,
+    source:"https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(p[0])} : null;
+});
+const credit = s => s.photo.source
+  ? `<a class="credit" href="${s.photo.source}" target="_blank" rel="noopener noreferrer">사진: ${s.photo.credit}</a>`
+  : `<span class="credit">사진: ${s.photo.credit}</span>`;
 
 const $ = s => document.querySelector(s);
 const state = {view:"scenery", scenery:"바다", work:"전체", area:"seogwipo-east", saved:new Set()};
@@ -519,14 +529,14 @@ function heart(id){
 
 // 회차 배지: 회차를 못 찾은 곳은 지어내지 않고 '회차 확인 중'으로 둡니다.
 const epBadge = s => s.ep ? `<span class="ep">${s.ep}</span>` : `<span class="ep unknown">회차 확인 중</span>`;
-const tipBox = s => `<p class="tip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span><b>사진 팁</b>${s.tip}</span></p>`;
+const tipBox = s => !s.tip ? "" : `<p class="tip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span><b>사진 팁</b>${s.tip}</span></p>`;
 
 function card(s){
   const kind = s.scenery || "마을";
   const c = s.scenery ? SCENERY[s.scenery] : "tangerine";
   return `<article class="card" style="--c:var(--${c});--cs:var(--${c}-soft)">
-    <div class="art"><svg aria-hidden="true"><use href="#sc-${kind}"/></svg>${PHOTOS[s.id]
-      ? `<img src="img/spot-${s.id}.webp" alt="${s.name} 풍경 사진" loading="lazy" width="480" height="320" onerror="this.parentElement.classList.add('nophoto')">${credit(s.id)}`
+    <div class="art"><svg aria-hidden="true"><use href="#sc-${kind}"/></svg>${s.photo
+      ? `<img src="${s.photo.url}" alt="${s.name} 풍경 사진" loading="lazy" width="480" height="320" onerror="this.parentElement.classList.add('nophoto')">${credit(s)}`
       : ""}<span class="kind">${kind}</span></div>
     <div class="body">
       <span class="work">《${WORKS[s.work].name}》${epBadge(s)}</span>
@@ -574,7 +584,7 @@ function renderRoute(){
         <div class="row"><h3>${s.name}</h3>${heart(s.id)}</div>
         <p>${s.scene}</p><span class="work">《${WORKS[s.work].name}》</span>${epBadge(s)}
         ${tipBox(s)}
-        ${PHOTOS[s.id] ? `<figure class="shot"><img src="img/spot-${s.id}.webp" alt="${s.name} 풍경 사진" loading="lazy" width="480" height="320" onerror="this.parentElement.hidden=true"><figcaption>${credit(s.id)}</figcaption></figure>` : ""}</div></li>`).join("");
+        ${s.photo ? `<figure class="shot"><img src="${s.photo.url}" alt="${s.name} 풍경 사진" loading="lazy" width="480" height="320" onerror="this.parentElement.hidden=true"><figcaption>${credit(s)}</figcaption></figure>` : ""}</div></li>`).join("");
 }
 
 function setView(v, scroll){
@@ -636,6 +646,7 @@ Object.entries(SCENERY).forEach(([k,c]) => $("#sceneryBar").insertAdjacentHTML("
   `<button class="chip" data-scenery="${k}" style="--c:var(--${c});--cs:var(--${c}-soft)">${k}</button>`));
 ["전체", ...Object.keys(WORKS)].forEach(k => $("#workBar").insertAdjacentHTML("beforeend",
   `<button class="chip" data-work="${k}">${k==="전체" ? "전체" : WORKS[k].name}</button>`));
+function renderSummary(){
 $("#works").innerHTML = Object.entries(WORKS).map(([k,w]) => {
   const n = SPOTS.filter(s => s.work===k).length;
   return `<article class="wcard" style="--c:var(--${w.c})">
@@ -645,8 +656,49 @@ $("#works").innerHTML = Object.entries(WORKS).map(([k,w]) => {
 }).join("");
 $("#stats").innerHTML = [[Object.keys(WORKS).length,"작품"],[SPOTS.length,"촬영지"],[Object.keys(AREAS).length,"지역 코스"]]
   .map(([n,l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+}
+renderSummary();
 $("#savedCount").textContent = state.saved.size;
 setView(location.hash==="#route" ? "route" : "scenery");
+
+// ---------- 서버 DB 의 촬영지로 바꾸기 ----------
+// 웹(Next.js)의 /scene-data 가 FastAPI 서버 → DB 에서 받아 온 촬영지를 줍니다.
+// 그 길이 없거나(파일로 직접 연 경우) 서버가 꺼져 있으면, 위의 화면 속 데이터를 그대로 씁니다.
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// 지도에 자리가 정해지지 않은 새 촬영지는 위도·경도로 섬 그림 위의 대략 자리를 계산합니다.
+const toXY = (lat,lng) => ({x:Math.round(40 + (lng-126.15)/0.8*526), y:Math.round(56 + (33.57-lat)/0.46*214)});
+
+// 지도 위 자리(x,y)와 코스 순서는 화면에만 있는 값이라, 이름이 같은 촬영지에서 이어 받습니다.
+function mergeServer(list){
+  let nextId = Math.max(...SPOTS.map(s => s.id)) + 1;
+  return list.filter(it => WORKS[it.work] && AREAS[it.area]).map(it => {
+    const local = SPOTS.find(s => s.name===it.name);
+    const pos = local ? {x:local.x, y:local.y} : (it.lat!=null && it.lng!=null ? toXY(it.lat, it.lng) : {x:300, y:160});
+    return {id: local ? local.id : nextId++, name:esc(it.name), work:it.work, ep: it.ep ? esc(it.ep) : null,
+      scenery:it.scenery, area:it.area, town:esc(it.town), order: local ? local.order : 100 + pos.x, x:pos.x, y:pos.y,
+      scene:esc(it.scene), tip:esc(it.tip),
+      photo: it.photo ? {url:esc(it.photo.url), credit:esc(it.photo.credit), source: it.photo.source ? esc(it.photo.source) : null} : null};
+  });
+}
+
+function setSource(kind, msg){ $("#source").dataset.state = kind; $("#source").textContent = msg; }
+
+async function loadFromServer(){
+  setSource("loading", "서버에서 촬영지를 불러오는 중이에요…");
+  try {
+    const res = await fetch("/scene-data", {cache:"no-store"});
+    if (!res.ok) throw new Error(String(res.status));
+    const merged = mergeServer((await res.json()).spots || []);
+    if (!merged.length) { setSource("empty", "서버 DB 에 촬영지가 아직 없어서, 화면에 들어 있는 데이터로 보여 드려요."); return; }
+    SPOTS = merged;
+    renderSummary();
+    setView(state.view);
+    setSource("server", `서버 DB 에서 촬영지 ${SPOTS.length}곳을 불러왔어요.`);
+  } catch (e) {
+    setSource("offline", "서버에 연결하지 못해서, 화면에 들어 있는 데이터로 보여 드려요.");
+  }
+}
+loadFromServer();
 </script>
 </body>
 </html>

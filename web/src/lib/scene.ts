@@ -1,0 +1,67 @@
+// 서버의 Spot 을 시안(public/scene-jeju.html)이 쓰는 촬영지 모양으로 바꾸는 순수 함수.
+// 칸의 뜻은 docs/api.md 의 Spot 설명(이 저장소의 주제)을 따릅니다.
+import type { Spot } from "./types";
+
+// 시안 안의 작품·지역 열쇠. 서버 값(이름) → 시안 열쇠
+const WORK_KEYS: Record<string, string> = {
+  "폭싹 속았수다": "폭싹",
+  "우리들의 블루스": "블루스",
+  "웰컴투 삼달리": "삼달리",
+};
+const AREA_KEYS: Record<string, string> = {
+  "제주시 서쪽": "jeju-west",
+  "제주시 동쪽": "jeju-east",
+  "서귀포시 서쪽": "seogwipo-west",
+  "서귀포시 동쪽": "seogwipo-east",
+};
+// 시안의 풍경 탭. 여기에 없는 분류('마을')는 풍경 없음(null)으로 둡니다.
+const SCENERIES = ["바다", "산", "들"];
+const TIP_MARK = " 사진 팁: ";
+
+export type ScenePhoto = { url: string; credit: string; source: string | null };
+
+export type SceneSpot = {
+  name: string;
+  work: string;
+  ep: string | null; // 회차를 모르면 null → 화면은 '회차 확인 중'
+  scenery: string | null;
+  area: string;
+  town: string;
+  scene: string;
+  tip: string;
+  lat: number | null;
+  lng: number | null;
+  photo: ScenePhoto | null;
+};
+
+/** 시안이 알 수 없는 작품·지역이면 null (화면이 깨지지 않게 버립니다). */
+export function toSceneSpot(spot: Spot): SceneSpot | null {
+  const work = spot.theme_tags.map((t) => WORK_KEYS[t]).find(Boolean);
+  const area = AREA_KEYS[spot.area];
+  if (!work || !area) return null;
+
+  // one_liner 는 "《작품》 8화 촬영지" 모양입니다.
+  const ep = spot.one_liner.match(/》\s*(.+?)\s*촬영지$/)?.[1] ?? null;
+  // overview 는 "장면 설명 사진 팁: 찍는 요령" 모양입니다. 팁이 없으면 전부 장면 설명입니다.
+  const cut = spot.overview.indexOf(TIP_MARK);
+
+  return {
+    name: spot.title,
+    work,
+    ep: ep === "회차 확인 중" ? null : ep,
+    scenery: SCENERIES.includes(spot.category) ? spot.category : null,
+    area,
+    town: spot.address.replace(/^제주특별자치도\s*/, ""),
+    scene: cut < 0 ? spot.overview : spot.overview.slice(0, cut),
+    tip: cut < 0 ? "" : spot.overview.slice(cut + TIP_MARK.length),
+    lat: spot.lat ?? null,
+    lng: spot.lng ?? null,
+    photo: spot.image_url
+      ? { url: spot.image_url, credit: spot.image_credit ?? "", source: spot.image_source_url }
+      : null,
+  };
+}
+
+export function toSceneSpots(spots: Spot[]): SceneSpot[] {
+  return spots.map(toSceneSpot).filter((s): s is SceneSpot => s !== null);
+}

@@ -16,3 +16,11 @@ export type Spot = {
   theme_tags: string[];
   indoor: boolean;
 };
+
+// GET /spots 의 응답 (docs/api.md)
+export type SpotList = {
+  items: Spot[];
+  total: number;
+  page: number;
+  size: number;
+};

@@ -40,3 +40,5 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+# 변수 이름만 적힌 예시 파일은 올립니다. (값은 .env.local 에만)
+!.env.example

@@ -28,3 +28,18 @@
 | `spot-10.webp` | 가파도 | Naturehead | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Gapado_scenery.JPG) |
 | `spot-13.webp` | 섭지코지 | Lcarrion88 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Seopjikoji.jpg) |
 | `spot-14.webp` | 성산일출봉 | Bernard Gagnon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Seongsan_Ilchulbong_01.jpg) |
+
+## 서버 데이터로 그리기 (2026-12-01)
+
+웹에서 열면(`/` 또는 `/scene-jeju.html`) 시안이 같은 주소의 `/scene-data` 를 불러 **서버 DB 의 촬영지**로 다시 그립니다.
+
+```
+시안(정적 HTML) → /scene-data (web/src/app/scene-data/route.ts)
+               → lib/api.ts → FastAPI GET /spots → DB(spots)
+               → lib/scene.ts 로 시안 모양으로 바꿈
+```
+
+- 시안은 정적 파일이라 서버 주소(환경변수)를 모릅니다. 그래서 같은 웹 주소의 `/scene-data` 를 부르고, 서버 주소는 웹의 `NEXT_PUBLIC_API_URL` 로 정합니다. 브라우저가 FastAPI 를 직접 부르지 않으므로 CORS 설정이 필요 없습니다.
+- 지도 위 자리(x, y)와 코스 순서는 화면에만 있는 값이라 **이름이 같은 촬영지**에서 이어 받습니다. DB 에만 있는 새 촬영지는 위도·경도로 대략의 자리를 계산합니다.
+- 화면 위쪽 숫자 아래에 어디서 온 데이터인지 한 줄로 보여 줍니다. 서버가 꺼져 있거나 파일로 직접 열면 "서버에 연결하지 못해서…" 라고 쓰고 화면 속 데이터(`SPOTS`)로 그립니다.
+- 사진은 서버가 준 주소(위키미디어 원본)를 씁니다. 서버에 닿지 못했을 때만 `img/` 의 사진을 씁니다.
