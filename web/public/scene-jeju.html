@@ -147,6 +147,26 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 .step p{margin:4px 0 0;color:var(--muted);font-size:.92rem}
 .step .work{display:inline-block;margin-top:6px;font-size:.78rem;background:var(--soft);border-radius:5px;padding:1px 8px;color:var(--ink)}
 
+/* 회차 · 사진 팁 */
+.ep{display:inline-block;font-size:.75rem;font-weight:700;border-radius:5px;padding:0 7px;margin-left:6px;background:var(--tangerine-soft);color:var(--ink)}
+.ep.unknown{background:var(--soft);color:var(--muted);font-weight:500}
+.tip{margin:8px 0 0;display:flex;gap:8px;align-items:flex-start;background:var(--soft);border-radius:8px;padding:8px 10px;font-size:.85rem;line-height:1.55;color:var(--ink)}
+.tip svg{width:16px;height:16px;flex:none;margin-top:3px;stroke:var(--route)}
+.tip b{font-weight:700;margin-right:4px}
+
+/* 작품 소개 */
+.works{margin-bottom:40px}
+.works h2{font-size:1.5rem;margin-bottom:4px}
+.works .sub{color:var(--muted);margin:0 0 18px;font-size:.92rem}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.wcard{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.wcard h3{font-size:1.2rem}
+.wcard .meta{font-size:.8rem;color:var(--muted)}
+.wcard p{margin:0;font-size:.92rem;color:var(--muted)}
+.wcard .cast{font-size:.82rem;color:var(--ink)}
+.wcard .go{align-self:flex-start;margin-top:auto;padding-top:6px;font-size:.85rem;font-weight:700;color:var(--route)}
+.wcard .go:hover{text-decoration:underline;text-underline-offset:3px}
+
 footer{margin-top:64px;border-top:1px solid var(--line)}
 footer .wrap{padding-block:20px 32px;color:var(--muted);font-size:.85rem;display:flex;flex-direction:column;gap:6px}
 
@@ -254,6 +274,12 @@ footer .wrap{padding-block:20px 32px;color:var(--muted);font-size:.85rem;display
 </section>
 
 <main class="wrap">
+  <section class="works" aria-labelledby="works-title">
+    <h2 id="works-title">세 작품 미리 보기</h2>
+    <p class="sub">어떤 이야기인지 알고 가면 같은 풍경도 다르게 보여요.</p>
+    <div class="wgrid" id="works"></div>
+  </section>
+
   <div class="tabs" role="tablist" aria-label="찾는 방법">
     <button class="tab" role="tab" id="tab-scenery" aria-controls="panel-scenery">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 17q2.5-3 5 0t5 0 5 0 5 0"/><path d="M5 12l5-6 4 4 2-2 4 4"/></svg>
@@ -295,6 +321,7 @@ footer .wrap{padding-block:20px 32px;color:var(--muted);font-size:.85rem;display
   <div class="wrap">
     <span>촬영지 정보는 언론 기사와 여행 매체에 소개된 내용을 바탕으로 한 예시예요. 방문 전 운영 여부를 꼭 확인하세요.</span>
     <span>장소 사진은 <a href="https://commons.wikimedia.org" target="_blank" rel="noopener noreferrer" style="color:inherit">위키미디어 공용</a>의 공개 라이선스(CC BY-SA · CC0 · 퍼블릭 도메인) 사진을 크기를 줄이고 3:2 로 잘라 썼어요(같은 라이선스를 따라요). 사진마다 저작자와 라이선스를 적었고, 누르면 원본 페이지로 가요. 알맞은 공개 사진이 없는 곳은 선 그림으로 두었어요.</span>
+    <span>회차는 비짓제주, 제주특별자치도 공식 블로그, 언론 기사에 적힌 것만 옮겼어요. 회차를 찾지 못한 곳은 '회차 확인 중'으로 두었어요.</span>
     <span>작품의 넷플릭스 제공 여부는 시기에 따라 바뀔 수 있어요. 《폭싹 속았수다》의 바닷가 마을 '도동리'는 경북 안동 세트장에서 찍어 제주 목록에서 뺐어요.</span>
   </div>
 </footer>
@@ -304,9 +331,15 @@ footer .wrap{padding-block:20px 32px;color:var(--muted);font-size:.85rem;display
 <script>
 // 촬영지 예시 데이터 — 실제 서비스에서는 api/ 서버가 DB에서 내려줍니다.
 const WORKS = {
-  "폭싹": {name:"폭싹 속았수다"},
-  "블루스": {name:"우리들의 블루스"},
-  "삼달리": {name:"웰컴투 삼달리"}
+  "폭싹": {name:"폭싹 속았수다", c:"tangerine", meta:"넷플릭스 시리즈 · 2025 · 16부작(4막)",
+    cast:"아이유 · 박보검 · 문소리 · 박해준",
+    intro:"1950년대 제주에서 태어난 '요망진 반항아' 애순과 '팔불출 무쇠' 관식의 일생을 봄·여름·가을·겨울 네 막으로 그린 이야기. 해녀 엄마 광례와 바닷가 마을의 풍경이 자주 나와요."},
+  "블루스": {name:"우리들의 블루스", c:"sea", meta:"tvN 드라마 · 2022 · 20부작",
+    cast:"이병헌 · 신민아 · 차승원 · 이정은 · 한지민 · 김우빈 · 김혜자 · 고두심",
+    intro:"제주 바닷가 마을 '푸릉'의 오일장과 항구에서 살아가는 사람들의 사연을 옴니버스로 엮은 이야기. 회마다 주인공이 바뀌며 서로의 삶이 이어져요."},
+  "삼달리": {name:"웰컴투 삼달리", c:"oreum", meta:"JTBC 드라마 · 2023~2024 · 16부작",
+    cast:"지창욱 · 신혜선",
+    intro:"서울에서 잘나가던 사진작가 조삼달이 한순간에 무너져 고향 제주 삼달리로 돌아오고, 그곳을 지키던 기상예보관 조용필을 다시 만나는 이야기. 마을 친구 '독수리 5형제'가 함께해요."}
 };
 // 제주시 시내(원도심·공항 주변)는 서쪽에 넣었어요. 지도 위 칸은 한라산을 중심으로 나눈 대략의 구역이에요.
 const AREAS = {
@@ -317,22 +350,54 @@ const AREAS = {
 };
 const SCENERY = {"바다":"sea","산":"oreum","들":"field"};
 // order: 동선 안에서 서쪽→동쪽으로 도는 순서 / x,y: 지도 위 대략의 위치
+// ep: 나온 회차. 비짓제주·제주도 공식 블로그·언론 기사에서 회차를 찾은 곳만 적고, 못 찾은 곳은 null(화면에 '회차 확인 중').
+// tip: 사진이 잘 나오는 시간·자리·구도
 const SPOTS = [
-  {id:1, name:"제주목관아", work:"폭싹", scenery:null, area:"jeju-west", town:"제주시 원도심", order:4, x:290, y:92, scene:"애순이 시를 쓰던 백일장 장면을 찍은 곳."},
-  {id:2, name:"김녕해변", work:"폭싹", scenery:"바다", area:"jeju-east", town:"구좌읍 김녕리", order:2, x:452, y:72, scene:"광례와 동료 해녀들이 물질하던 바다."},
-  {id:3, name:"세기알해변", work:"삼달리", scenery:"바다", area:"jeju-east", town:"구좌읍 김녕리", order:1, x:424, y:82, scene:"작은 포구 같은 얕은 바다. 촬영지로 소개된 곳."},
-  {id:4, name:"종달리 논길", work:"삼달리", scenery:"들", area:"jeju-east", town:"구좌읍 종달리", order:3, x:526, y:100, scene:"제주에 드문 논이 펼쳐진 길. 촬영지로 소개된 곳."},
-  {id:5, name:"신창 풍차해안도로", work:"삼달리", scenery:"바다", area:"jeju-west", town:"한경면 신창리", order:1, x:66, y:176, scene:"바다 위 풍차가 늘어선 해안도로."},
-  {id:6, name:"도두봉", work:"삼달리", scenery:"산", area:"jeju-west", town:"제주시 도두동", order:2, x:246, y:86, scene:"공항 옆 작은 오름. 정상에서 바다와 비행기가 함께 보여요."},
-  {id:7, name:"오라동 청보리밭", work:"폭싹", scenery:"들", area:"jeju-west", town:"제주시 오라동", order:3, x:268, y:116, scene:"드라마의 마지막 장면을 찍은 보리밭."},
-  {id:8, name:"뿔소라공원 전망대", work:"삼달리", scenery:"바다", area:"seogwipo-west", town:"대정읍 신도리", order:1, x:86, y:210, scene:"10회, 용필이 삼달에게 마음을 숨기지 않던 장면."},
-  {id:9, name:"송악산 둘레길", work:"폭싹", scenery:"산", area:"seogwipo-west", town:"대정읍 상모리", order:2, x:134, y:240, scene:"'학씨 아저씨'의 자전거 장면을 찍은 길."},
-  {id:10, name:"가파도", work:"블루스", scenery:"바다", area:"seogwipo-west", town:"대정읍 (운진항에서 배)", order:3, x:112, y:294, scene:"11·12화, 영옥과 정준이 단둘이 떠난 섬 여행."},
-  {id:11, name:"가시리", work:"폭싹", scenery:"들", area:"seogwipo-east", town:"표선면 가시리", order:1, x:446, y:182, scene:"넓은 들판과 마을. 촬영지로 소개된 곳."},
-  {id:12, name:"고성오일시장", work:"블루스", scenery:null, area:"seogwipo-east", town:"성산읍 고성리", order:2, x:512, y:136, scene:"동석과 마을 사람들이 장사하던 오일장 장면."},
-  {id:13, name:"섭지코지", work:"폭싹", scenery:"바다", area:"seogwipo-east", town:"성산읍 고성리", order:3, x:544, y:156, scene:"바다로 뻗은 초원 언덕. 촬영지로 소개된 곳."},
-  {id:14, name:"성산일출봉", work:"폭싹", scenery:"산", area:"seogwipo-east", town:"성산읍 성산리", order:4, x:554, y:124, scene:"애순과 관식의 어린 시절 장면에 자주 비치는 봉우리."},
-  {id:15, name:"오조포구", work:"삼달리", scenery:"바다", area:"seogwipo-east", town:"성산읍 오조리", order:5, x:528, y:104, scene:"일출봉이 바라보이는 잔잔한 포구."}
+  {id:1, name:"제주목관아", work:"폭싹", ep:"8화", scenery:null, area:"jeju-west", town:"제주시 원도심", order:4, x:290, y:92,
+    scene:"8화 '한라춘사제' 백일장 장면. 애순이 엄마를 그리워하며 시를 써 내려가던 곳이에요.",
+    tip:"정문에서 망경루까지 이어지는 길을 가운데 두고 좌우 대칭으로 찍어 보세요. 처마 끝을 화면 위쪽 테두리처럼 걸치면 옛 관아 느낌이 살아요."},
+  {id:2, name:"김녕해변", work:"폭싹", ep:"1·3화", scenery:"바다", area:"jeju-east", town:"구좌읍 김녕리", order:2, x:452, y:72,
+    scene:"1화 첫머리, 민요 '이어도 사나'와 함께 애순의 엄마 광례와 해녀들이 물질하던 바다. 3화에도 나와요.",
+    tip:"해가 높은 오전 10시~오후 2시에 물빛이 가장 맑은 옥색이에요. 몸을 낮춰 얕은 물과 하늘을 반반 담으면 색이 또렷해요."},
+  {id:3, name:"세기알해변", work:"삼달리", ep:"12화", scenery:"바다", area:"jeju-east", town:"구좌읍 김녕리", order:1, x:424, y:82,
+    scene:"12화, 삼달이 용필의 아버지에게 용필과 헤어질 수 없다고 애원하던 김녕 바다.",
+    tip:"빨간 등대와 멀리 풍력발전기를 한 화면에 넣어 보세요. 해 질 녘 역광에 등대를 실루엣으로 두면 드라마 장면처럼 쓸쓸한 느낌이 나요."},
+  {id:4, name:"종달리 논길", work:"삼달리", ep:null, scenery:"들", area:"jeju-east", town:"구좌읍 종달리", order:3, x:526, y:100,
+    scene:"제주에 드문 논이 펼쳐진 길. 촬영지로 소개된 곳이에요.",
+    tip:"길이 화면 모서리에서 안쪽으로 빨려 들어가게 대각선으로 두세요. 초여름엔 초록, 가을엔 황금빛 논이고 뒤로 지미봉을 함께 담으면 좋아요."},
+  {id:5, name:"신창 풍차해안도로", work:"삼달리", ep:"13화", scenery:"바다", area:"jeju-west", town:"한경면 신창리", order:1, x:66, y:176,
+    scene:"13화, 기상청 사진작가가 된 삼달이 촬영하러 간 곳. 용필의 8년 동안 변치 않은 마음을 확인하던 장면이에요.",
+    tip:"서쪽 끝이라 일몰 명소예요. 바다 위 다리에 서서 풍차 줄이 사선으로 멀어지게 찍고, 해가 지면 풍차를 검은 실루엣으로 남겨 보세요."},
+  {id:6, name:"도두봉", work:"삼달리", ep:"1화", scenery:"산", area:"jeju-west", town:"제주시 도두동", order:2, x:246, y:86,
+    scene:"1화, 어린 삼달과 용필이 나란히 앉아 이륙하는 비행기를 보며 서울을 꿈꾸던 오름.",
+    tip:"정상의 나무 사이로 하늘이 둥글게 뚫린 '키세스존'이 유명해요. 비행기가 지나갈 때 연속 촬영으로 찍으면 장면 그대로를 담을 수 있어요."},
+  {id:7, name:"오라동 청보리밭", work:"폭싹", ep:null, scenery:"들", area:"jeju-west", town:"제주시 오라동", order:3, x:268, y:116,
+    scene:"오라동의 너른 밭. 드라마 티저 영상에 비친 곳으로 소개됐어요.",
+    tip:"보리는 4~5월, 메밀꽃은 늦봄과 가을이 제철이에요. 바람 부는 날 몸을 낮춰 이삭을 앞에 흐리게 두고 한라산을 뒤로 담아 보세요."},
+  {id:8, name:"뿔소라공원 전망대", work:"삼달리", ep:"10화", scenery:"바다", area:"seogwipo-west", town:"대정읍 신도리", order:1, x:86, y:210,
+    scene:"10화, 용필이 삼달에게 마음을 숨기지 않던 장면.",
+    tip:"수평선을 화면 가운데가 아니라 위쪽 3분의 1에 두면 바다가 넓어 보여요. 신도리 앞바다는 돌고래가 자주 지나가니 줌을 당겨 두세요."},
+  {id:9, name:"송악산 둘레길", work:"폭싹", ep:"15화", scenery:"산", area:"seogwipo-west", town:"대정읍 상모리", order:2, x:134, y:240,
+    scene:"15화, '학씨 아저씨' 상길과 영란이 헤어지기 전 마지막으로 자전거를 타던 길.",
+    tip:"둘레길 전망대에서 형제섬과 산방산을 함께 담을 수 있어요. 햇빛을 등지는 오전에 가면 바다색이 진하게 나와요."},
+  {id:10, name:"가파도", work:"블루스", ep:"11·12화", scenery:"바다", area:"seogwipo-west", town:"대정읍 (운진항에서 배)", order:3, x:112, y:294,
+    scene:"11·12화, 영옥과 정준이 단둘이 떠난 섬 여행. 자전거를 타고 짜장면을 먹던 곳이에요.",
+    tip:"4~5월 청보리 사이 길에서 제주 본섬(한라산·산방산) 쪽을 바라보고 찍으세요. 자전거를 빌려 길 위에 세워 두면 드라마 장면이 돼요."},
+  {id:11, name:"가시리", work:"폭싹", ep:null, scenery:"들", area:"seogwipo-east", town:"표선면 가시리", order:1, x:446, y:182,
+    scene:"넓은 들판과 마을. 촬영지로 소개된 곳이에요.",
+    tip:"3~4월 녹산로에 유채꽃과 벚꽃이 함께 피어요. 길가에 차를 세우기보다 꽃길이 끝없이 이어지게 길 한쪽 끝에서 멀리 보며 찍어 보세요."},
+  {id:12, name:"고성오일시장", work:"블루스", ep:null, scenery:null, area:"seogwipo-east", town:"성산읍 고성리", order:2, x:512, y:136,
+    scene:"동석과 마을 사람들이 장사하던 오일장 장면. 옥동과 호식이 자주 들른 시장으로도 소개돼요.",
+    tip:"장이 서는 날 오전에 가야 북적이는 모습을 담을 수 있어요. 상인 얼굴이 나오게 찍을 땐 먼저 양해를 구하고, 좌판의 귤·생선을 가까이 담아 보세요."},
+  {id:13, name:"섭지코지", work:"폭싹", ep:null, scenery:"바다", area:"seogwipo-east", town:"성산읍 고성리", order:3, x:544, y:156,
+    scene:"바다로 뻗은 초원 언덕. 촬영지로 소개된 곳이에요.",
+    tip:"언덕 위 하얀 등대 쪽으로 올라가면 바다 건너 성산일출봉이 함께 보여요. 봄 유채꽃 철에는 꽃을 앞에 두고 등대를 뒤로 담아 보세요."},
+  {id:14, name:"성산일출봉", work:"폭싹", ep:"2화", scenery:"산", area:"seogwipo-east", town:"성산읍 성산리", order:4, x:554, y:124,
+    scene:"2화 등 애순과 관식의 어린 시절 제주 장면 곳곳에 비치는 봉우리.",
+    tip:"봉우리 전체를 담으려면 가까이보다 광치기해변에서 찍으세요. 썰물 때 드러나는 초록 이끼 바위를 앞에 두면 그림 같아요."},
+  {id:15, name:"오조포구", work:"삼달리", ep:"1화", scenery:"바다", area:"seogwipo-east", town:"성산읍 오조리", order:5, x:528, y:104,
+    scene:"1화, '독수리 5형제'가 자주 가던 럭키편의점과 삼달리 정류장이 있던 포구(편의점은 촬영용 세트).",
+    tip:"바람 없는 이른 아침, 잔잔한 물 위에 성산일출봉이 거울처럼 비쳐요. 물가에 가까이 서서 봉우리와 반영을 위아래로 맞춰 찍어 보세요."}
 ];
 
 // 사진: 위키미디어 공용의 공개 라이선스 사진. [위키미디어 파일 이름, 저작자, 라이선스]
@@ -395,6 +460,10 @@ function heart(id){
     <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.3-9-8.8C1.6 8 3.6 4.5 6.9 4.5c2 0 3.4 1.1 4.1 2.4.7-1.3 2.1-2.4 4.1-2.4 3.3 0 5.3 3.5 3.9 6.7C19 15.7 12 20 12 20z"/></svg></button>`;
 }
 
+// 회차 배지: 회차를 못 찾은 곳은 지어내지 않고 '회차 확인 중'으로 둡니다.
+const epBadge = s => s.ep ? `<span class="ep">${s.ep}</span>` : `<span class="ep unknown">회차 확인 중</span>`;
+const tipBox = s => `<p class="tip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span><b>사진 팁</b>${s.tip}</span></p>`;
+
 function card(s){
   const kind = s.scenery || "마을";
   const c = s.scenery ? SCENERY[s.scenery] : "tangerine";
@@ -403,9 +472,10 @@ function card(s){
       ? `<img src="img/spot-${s.id}.webp" alt="${s.name} 풍경 사진" loading="lazy" width="480" height="320" onerror="this.parentElement.classList.add('nophoto')">${credit(s.id)}`
       : ""}<span class="kind">${kind}</span></div>
     <div class="body">
-      <span class="work">《${WORKS[s.work].name}》</span>
+      <span class="work">《${WORKS[s.work].name}》${epBadge(s)}</span>
       <h3>${s.name}</h3>
       <p>${s.scene}</p>
+      ${tipBox(s)}
       <button class="more" data-course="${s.area}">${AREAS[s.area].name} 코스에서 보기 →</button>
       <div class="foot"><span class="place">${AREAS[s.area].name} · ${s.town}</span>${heart(s.id)}</div>
     </div></article>`;
@@ -437,7 +507,8 @@ function renderRoute(){
       <span class="dot">${i+1}</span>
       <div><span class="label">STEP ${i+1} · ${s.town}</span>
         <div class="row"><h3>${s.name}</h3>${heart(s.id)}</div>
-        <p>${s.scene}</p><span class="work">《${WORKS[s.work].name}》</span>
+        <p>${s.scene}</p><span class="work">《${WORKS[s.work].name}》</span>${epBadge(s)}
+        ${tipBox(s)}
         ${PHOTOS[s.id] ? `<figure class="shot"><img src="img/spot-${s.id}.webp" alt="${s.name} 풍경 사진" loading="lazy" width="480" height="320" onerror="this.parentElement.hidden=true"><figcaption>${credit(s.id)}</figcaption></figure>` : ""}</div></li>`).join("");
 }
 
@@ -467,6 +538,13 @@ document.addEventListener("click", e => {
   else if (t.id==="tab-route") setView("route");
   else if (t.dataset.scenery) { state.scenery = t.dataset.scenery; renderScenery(); }
   else if (t.dataset.work) { state.work = t.dataset.work; renderScenery(); }
+  else if (t.dataset.workGo) {
+    // 그 작품의 촬영지가 있는 첫 풍경으로 맞춰 '결과 없음'이 먼저 뜨지 않게 합니다.
+    state.work = t.dataset.workGo;
+    if (!SPOTS.some(s => s.work===state.work && s.scenery===state.scenery))
+      state.scenery = Object.keys(SCENERY).find(k => SPOTS.some(s => s.work===state.work && s.scenery===k));
+    setView("scenery", true);
+  }
   else if (t.dataset.reset) { state.work = "전체"; renderScenery(); }
   else if (t.dataset.course) { state.area = t.dataset.course; setView("route", true); }
   else if (t.dataset.area && t.closest("#routeMap,#areas")) { state.area = t.dataset.area; renderRoute(); }
@@ -493,6 +571,13 @@ Object.entries(SCENERY).forEach(([k,c]) => $("#sceneryBar").insertAdjacentHTML("
   `<button class="chip" data-scenery="${k}" style="--c:var(--${c});--cs:var(--${c}-soft)">${k}</button>`));
 ["전체", ...Object.keys(WORKS)].forEach(k => $("#workBar").insertAdjacentHTML("beforeend",
   `<button class="chip" data-work="${k}">${k==="전체" ? "전체" : WORKS[k].name}</button>`));
+$("#works").innerHTML = Object.entries(WORKS).map(([k,w]) => {
+  const n = SPOTS.filter(s => s.work===k).length;
+  return `<article class="wcard" style="--c:var(--${w.c})">
+    <span class="meta">${w.meta}</span><h3>《${w.name}》</h3>
+    <p>${w.intro}</p><span class="cast">출연 ${w.cast}</span>
+    <button class="go" data-work-go="${k}">제주 촬영지 ${n}곳 보기 →</button></article>`;
+}).join("");
 $("#stats").innerHTML = [[Object.keys(WORKS).length,"작품"],[SPOTS.length,"촬영지"],[Object.keys(AREAS).length,"지역 코스"]]
   .map(([n,l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
 $("#savedCount").textContent = state.saved.size;
