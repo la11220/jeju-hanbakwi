@@ -154,6 +154,19 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 .tip svg{width:16px;height:16px;flex:none;margin-top:3px;stroke:var(--route)}
 .tip b{font-weight:700;margin-right:4px}
 
+/* 코스 안내 */
+.guide{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:24px;display:flex;flex-direction:column;gap:12px}
+.guide.after{margin:4px 0 0;background:var(--soft);border:0}
+.guide .best{display:flex;gap:10px;align-items:center;background:var(--tangerine-soft);border-radius:8px;padding:8px 12px;font-weight:700;font-size:.92rem}
+.guide .best svg{width:18px;height:18px;flex:none;stroke:var(--route)}
+.guide h4{margin:0 0 2px;font-size:.8rem;letter-spacing:.04em;color:var(--muted)}
+.guide p{margin:0;font-size:.92rem}
+.guide ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.guide li{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 10px;font-size:.85rem}
+.guide li small{color:var(--muted);margin-left:4px}
+.step .time{color:var(--route)}
+.step .move{display:block;font-size:.78rem;color:var(--muted);margin-top:1px}
+
 /* 작품 소개 */
 .works{margin-bottom:40px}
 .works h2{font-size:1.5rem;margin-bottom:4px}
@@ -311,7 +324,9 @@ footer .wrap{padding-block:20px 32px;color:var(--muted);font-size:.85rem;display
         <span class="hand" id="tripHand"></span>
         <h2 id="routeTitle"></h2>
         <p class="sub" id="routeSub"></p>
+        <div class="guide" id="guide"></div>
         <ol class="steps" id="steps"></ol>
+        <div class="guide after" id="guideAfter"></div>
       </div>
     </div>
   </section>
@@ -322,6 +337,7 @@ footer .wrap{padding-block:20px 32px;color:var(--muted);font-size:.85rem;display
     <span>촬영지 정보는 언론 기사와 여행 매체에 소개된 내용을 바탕으로 한 예시예요. 방문 전 운영 여부를 꼭 확인하세요.</span>
     <span>장소 사진은 <a href="https://commons.wikimedia.org" target="_blank" rel="noopener noreferrer" style="color:inherit">위키미디어 공용</a>의 공개 라이선스(CC BY-SA · CC0 · 퍼블릭 도메인) 사진을 크기를 줄이고 3:2 로 잘라 썼어요(같은 라이선스를 따라요). 사진마다 저작자와 라이선스를 적었고, 누르면 원본 페이지로 가요. 알맞은 공개 사진이 없는 곳은 선 그림으로 두었어요.</span>
     <span>회차는 비짓제주, 제주특별자치도 공식 블로그, 언론 기사에 적힌 것만 옮겼어요. 회차를 찾지 못한 곳은 '회차 확인 중'으로 두었어요.</span>
+    <span>코스의 추천 시각과 이동 시간은 대략이에요. 계절(해 뜨고 지는 시각), 물때, 배 시간표, 길 사정에 맞춰 바꿔 주세요.</span>
     <span>작품의 넷플릭스 제공 여부는 시기에 따라 바뀔 수 있어요. 《폭싹 속았수다》의 바닷가 마을 '도동리'는 경북 안동 세트장에서 찍어 제주 목록에서 뺐어요.</span>
   </div>
 </footer>
@@ -347,6 +363,47 @@ const AREAS = {
   "jeju-east":    {name:"제주시 동쪽",   hint:"조천 · 구좌 · 우도",        c:"tangerine", x:300, y:0,   w:300, h:163, lx:400, ly:132},
   "seogwipo-west":{name:"서귀포시 서쪽", hint:"대정 · 안덕 · 중문",        c:"oreum",     x:0,   y:163, w:300, h:160, lx:210, ly:212},
   "seogwipo-east":{name:"서귀포시 동쪽", hint:"남원 · 표선 · 성산",        c:"field",     x:300, y:163, w:300, h:160, lx:380, ly:230}
+};
+// 지역별 하루 코스 안내 — why: 이 장소들을 고른 이유 / order: 순서를 정한 이유 / best: 추천 시간대
+// others: 같은 지역의 다른 촬영지(출처에 회차가 있는 곳)와 이번 코스에서 뺀 이유
+// times: 코스 순서대로의 추천 시각과 이동. 이동 시간은 차로 대략이고 길 사정에 따라 달라요.
+const GUIDE = {
+  "jeju-west": {
+    best:"오전 9시 출발 → 오후 5시 무렵 원도심에서 마무리",
+    why:"세 작품 가운데 제주시 쪽 대표 장면을 한 줄로 이을 수 있는 곳만 골랐어요. 끝이 공항·원도심이라 첫날이나 마지막 날 일정으로 넣기 좋아요.",
+    order:"가장 서쪽 신창에서 시작해 해안을 따라 공항 쪽으로 오면, 되돌아가는 길 없이 한 방향으로만 움직여요. 오전 햇빛이 동쪽에서 풍차를 비춰 순광이고, 문 닫는 시간이 있는 제주목관아를 마지막에 두되 늦지 않게 도착하도록 짰어요.",
+    tipEnd:"노을을 보고 싶다면 순서를 거꾸로 해서 신창 풍차해안도로에서 일몰로 끝내도 좋아요.",
+    others:[["한림항","블루스 1화 · 폭싹 14화"],["금능포구","폭싹 14화"],["생이기정","폭싹 12화"]],
+    othersWhy:"한림·한경 해안은 볼 곳이 많아 하루에 다 넣으면 이동만 길어져요. 서쪽 바다 코스로 하루를 따로 잡는 걸 추천해요.",
+    times:[["09:00","출발 · 오전 순광"],["10:30","차로 약 50분"],["12:30","점심 뒤 · 차로 약 15분"],["15:30","차로 약 15분"]]
+  },
+  "jeju-east": {
+    best:"오전 10시~오후 2시 바다, 늦은 오후 논길",
+    why:"김녕리의 두 바다는 걸어서 오갈 만큼 가까워 《폭싹 속았수다》와 《웰컴투 삼달리》 장면을 한 번에 볼 수 있어요. 여기에 제주에서 보기 드문 논길을 더해 바다·들 풍경을 함께 담았어요.",
+    order:"해가 높아질수록 김녕 바다의 옥색 물빛이 진해져서 세기알해변 → 김녕해변 순서로 한낮에 바다를 보고, 해안도로를 따라 동쪽으로 내려가 해가 기울 때 종달리 논길의 노란 빛을 담도록 했어요.",
+    tipEnd:"김녕 바다는 썰물 때 얕은 물이 넓게 드러나 사진이 더 예뻐요. 물때표를 보고 가세요.",
+    others:[["평대리 팽나무","삼달리 3화"],["해녀박물관","폭싹 16화"],["비밀의숲","삼달리 10화"]],
+    othersWhy:"평대리·해녀박물관은 길목이라 시간이 남으면 들르기 좋고, 비밀의숲은 내륙이라 해안 코스에서 뺐어요.",
+    times:[["10:00","바다 물빛이 맑아지는 시간"],["11:00","걸어서 약 10분"],["15:30","점심 뒤 · 차로 약 25분"]]
+  },
+  "seogwipo-west": {
+    best:"오전 바다 전망 → 오후 가파도 (배 시간 먼저 확인)",
+    why:"서귀포 서쪽은 바다 전망, 해안 산책길, 섬 여행을 하루에 모두 해 볼 수 있어요. 세 작품이 한 곳씩 들어가 비교하며 보기 좋아요.",
+    order:"신도리 전망대는 오전에 바다가 잔잔해 돌고래를 만날 확률이 높아 첫 번째로, 송악산은 바로 옆 운진항으로 가는 길목이라 두 번째로 두었어요. 가파도는 배를 타야 해서 하루의 마지막에 넉넉히 시간을 남겨 두었어요.",
+    tipEnd:"가파도 배는 계절·날씨에 따라 시간표가 바뀌고 바람이 세면 쉬어요. 돌아오는 마지막 배 시간을 꼭 확인하세요.",
+    others:[["신도포구","삼달리 7화"],["영락리 해안도로","폭싹 11화"],["군산오름","폭싹 15화 · 삼달리 7화"]],
+    othersWhy:"신도포구·영락리 해안도로는 첫 장소 근처라 함께 들르기 좋고, 군산오름은 중문 쪽이라 동선이 갈라져 뺐어요.",
+    times:[["09:00","잔잔한 오전 바다"],["11:00","차로 약 25분"],["13:30","운진항에서 배 약 15분"]]
+  },
+  "seogwipo-east": {
+    best:"이른 아침 들판 → 오전 장터 → 해 질 녘 성산 일대",
+    why:"촬영지가 가장 많이 모인 곳이라 다섯 곳을 넣었어요. 들판, 장터, 초원 언덕, 봉우리, 포구까지 서로 다른 풍경이 이어져요.",
+    order:"가시리는 사람이 적은 이른 아침에 찍고, 오일장은 장이 활기찬 오전에 들러요. 이후 성산 쪽 세 곳은 서로 차로 10분 안팎이라 해안을 따라 북쪽으로 올라가며 차례로 보고, 오조포구에서 노을 진 일출봉으로 마무리해요.",
+    tipEnd:"고성오일시장은 날짜 끝자리로 장이 서는 날이 정해져 있어요. 장날을 확인하고, 오조포구의 일출봉 반영은 바람 없는 다음 날 이른 아침에 다시 보면 더 좋아요.",
+    others:[["광치기해변","삼달리 8화"]],
+    othersWhy:"광치기해변은 성산일출봉 바로 앞이라 일출봉에서 사진 찍는 자리로 함께 들르면 돼요(사진 팁 참고).",
+    times:[["08:00","사람 적은 이른 아침"],["10:00","장터가 활기찬 오전 · 차로 약 30분"],["12:30","점심 뒤 · 차로 약 10분"],["15:00","차로 약 15분"],["17:30","노을 무렵 · 차로 약 5분"]]
+  }
 };
 const SCENERY = {"바다":"sea","산":"oreum","들":"field"};
 // order: 동선 안에서 서쪽→동쪽으로 도는 순서 / x,y: 지도 위 대략의 위치
@@ -502,10 +559,18 @@ function renderRoute(){
   const a = AREAS[state.area], list = inArea(state.area);
   $("#tripHand").textContent = a.hint;
   $("#routeTitle").textContent = `${a.name} 하루 코스`;
-  $("#routeSub").textContent = `촬영지 ${list.length}곳 · 서쪽에서 동쪽 순서`;
+  const g = GUIDE[state.area];
+  $("#routeSub").textContent = `촬영지 ${list.length}곳 · 한 방향으로 도는 순서`;
+  $("#guide").innerHTML = `<div class="best"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>추천 시간대 · ${g.best}</div>
+    <div><h4>왜 이 ${list.length}곳인가요?</h4><p>${g.why}</p></div>
+    <div><h4>왜 이 순서인가요?</h4><p>${g.order}</p></div>`;
+  $("#guideAfter").innerHTML = `<div><h4>같은 지역의 다른 촬영지</h4>
+      <ul>${g.others.map(([n,w]) => `<li>${n}<small>${w}</small></li>`).join("")}</ul></div>
+    <p>${g.othersWhy}</p><p><b>알아 두세요</b> ${g.tipEnd}</p>`;
   $("#steps").innerHTML = list.map((s,i) => `<li class="step">
       <span class="dot">${i+1}</span>
-      <div><span class="label">STEP ${i+1} · ${s.town}</span>
+      <div><span class="label">STEP ${i+1} · <span class="time">${g.times[i]?.[0] ?? ""}</span> · ${s.town}</span>
+        <span class="move">${g.times[i]?.[1] ?? ""}</span>
         <div class="row"><h3>${s.name}</h3>${heart(s.id)}</div>
         <p>${s.scene}</p><span class="work">《${WORKS[s.work].name}》</span>${epBadge(s)}
         ${tipBox(s)}
