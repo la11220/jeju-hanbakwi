@@ -178,7 +178,7 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | 사진 (위키미디어 공용 공개 라이선스 8곳, 나머지 7곳은 선 그림) | ✅ 로컬(`next dev`)에서 풍경 카드·동선 4개 지역의 사진 8장이 모두 불러와지고 출처(저작자·라이선스) 링크가 붙음, 콘솔 오류 0건 / ⏳ Vercel 미리보기 화면 |
 | 배포 주소에서 열기 `web/public/scene-jeju.html` → `/scene-jeju.html` | ✅ 웹 lint 0건 · 타입 오류 0건 · 빌드 성공 / ⏳ Vercel 미리보기 배포 화면 확인 |
 | 첫 화면 `/` 에서 시안 보이기 (`next.config.ts` rewrite) | ✅ 빌드 결과를 로컬(`next start`)로 띄워 `/` 에 시안이 나옴. (당시 콘솔 404 는 사진 파일이 없어서였음 — 지금은 사진을 넣음) / ⏳ Vercel 미리보기 화면 |
-| 시안이 서버 DB 데이터로 그리기 (`/scene-data` → `lib/api.ts` → `/spots`) (2026-12-01) | ✅ 웹 lint 0건 · 타입 0건 · 테스트 17건(`lib/scene.test.ts` 4건 추가) · 빌드 성공. 로컬(`next dev` + api + 도커 DB)에서 "서버 DB 에서 촬영지 15곳" 표시, 사진이 서버 주소로 나옴, 동선 탭 핀 15개, 휴대폰 폭(375px) 가로 넘침 없음. api 를 끄고 새로 열면 "서버에 연결하지 못해서…" 안내와 함께 화면 속 데이터로 그려짐 / ⏳ 배포 주소 |
+| 시안이 서버 DB 데이터로 그리기 (`/scene-data` → `lib/api.ts` → `/spots`) (2026-12-01) | ✅ 웹 lint 0건 · 타입 0건 · 테스트 17건(`lib/scene.test.ts` 4건 추가) · 빌드 성공. 로컬(`next dev` + api + 도커 DB)에서 "서버 DB 에서 촬영지 15곳" 표시, 사진이 서버 주소로 나옴, 동선 탭 핀 15개, 휴대폰 폭(375px) 가로 넘침 없음. api 를 끄고 새로 열면 "서버에 연결하지 못해서…" 안내와 함께 화면 속 데이터로 그려짐 / ✅ 배포 주소(아래 "배포" 표) |
 | 작품 소개 3개 · 장소별 회차 배지 · 사진 팁 (2026-12-01) | ✅ 로컬(`next dev`)에서 작품 카드 3개, 풍경 카드·동선 단계마다 회차와 사진 팁 표시, '촬영지 보기' 버튼이 작품·풍경을 맞춰 이동, 휴대폰 폭(375px) 가로 넘침 없음, 콘솔 오류 0건 / ⏳ Vercel 미리보기 화면 |
 | 동선 안내: 고른 이유 · 순서 이유 · 추천 시간대 · 단계별 시각과 이동 · 같은 지역 다른 촬영지 (2026-12-01) | ✅ 로컬(`next dev`)에서 4개 지역 모두 안내 상자와 STEP 시각 표시, 좁은 폭(490px)에서 가로 넘침 없음, 콘솔 오류 0건 / ⏳ 이동 시간은 지도 앱으로 재지 않은 대략값, Vercel 미리보기 화면 |
 | 회차 출처 | ✅ 비짓제주·제주도 공식 블로그·언론 기사에서 찾은 10곳(제주목관아 8화, 김녕해변 1·3화, 세기알해변 12화, 신창 13화, 도두봉 1화, 송악산 15화, 가파도 11·12화, 성산일출봉 2화, 오조포구 1화) / ⏳ 뿔소라공원 10화는 예전 값 그대로, 출처 다시 못 찾음 / ⏳ 종달리·오라동·가시리·고성오일시장·섭지코지는 회차를 찾지 못해 '회차 확인 중' |
@@ -193,7 +193,19 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | 데이터 파일 `supabase/seed_scene.sql` (시안의 SPOTS·WORKS·PHOTOS 에서 만듦) | ✅ 15건, 사진 8장 주소가 모두 열림(200, image/jpeg) / ⏳ 좌표는 지도에 핀을 찍을 정도의 대략값 |
 | 선택지 `api/constants.py` → `GET /meta` (작품 3 · 지도 구역 4 · 풍경 4) | ✅ pytest 5건 통과(가짜 DB 를 촬영지로 바꿈) |
 | 로컬 Docker DB 에 자동으로 넣기 (`dev/docker-compose.yml` 의 03_seed_scene) | ✅ `down -v` → `up -d` 로 새로 켜서 15건 · 사진 8건 들어감. 풍경 바다7·산3·들3·마을2, 지역 4·3·3·5 로 시안과 같음 |
-| `api/.env` → 로컬 DB(`localhost:54321`) 연결 | ✅ 실제 HTTP 호출: `/meta` 선택지 일치, `/spots` 15건, 2쪽(size 10) id 11~15, `/spots/14` 성산일출봉·출처 표시, `/spots/9999` 404 / ⏳ 진짜 Supabase 프로젝트로는 미확인 |
+| `api/.env` → 로컬 DB(`localhost:54321`) 연결 | ✅ 실제 HTTP 호출: `/meta` 선택지 일치, `/spots` 15건, 2쪽(size 10) id 11~15, `/spots/14` 성산일출봉·출처 표시, `/spots/9999` 404 / 진짜 Supabase 는 아래 "배포" 표 |
+
+## 배포 — my-jeju (2026-12-01)
+
+`my-jeju` 브랜치를 운영 브랜치로 하는 Vercel 프로젝트 둘과 Supabase 프로젝트 하나. 기존 `jeju-hanbakwi` Vercel 프로젝트(main)는 건드리지 않았습니다.
+
+| 항목 | 주소·설정 | 상태 |
+|---|---|---|
+| DB — Supabase `my_jeju` (ap-southeast-2 시드니) | SQL Editor 에서 001 → 002 → `seed_scene.sql` 실행 | ✅ 조회로 15건 · 사진 8건 · 지역 4 · 풍경 4 확인 |
+| 서버 — Vercel `my-jeju-api` (Root `api`, FastAPI, 지역 `syd1`) | https://my-jeju-api-theta.vercel.app · 환경변수 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`(비밀, 사람이 입력) | ✅ `/health` ok, `/meta` 촬영지 선택지, `/spots` 15건(약 1.6초), 2쪽 · `/spots/14` 200 · 없는 번호 404 · `/docs` 200 |
+| 웹 — Vercel `my-jeju-web` (Root `web`, Next.js) | https://my-jeju-web-amber.vercel.app · 환경변수 `NEXT_PUBLIC_API_URL`=서버 주소 | ✅ `/scene-data` 15건, 화면에 "서버 DB 에서 촬영지 15곳", 사진 4장 모두 불러옴, 동선 탭 핀 15개, 휴대폰 폭(375px) 가로 넘침 없음, 콘솔 오류 0건 |
+| 서버 `ALLOWED_ORIGINS` | 비워 둠 | — 웹이 서버를 브라우저가 아니라 Next 서버(`/scene-data`)에서 부르므로 필요 없음 |
+| 구글 로그인 · Supabase 공개 키 | 넣지 않음 | ⏳ 이 화면은 로그인을 쓰지 않음. 로그인 기능을 붙일 때 설정 |
 
 ## 확인하다 찾아 고친 것
 
