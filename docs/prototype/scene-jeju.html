@@ -14,6 +14,16 @@
 :root{
   --bg:#ffffff; --soft:#f6f6f4; --ink:#1c1c1c; --muted:#6b6b68; --line:#e4e4e0;
   --tab-on:#ececea;
+  /* 계절 그림 */
+  --s-sky-spring:#e6f1f8; --s-sky-summer:#d3ebf7; --s-sky-autumn:#fbeedd; --s-sky-winter:#e9edf2;
+  --s-sun:#ffe08a; --s-sun-low:#f6b26b; --s-cloud:#ffffff;
+  --s-hill-far:#c4dbb8; --s-hill:#8fb67e; --s-seongsan:#7f9e70; --s-mountain-winter:#b9c4ce; --s-snow:#ffffff;
+  --s-sea:#9fcde3; --s-sea-deep:#6fb0d2; --s-sand:#f3e5c4;
+  --s-leaf:#5d8b52; --s-leaf-light:#a9cf8f; --s-trunk:#8a6a4f;
+  --s-canola:#f4d33f; --s-canola-deep:#e2b81c; --s-blossom:#f7c6d3;
+  --s-hydrangea:#8ea7e2; --s-hydrangea-2:#b49be0;
+  --s-oreum:#d8b26a; --s-oreum-deep:#c49a4e; --s-field:#e8d3a0; --s-grass:#b9a57a; --s-grass-top:#f1ebdc;
+  --s-ground-winter:#f3f4f2; --s-stone:#5a5a57; --s-tangerine:#f29a3a; --s-camellia:#d9484c;
   --route:#d9772e; --heart:#d9484c;
   --sea:#3f8fb8; --sea-soft:#e4eff5;
   --oreum:#5a8f48; --oreum-soft:#e8f0e3;
@@ -25,6 +35,15 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#191919; --soft:#222221; --ink:#ececea; --muted:#a3a39f; --line:#333331;
   --tab-on:#2c2c2b;
+  --s-sky-spring:#1d2a33; --s-sky-summer:#17293a; --s-sky-autumn:#2c2219; --s-sky-winter:#1d2229;
+  --s-sun:#d9b85a; --s-sun-low:#c98848; --s-cloud:#3a4652;
+  --s-hill-far:#2f4229; --s-hill:#3f5a35; --s-seongsan:#3b5133; --s-mountain-winter:#3f4a55; --s-snow:#dfe5ea;
+  --s-sea:#2c5a73; --s-sea-deep:#234a60; --s-sand:#4a412f;
+  --s-leaf:#36552f; --s-leaf-light:#3d5a31; --s-trunk:#5c4636;
+  --s-canola:#b39a2c; --s-canola-deep:#99821e; --s-blossom:#9c6f7c;
+  --s-hydrangea:#5a6fa6; --s-hydrangea-2:#7562a3;
+  --s-oreum:#7d6538; --s-oreum-deep:#6a5430; --s-field:#4d432c; --s-grass:#8f7f5c; --s-grass-top:#bdb5a2;
+  --s-ground-winter:#2a2d30; --s-stone:#121212; --s-tangerine:#d0802c; --s-camellia:#c4474a;
   --route:#ec9050; --heart:#ec6a6d;
   --sea:#6fb2d6; --sea-soft:#1e2c33; --oreum:#86b874; --oreum-soft:#202a1c;
   --field:#d6ac55; --field-soft:#2e2818; --tangerine:#ec9050; --tangerine-soft:#33251a;
@@ -32,6 +51,15 @@
 :root[data-theme="dark"]{
   --bg:#191919; --soft:#222221; --ink:#ececea; --muted:#a3a39f; --line:#333331;
   --tab-on:#2c2c2b;
+  --s-sky-spring:#1d2a33; --s-sky-summer:#17293a; --s-sky-autumn:#2c2219; --s-sky-winter:#1d2229;
+  --s-sun:#d9b85a; --s-sun-low:#c98848; --s-cloud:#3a4652;
+  --s-hill-far:#2f4229; --s-hill:#3f5a35; --s-seongsan:#3b5133; --s-mountain-winter:#3f4a55; --s-snow:#dfe5ea;
+  --s-sea:#2c5a73; --s-sea-deep:#234a60; --s-sand:#4a412f;
+  --s-leaf:#36552f; --s-leaf-light:#3d5a31; --s-trunk:#5c4636;
+  --s-canola:#b39a2c; --s-canola-deep:#99821e; --s-blossom:#9c6f7c;
+  --s-hydrangea:#5a6fa6; --s-hydrangea-2:#7562a3;
+  --s-oreum:#7d6538; --s-oreum-deep:#6a5430; --s-field:#4d432c; --s-grass:#8f7f5c; --s-grass-top:#bdb5a2;
+  --s-ground-winter:#2a2d30; --s-stone:#121212; --s-tangerine:#d0802c; --s-camellia:#c4474a;
   --route:#ec9050; --heart:#ec6a6d;
   --sea:#6fb2d6; --sea-soft:#1e2c33; --oreum:#86b874; --oreum-soft:#202a1c;
   --field:#d6ac55; --field-soft:#2e2818; --tangerine:#ec9050; --tangerine-soft:#33251a;
@@ -51,36 +79,51 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px}
 .logo{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:-.02em}
 .logo svg{width:30px;height:30px}
-.saved{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:5px 12px;font-size:.9rem;font-weight:500}
-.saved b{font-variant-numeric:tabular-nums}
 
-/* 히어로 */
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px;align-items:center;padding-block:56px 40px}
-.hero h1{font-size:clamp(2.1rem,5vw,3.4rem);margin:8px 0 18px}
-.hero p{color:var(--muted);max-width:30em;margin:0}
-.source{margin:20px 0 0;font-size:.8rem;color:var(--muted)}
+/* 화면(뷰): 한 번에 하나만 보입니다. 하단 탭바에 가리지 않게 아래 여백을 둡니다. */
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.view{padding-top:24px}
+.vhead{margin-bottom:20px}
+.vhead h2{font-size:1.6rem}
+.vhead .sub{color:var(--muted);margin:4px 0 0;font-size:.92rem}
+.source{margin:0 0 14px;font-size:.8rem;color:var(--muted)}
 .source[data-state="offline"],.source[data-state="empty"]{color:var(--ink)}
-/* 귤복이 인사 장면 */
-.greet{position:relative;background:var(--soft);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding:32px 16px 20px;min-height:320px}
+
+/* 홈: 계절 그림 위의 귤복이 */
+.greet{position:relative;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;padding:28px 16px 18px;min-height:400px;background:var(--soft)}
 .greet .backdrop{position:absolute;inset:0;width:100%;height:100%}
-.greet .speech{position:relative;background:var(--bg);border:2px solid var(--ink);border-radius:18px;padding:10px 22px 8px;transform:rotate(-2deg)}
+.greet .season{position:absolute;left:14px;top:14px;background:var(--bg);color:var(--ink);border-radius:999px;padding:2px 12px;font-size:.8rem;font-weight:700}
+.greet .speech{position:relative;background:var(--bg);border:2px solid var(--ink);border-radius:18px;padding:10px 22px 8px;transform:rotate(-2deg);margin-bottom:6px}
 .greet .speech::after{content:"";position:absolute;left:50%;bottom:-9px;width:14px;height:14px;background:var(--bg);border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateX(-50%) rotate(45deg)}
-.greet .speech .hand{font-size:clamp(1.6rem,3.4vw,2.1rem);color:var(--ink)}
-.greet .mascot{position:relative;width:min(200px,55vw);height:auto;aspect-ratio:1;max-width:100%}
-/* 귤복이 소개 한 줄: 좁은 화면에서도 한 줄을 지키고 넘치면 말줄임 */
-.greet .who{position:relative;margin:2px 0 0;max-width:100%;font-size:.88rem;color:var(--muted);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.greet .who b{color:var(--ink);font-weight:700}
+.greet .speech .hand{font-size:clamp(1.7rem,4vw,2.2rem);color:var(--ink)}
+.greet .mascot{position:relative;width:min(170px,46vw);height:auto;aspect-ratio:1;max-width:100%}
 @media (prefers-reduced-motion:no-preference){.greet .mascot{animation:bob 2.8s ease-in-out infinite}}
 @keyframes bob{50%{transform:translateY(-6px)}}
+/* 귤복이 소개 한 줄: 그림 위에서도 읽히게 흰 바탕, 넘치면 말줄임 */
+.greet .who{position:relative;margin:0;max-width:100%;font-size:.88rem;color:var(--muted);background:var(--bg);border-radius:999px;padding:3px 14px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.greet .who b{color:var(--ink);font-weight:700}
 
-/* 탭 */
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:24px}
-.tab{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--muted);font-weight:700;font-size:1.05rem}
-.tab svg{width:20px;height:20px}
-.tab small{font-weight:400;font-size:.85rem}
-.tab:hover{color:var(--ink)}
-.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+/* 홈: 제주 소개 */
+.about{margin-top:28px}
+.about h2{font-size:1.3rem;margin-bottom:12px}
+.facts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.facts li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.facts b{font-size:1rem}
+.facts span{color:var(--muted);font-size:.9rem}
+.facts .now{background:var(--tangerine-soft);border-color:var(--tangerine-soft)}
+.facts .now span{color:var(--ink)}
+
+/* 하단 고정 탭바: 흰 바탕, 지금 화면의 버튼만 밝은 회색 */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bg);border-top:1px solid var(--line);
+  padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
+.tabbar .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 4px 6px;border-radius:10px;color:var(--muted);font-size:.78rem;font-weight:500;transition:background .15s}
+.tabbar svg{width:22px;height:22px}
+/* 터치 기기에서는 마지막에 누른 버튼에 마우스 올림 색이 남지 않게, 마우스가 있을 때만 */
+@media (hover:hover){.tabbar button:hover{background:var(--soft);color:var(--ink)}}
+.tabbar button[aria-current="page"]{background:var(--tab-on);color:var(--ink);font-weight:700}
+.tabbar .badge{position:absolute;top:3px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;padding:0 5px;background:var(--heart);color:#fff;font-size:.7rem;font-weight:700;line-height:18px;text-align:center}
 
 /* 필터 */
 .filters{display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
@@ -114,10 +157,12 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 .place{font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:4px;min-width:0}
 .more{font-size:.85rem;font-weight:700;color:var(--route);align-self:flex-start;margin-top:6px}
 .more:hover{text-decoration:underline;text-underline-offset:3px}
-.heart{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;flex:none}
-.heart:hover{background:var(--soft)}
-.heart svg{width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:2}
-.heart[aria-pressed="true"] svg{fill:var(--heart);stroke:var(--heart)}
+.acts{display:flex;gap:2px;flex:none}
+.act{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;flex:none}
+.act:hover{background:var(--soft)}
+.act svg{width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linejoin:round}
+.act.heart[aria-pressed="true"] svg{fill:var(--heart);stroke:var(--heart)}
+.act.mark[aria-pressed="true"] svg{fill:var(--ink);stroke:var(--ink)}
 
 /* 결과 없음 */
 .empty{grid-column:1/-1;text-align:center;padding:40px 16px;border:1px dashed var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -171,31 +216,21 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 .step .time{color:var(--route)}
 .step .move{display:block;font-size:.78rem;color:var(--muted);margin-top:1px}
 
-/* 한눈에 보기: 작품 · 촬영지 · 지역 코스 탭 (흰 바탕 → 고르면 밝은 회색) */
-.works{margin-bottom:40px}
-.itabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:18px}
-.itab{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 16px;text-align:left;
-  background:var(--bg);border:1px solid var(--line);border-radius:12px;transition:background .15s}
-.itab b{font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
-.itab span{font-size:.88rem;color:var(--muted);font-weight:500}
-.itab:hover{background:var(--soft)}
-.itab[aria-selected="true"]{background:var(--tab-on);border-color:var(--tab-on)}
-.itab[aria-selected="true"] span{color:var(--ink);font-weight:700}
-.works .sub{color:var(--muted);margin:0 0 18px;font-size:.92rem}
-.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.stile{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
-.stile h3{font-size:1.1rem;display:flex;align-items:baseline;gap:8px}
-.stile h3 small{font-size:.85rem;font-weight:500;color:var(--muted)}
-.stile ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-.stile li{background:var(--soft);border-radius:6px;padding:1px 8px;font-size:.82rem}
-.stile .go,.ccard .go{align-self:flex-start;margin-top:auto;padding-top:6px;font-size:.85rem;font-weight:700;color:var(--route)}
-.stile .go:hover,.ccard .go:hover{text-decoration:underline;text-underline-offset:3px}
-.ccard{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
-.ccard h3{font-size:1.15rem}
-.ccard .meta{font-size:.8rem;color:var(--muted)}
-.ccard ol{margin:0;padding:0;list-style:none;font-size:.9rem;color:var(--ink)}
-.ccard ol li{display:inline}
-.ccard ol li+li::before{content:" → ";color:var(--muted)}
+/* 마이페이지 */
+.mylists{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;align-items:start}
+.mylist h3{display:flex;align-items:center;gap:8px;font-size:1.1rem;margin-bottom:10px}
+.mylist h3 svg{width:20px;height:20px}
+.mylist h3 small{font-size:.85rem;font-weight:500;color:var(--muted)}
+.mylist ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.mrow{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.mrow .thumb{width:52px;height:52px;border-radius:8px;background:var(--cs);color:var(--c);overflow:hidden}
+.mrow .thumb svg{width:100%;height:100%}
+.mrow h4{margin:0;font-size:1rem}
+.mrow .meta{display:block;font-size:.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .more{margin-top:2px;font-size:.8rem}
+.mempty{border:1px dashed var(--line);border-radius:12px;padding:20px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.mempty svg{width:64px;height:64px}
+.mempty p{margin:0;color:var(--muted);font-size:.9rem}
 .wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
 .wcard{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
 .wcard h3{font-size:1.2rem}
@@ -208,19 +243,20 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 footer{margin-top:64px;border-top:1px solid var(--line)}
 footer .wrap{padding-block:20px 32px;color:var(--muted);font-size:.85rem;display:flex;flex-direction:column;gap:6px}
 
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,160%);z-index:20;
+/* 홈 화면에서는 아래 안내문도 숨깁니다(귤복이와 제주 소개만). */
+body[data-view="home"] footer{display:none}
+/* 알림: 탭바 바로 위에 뜨고, 평소에는 투명하게 숨깁니다(아래로 밀어 숨기면 탭바 위로 비쳐 보임) */
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);z-index:20;
   background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 16px;font-size:.92rem;font-weight:500;
-  box-shadow:0 8px 24px rgba(0,0,0,.18);transition:transform .22s;max-width:calc(100% - 32px)}
-.toast.show{transform:translate(-50%,0)}
+  box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;visibility:hidden;pointer-events:none;
+  transition:transform .22s,opacity .22s,visibility .22s;max-width:calc(100% - 32px)}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
 @media (prefers-reduced-motion:reduce){.toast,.card{transition:none}}
 
 @media (max-width:820px){
-  .hero .wrap{grid-template-columns:1fr;gap:44px;padding-block:36px 28px}
-  .itab{padding:10px 12px}
-  .itab b{font-size:1.35rem}
+  .greet{min-height:360px}
   .route{grid-template-columns:1fr}
   .mapcard{position:static}
-  .tab small{display:none}
 }
 </style>
 </head>
@@ -277,82 +313,129 @@ footer .wrap{padding-block:20px 32px;color:var(--muted);font-size:.85rem;display
       </g>
       <circle cx="248" cy="36" r="12" fill="none" stroke="currentColor" stroke-width="2.5"/>
     </symbol>
+    <!-- 계절별 제주 그림 (가로 800 × 세로 300). 가운데(귤복이 뒤)에 한라산, 가장자리에 계절 꽃·풀을 둡니다.
+         색은 모두 :root 의 --s-* 토큰. 이번 달에 맞는 것 하나를 renderSeason() 이 고릅니다. -->
+    <symbol id="season-spring" viewBox="0 0 800 300">
+      <rect width="800" height="300" fill="var(--s-sky-spring)"/>
+      <circle cx="660" cy="64" r="26" fill="var(--s-sun)"/>
+      <g fill="var(--s-cloud)"><ellipse cx="150" cy="62" rx="46" ry="14"/><ellipse cx="185" cy="52" rx="28" ry="14"/><ellipse cx="520" cy="44" rx="36" ry="11"/></g>
+      <path d="M150 212 Q400 64 650 212Z" fill="var(--s-hill-far)"/>
+      <path d="M560 214 L582 166 Q628 144 674 166 L696 214Z" fill="var(--s-seongsan)"/>
+      <path d="M590 170 l10 40M614 160 l4 50M642 160 l-2 50M664 168 l-8 42" stroke="var(--s-hill-far)" stroke-width="3" opacity=".6"/>
+      <rect y="206" width="800" height="30" fill="var(--s-sea)"/>
+      <path d="M40 220 q14-6 28 0 M300 226 q14-6 28 0 M690 222 q14-6 28 0" stroke="var(--s-cloud)" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M0 244 Q200 222 400 240 T800 236 V300 H0Z" fill="var(--s-leaf-light)"/>
+      <path d="M0 258 Q220 238 420 256 T800 252 V300 H0Z" fill="var(--s-canola)"/>
+      <g fill="var(--s-canola-deep)"><circle cx="40" cy="268" r="4"/><circle cx="90" cy="262" r="4"/><circle cx="150" cy="276" r="4"/><circle cx="230" cy="266" r="4"/><circle cx="310" cy="280" r="4"/><circle cx="560" cy="272" r="4"/><circle cx="620" cy="264" r="4"/><circle cx="690" cy="278" r="4"/><circle cx="760" cy="266" r="4"/></g>
+      <path d="M96 252 v-44 M96 226 l-16-12 M96 218 l14-12" stroke="var(--s-trunk)" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <g fill="var(--s-blossom)"><circle cx="78" cy="200" r="20"/><circle cx="108" cy="192" r="22"/><circle cx="96" cy="176" r="18"/><circle cx="124" cy="208" r="14"/></g>
+      <!-- 휴대폰에서도 보이게 귤복이 양옆에 한 번 더 -->
+      <path d="M520 256 v-34 M520 236 l12-10" stroke="var(--s-trunk)" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <g fill="var(--s-blossom)"><circle cx="508" cy="214" r="15"/><circle cx="530" cy="208" r="17"/><circle cx="522" cy="194" r="13"/></g>
+      <g fill="var(--s-canola-deep)"><circle cx="284" cy="262" r="4"/><circle cx="300" cy="272" r="4"/><circle cx="318" cy="264" r="4"/><circle cx="492" cy="270" r="4"/></g>
+    </symbol>
+    <symbol id="season-summer" viewBox="0 0 800 300">
+      <rect width="800" height="300" fill="var(--s-sky-summer)"/>
+      <circle cx="640" cy="56" r="30" fill="var(--s-sun)"/>
+      <g fill="var(--s-cloud)"><ellipse cx="180" cy="56" rx="52" ry="16"/><ellipse cx="220" cy="44" rx="30" ry="15"/></g>
+      <path d="M190 196 Q400 92 610 196Z" fill="var(--s-hill-far)"/>
+      <rect y="186" width="800" height="62" fill="var(--s-sea)"/>
+      <rect y="186" width="800" height="16" fill="var(--s-sea-deep)"/>
+      <path d="M612 190 Q650 166 688 190Z" fill="var(--s-hill)"/>
+      <path d="M60 214 q16-7 32 0 M250 228 q16-7 32 0 M470 214 q16-7 32 0 M640 230 q16-7 32 0" stroke="var(--s-cloud)" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M0 252 Q400 230 800 254 V300 H0Z" fill="var(--s-sand)"/>
+      <g fill="var(--s-leaf)"><ellipse cx="70" cy="272" rx="44" ry="18"/><ellipse cx="730" cy="274" rx="46" ry="18"/></g>
+      <g fill="var(--s-hydrangea)"><circle cx="50" cy="252" r="16"/><circle cx="80" cy="246" r="18"/><circle cx="104" cy="258" r="14"/><circle cx="712" cy="254" r="16"/><circle cx="742" cy="246" r="18"/></g>
+      <g fill="var(--s-hydrangea-2)"><circle cx="66" cy="262" r="12"/><circle cx="92" cy="232" r="11"/><circle cx="764" cy="258" r="14"/><circle cx="726" cy="236" r="11"/></g>
+      <!-- 휴대폰에서도 보이게 귤복이 양옆에 한 번 더 -->
+      <g fill="var(--s-leaf)"><ellipse cx="296" cy="276" rx="30" ry="13"/><ellipse cx="512" cy="276" rx="30" ry="13"/></g>
+      <g fill="var(--s-hydrangea)"><circle cx="284" cy="258" r="13"/><circle cx="306" cy="254" r="14"/><circle cx="520" cy="256" r="14"/></g>
+      <g fill="var(--s-hydrangea-2)"><circle cx="296" cy="244" r="10"/><circle cx="500" cy="258" r="12"/><circle cx="512" cy="242" r="10"/></g>
+    </symbol>
+    <symbol id="season-autumn" viewBox="0 0 800 300">
+      <rect width="800" height="300" fill="var(--s-sky-autumn)"/>
+      <circle cx="640" cy="80" r="28" fill="var(--s-sun-low)"/>
+      <path d="M170 210 Q400 70 630 210Z" fill="var(--s-hill-far)"/>
+      <path d="M-20 236 Q90 150 200 236Z" fill="var(--s-oreum)"/>
+      <path d="M560 236 Q680 158 820 236Z" fill="var(--s-oreum)"/>
+      <path d="M140 240 Q260 186 380 240Z" fill="var(--s-oreum-deep)"/>
+      <path d="M440 240 Q540 196 640 240Z" fill="var(--s-oreum-deep)"/>
+      <path d="M0 246 Q400 226 800 248 V300 H0Z" fill="var(--s-field)"/>
+      <g stroke="var(--s-grass)" stroke-width="3" fill="none" stroke-linecap="round">
+        <path d="M30 300 q4-40 18-62 M60 300 q0-44 -6-70 M88 300 q6-38 22-58 M120 300 q-2-36 -14-56"/>
+        <path d="M680 300 q4-40 18-62 M712 300 q0-44 -6-70 M742 300 q6-38 22-58 M772 300 q-2-36 -14-56"/>
+      </g>
+      <g fill="var(--s-grass-top)"><ellipse cx="50" cy="234" rx="6" ry="13" transform="rotate(30 50 234)"/><ellipse cx="53" cy="226" rx="6" ry="13" transform="rotate(-12 53 226)"/><ellipse cx="112" cy="238" rx="6" ry="13" transform="rotate(38 112 238)"/><ellipse cx="104" cy="240" rx="6" ry="13" transform="rotate(-28 104 240)"/><ellipse cx="700" cy="234" rx="6" ry="13" transform="rotate(30 700 234)"/><ellipse cx="705" cy="226" rx="6" ry="13" transform="rotate(-12 705 226)"/><ellipse cx="766" cy="238" rx="6" ry="13" transform="rotate(38 766 238)"/><ellipse cx="756" cy="240" rx="6" ry="13" transform="rotate(-28 756 240)"/></g>
+      <!-- 휴대폰에서도 보이게 귤복이 양옆에 한 번 더 -->
+      <g stroke="var(--s-grass)" stroke-width="3" fill="none" stroke-linecap="round">
+        <path d="M282 300 q4-36 16-56 M300 300 q0-40 -6-62 M318 300 q4-32 16-50"/>
+        <path d="M490 300 q4-36 16-56 M508 300 q0-40 -6-62 M526 300 q4-32 16-50"/>
+      </g>
+      <g fill="var(--s-grass-top)"><ellipse cx="298" cy="240" rx="5" ry="12" transform="rotate(30 298 240)"/><ellipse cx="294" cy="234" rx="5" ry="12" transform="rotate(-14 294 234)"/><ellipse cx="333" cy="246" rx="5" ry="11" transform="rotate(34 333 246)"/><ellipse cx="506" cy="240" rx="5" ry="12" transform="rotate(30 506 240)"/><ellipse cx="502" cy="234" rx="5" ry="12" transform="rotate(-14 502 234)"/><ellipse cx="541" cy="246" rx="5" ry="11" transform="rotate(34 541 246)"/></g>
+    </symbol>
+    <symbol id="season-winter" viewBox="0 0 800 300">
+      <rect width="800" height="300" fill="var(--s-sky-winter)"/>
+      <path d="M130 214 Q400 52 670 214Z" fill="var(--s-mountain-winter)"/>
+      <path d="M318 112 Q400 52 482 112 q-14 10 -26 2 q-14 12 -28 2 q-14 12 -28 2 q-14 12 -28 2 q-14 10 -26-8Z" fill="var(--s-snow)"/>
+      <rect y="208" width="800" height="22" fill="var(--s-sea)"/>
+      <path d="M0 240 Q400 222 800 242 V300 H0Z" fill="var(--s-ground-winter)"/>
+      <g fill="var(--s-stone)"><rect x="0" y="262" width="34" height="18" rx="8"/><rect x="36" y="258" width="30" height="22" rx="9"/><rect x="68" y="262" width="36" height="18" rx="8"/><rect x="106" y="258" width="28" height="22" rx="9"/><rect x="136" y="262" width="34" height="18" rx="8"/><rect x="636" y="262" width="34" height="18" rx="8"/><rect x="672" y="258" width="30" height="22" rx="9"/><rect x="704" y="262" width="36" height="18" rx="8"/><rect x="742" y="258" width="28" height="22" rx="9"/><rect x="772" y="262" width="34" height="18" rx="8"/></g>
+      <path d="M76 258 v-22 M150 258 v-18" stroke="var(--s-trunk)" stroke-width="6" stroke-linecap="round"/>
+      <g fill="var(--s-leaf)"><circle cx="76" cy="222" r="26"/><circle cx="150" cy="228" r="20"/><ellipse cx="704" cy="236" rx="40" ry="26"/></g>
+      <g fill="var(--s-tangerine)"><circle cx="64" cy="214" r="6"/><circle cx="88" cy="226" r="6"/><circle cx="74" cy="236" r="6"/><circle cx="92" cy="208" r="5"/><circle cx="144" cy="222" r="5"/><circle cx="158" cy="234" r="5"/></g>
+      <g fill="var(--s-camellia)"><circle cx="684" cy="226" r="7"/><circle cx="712" cy="218" r="7"/><circle cx="726" cy="240" r="7"/><circle cx="694" cy="246" r="6"/></g>
+      <g fill="var(--s-sun)"><circle cx="684" cy="226" r="2.5"/><circle cx="712" cy="218" r="2.5"/><circle cx="726" cy="240" r="2.5"/><circle cx="694" cy="246" r="2"/></g>
+      <g fill="var(--s-snow)"><circle cx="90" cy="60" r="3"/><circle cx="200" cy="100" r="2.5"/><circle cx="260" cy="40" r="3"/><circle cx="560" cy="70" r="3"/><circle cx="640" cy="120" r="2.5"/><circle cx="720" cy="50" r="3"/><circle cx="160" cy="150" r="2.5"/><circle cx="600" cy="170" r="2"/><circle cx="340" cy="30" r="2"/><circle cx="470" cy="24" r="2.5"/></g>
+      <!-- 휴대폰에서도 보이게 귤복이 양옆에 한 번 더: 왼쪽 귤나무, 오른쪽 동백 -->
+      <path d="M296 262 v-20" stroke="var(--s-trunk)" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="296" cy="228" r="22" fill="var(--s-leaf)"/>
+      <g fill="var(--s-tangerine)"><circle cx="284" cy="222" r="5"/><circle cx="304" cy="216" r="5"/><circle cx="300" cy="236" r="5"/><circle cx="286" cy="238" r="4"/></g>
+      <ellipse cx="514" cy="246" rx="28" ry="20" fill="var(--s-leaf)"/>
+      <g fill="var(--s-camellia)"><circle cx="502" cy="240" r="6"/><circle cx="522" cy="234" r="6"/><circle cx="526" cy="252" r="5"/></g>
+      <g fill="var(--s-sun)"><circle cx="502" cy="240" r="2"/><circle cx="522" cy="234" r="2"/><circle cx="526" cy="252" r="1.8"/></g>
+    </symbol>
   </defs>
 </svg>
 
 <header>
   <div class="wrap">
-    <div class="logo"><svg aria-hidden="true"><use href="#gyul"/></svg>장면 따라 제주</div>
-    <div class="saved" aria-live="polite">
-      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-9-8.8C1.6 8 3.6 4.5 6.9 4.5c2 0 3.4 1.1 4.1 2.4.7-1.3 2.1-2.4 4.1-2.4 3.3 0 5.3 3.5 3.9 6.7C19 15.7 12 20 12 20z" fill="var(--heart)"/></svg>
-      찜 <b id="savedCount">0</b>곳
-    </div>
+    <button class="logo" data-view="home" aria-label="홈으로"><svg aria-hidden="true"><use href="#gyul"/></svg>장면 따라 제주</button>
   </div>
 </header>
 
-<section class="hero">
-  <div class="wrap">
-    <div>
-      <span class="hand">넷플릭스 속 제주를 걷는 법</span>
-      <h1>드라마 속 그 장면,<br>제주에서 다시 만나요.</h1>
-      <p>넷플릭스에서 볼 수 있는 제주 배경 드라마의 촬영지를 모았어요. 아래에서 보고 싶은 풍경으로 고르거나, 머무는 지역의 동선으로 하루 코스를 짜 보세요.</p>
-      <p class="source" id="source" role="status" aria-live="polite"></p>
-    </div>
+<main class="wrap">
+  <!-- 홈: 귤복이와 제주 소개만 -->
+  <section class="view" id="view-home" aria-label="홈">
     <div class="greet">
-      <svg class="backdrop" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-        <g fill="none" stroke="var(--line)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M-10 236 L90 150 q14-12 28 0 L200 220"/>
-          <path d="M150 236 l60-40 l70 40"/>
-          <path d="M-10 262 q25-12 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0"/>
-          <circle cx="330" cy="70" r="20"/>
-        </g>
-      </svg>
+      <svg class="backdrop" id="seasonArt" role="img" viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice"></svg>
+      <span class="season" id="seasonTag"></span>
       <div class="speech"><span class="hand">내가 제주를 알려줄게.</span></div>
       <svg class="mascot" role="img" aria-label="감귤 캐릭터 귤복이"><use href="#gyul"/></svg>
       <p class="who"><b>귤복이</b> · 촬영지를 안내하는 감귤 길잡이</p>
     </div>
-  </div>
-</section>
-
-<main class="wrap">
-  <section class="works" aria-label="한눈에 보기">
-    <!-- 숫자 탭: 누르면 아래 설명이 바뀝니다. 버튼은 renderSummary() 가 숫자와 함께 그립니다. -->
-    <div class="itabs" role="tablist" aria-label="한눈에 보기" id="itabs"></div>
-    <div role="tabpanel" id="ipanel-works" aria-labelledby="itab-works">
-      <p class="sub">어떤 이야기인지 알고 가면 같은 풍경도 다르게 보여요.</p>
-      <div class="wgrid" id="works"></div>
-    </div>
-    <div role="tabpanel" id="ipanel-spots" aria-labelledby="itab-spots" hidden>
-      <p class="sub">드라마에 나온 제주 촬영지를 풍경으로 나눴어요. 마음에 드는 풍경을 골라 보세요.</p>
-      <div class="sgrid" id="spotKinds"></div>
-    </div>
-    <div role="tabpanel" id="ipanel-courses" aria-labelledby="itab-courses" hidden>
-      <p class="sub">한라산을 중심으로 제주를 네 구역으로 나누고, 구역마다 한 방향으로 도는 하루 코스를 짰어요.</p>
-      <div class="wgrid" id="courses"></div>
-    </div>
+    <section class="about" aria-labelledby="about-title">
+      <h2 id="about-title">제주는 이런 곳이에요</h2>
+      <ul class="facts">
+        <li class="now"><b id="seasonName">지금 제주</b><span id="seasonNote"></span></li>
+        <li><b>한라산</b><span>섬 한가운데 솟은 1,947m 화산이에요. 남한에서 가장 높은 산이에요.</span></li>
+        <li><b>오름 368개</b><span>한라산 둘레에 흩어진 작은 화산이에요. 20~30분이면 오르는 곳이 많아요.</span></li>
+        <li><b>해녀</b><span>맨몸으로 바다에 들어가 해산물을 따요. 유네스코 인류무형문화유산이에요.</span></li>
+        <li><b>돌 · 바람 · 여자</b><span>세 가지가 많아 '삼다도'라 불러요. 검은 현무암 돌담이 어디에나 있어요.</span></li>
+        <li><b>세계자연유산</b><span>한라산, 성산일출봉, 거문오름 용암동굴계가 2007년에 등재됐어요.</span></li>
+        <li><b>감귤</b><span>늦가을부터 겨울까지 귤밭이 주황빛으로 물들어요.</span></li>
+      </ul>
+    </section>
   </section>
 
-  <div class="tabs" role="tablist" aria-label="찾는 방법">
-    <button class="tab" role="tab" id="tab-scenery" aria-controls="panel-scenery">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 17q2.5-3 5 0t5 0 5 0 5 0"/><path d="M5 12l5-6 4 4 2-2 4 4"/></svg>
-      풍경 <small>바다 · 산 · 들</small>
-    </button>
-    <button class="tab" role="tab" id="tab-route" aria-controls="panel-route">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></svg>
-      동선 <small>제주시 · 서귀포시 동서</small>
-    </button>
-  </div>
-
-  <section id="panel-scenery" role="tabpanel" aria-labelledby="tab-scenery">
-    <div class="filters">
-      <div class="bar" id="sceneryBar"><span class="label">풍경</span></div>
-      <div class="bar" id="workBar"><span class="label">작품</span></div>
-    </div>
-    <p class="count" id="count"></p>
-    <div class="grid" id="grid"></div>
+  <section class="view" id="view-works" aria-labelledby="works-title" hidden>
+    <div class="vhead"><h2 id="works-title">작품</h2>
+      <p class="sub">어떤 이야기인지 알고 가면 같은 풍경도 다르게 보여요.</p></div>
+    <div class="wgrid" id="works"></div>
   </section>
 
-  <section id="panel-route" role="tabpanel" aria-labelledby="tab-route" hidden>
+  <section class="view" id="view-route" aria-labelledby="route-head" hidden>
+    <div class="vhead"><h2 id="route-head">동선</h2>
+      <p class="sub">머무는 지역을 고르면 한 방향으로 도는 하루 코스를 보여 줘요.</p></div>
     <div class="route">
       <div class="mapcard">
         <svg class="map" id="routeMap" viewBox="0 0 600 320" role="group" aria-label="제주 지역 고르기"></svg>
@@ -369,6 +452,33 @@ footer .wrap{padding-block:20px 32px;color:var(--muted);font-size:.85rem;display
       </div>
     </div>
   </section>
+
+  <section class="view" id="view-scenery" aria-labelledby="scenery-head" hidden>
+    <div class="vhead"><h2 id="scenery-head">풍경</h2>
+      <p class="sub">바다 · 산 · 들 가운데 보고 싶은 풍경과 작품으로 촬영지를 골라 보세요.</p></div>
+    <p class="source" id="source" role="status" aria-live="polite"></p>
+    <div class="filters">
+      <div class="bar" id="sceneryBar"><span class="label">풍경</span></div>
+      <div class="bar" id="workBar"><span class="label">작품</span></div>
+    </div>
+    <p class="count" id="count"></p>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="view" id="view-my" aria-labelledby="my-title" hidden>
+    <div class="vhead"><h2 id="my-title">마이페이지</h2>
+      <p class="sub">하트와 북마크는 이 브라우저에만 저장돼요. 다른 기기에서는 보이지 않아요.</p></div>
+    <div class="mylists">
+      <section class="mylist" aria-labelledby="my-liked-title">
+        <h3 id="my-liked-title"><svg viewBox="0 0 24 24" aria-hidden="true" fill="var(--heart)"><path d="M12 20s-7-4.3-9-8.8C1.6 8 3.6 4.5 6.9 4.5c2 0 3.4 1.1 4.1 2.4.7-1.3 2.1-2.4 4.1-2.4 3.3 0 5.3 3.5 3.9 6.7C19 15.7 12 20 12 20z"/></svg>하트한 촬영지 <small id="my-liked-count"></small></h3>
+        <ul id="my-liked"></ul>
+      </section>
+      <section class="mylist" aria-labelledby="my-marked-title">
+        <h3 id="my-marked-title"><svg viewBox="0 0 24 24" aria-hidden="true" fill="var(--ink)"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>북마크한 촬영지 <small id="my-marked-count"></small></h3>
+        <ul id="my-marked"></ul>
+      </section>
+    </div>
+  </section>
 </main>
 
 <footer>
@@ -382,6 +492,16 @@ footer .wrap{padding-block:20px 32px;color:var(--muted);font-size:.85rem;display
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 하단 고정 탭바: 누르면 화면이 바뀝니다 (로고를 누르면 홈) -->
+<nav class="tabbar" aria-label="화면 바꾸기">
+  <div class="in">
+    <button data-view="works"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M3 8l3-4h4l-3 4M10 8l3-4h4l-3 4"/></svg><span>작품</span></button>
+    <button data-view="route"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></svg><span>동선</span></button>
+    <button data-view="scenery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 17q2.5-3 5 0t5 0 5 0 5 0"/><path d="M5 12l5-6 4 4 2-2 4 4"/></svg><span>풍경</span></button>
+    <button data-view="my"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>마이페이지</span><b class="badge" id="myCount" hidden></b></button>
+  </div>
+</nav>
 
 <script>
 // 촬영지 예시 데이터 — 실제 서비스에서는 api/ 서버가 DB에서 내려줍니다.
@@ -520,8 +640,13 @@ const credit = s => s.photo.source
   : `<span class="credit">사진: ${s.photo.credit}</span>`;
 
 const $ = s => document.querySelector(s);
-const state = {view:"scenery", scenery:"바다", work:"전체", area:"seogwipo-east", itab:"works", saved:new Set()};
-try { JSON.parse(localStorage.getItem("saved") || "[]").forEach(id => state.saved.add(id)); } catch (e) {}
+const state = {view:"home", scenery:"바다", work:"전체", area:"seogwipo-east", liked:new Set(), marked:new Set()};
+// 하트·북마크는 이 브라우저에만 저장합니다. (예전 '찜' 목록은 하트로 옮겨 읽습니다)
+try {
+  const read = k => JSON.parse(localStorage.getItem(k) || "[]");
+  [...read("liked"), ...read("saved")].forEach(id => state.liked.add(id));
+  read("marked").forEach(id => state.marked.add(id));
+} catch (e) {}
 
 const ISLAND = "M40 170 C40 110 140 60 300 56 C470 52 572 110 566 160 C560 220 470 268 300 270 C140 272 40 232 40 170z";
 const inArea = k => SPOTS.filter(s => s.area===k).sort((p,q) => p.order-q.order);
@@ -557,12 +682,52 @@ function drawMap(svg, focus){
     ${routes}${pins}`;
 }
 
-function heart(id){
-  const on = state.saved.has(id);
-  return `<button class="heart" data-heart="${id}" aria-pressed="${on}" aria-label="${on?"찜 빼기":"찜하기"}">
-    <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.3-9-8.8C1.6 8 3.6 4.5 6.9 4.5c2 0 3.4 1.1 4.1 2.4.7-1.3 2.1-2.4 4.1-2.4 3.3 0 5.3 3.5 3.9 6.7C19 15.7 12 20 12 20z"/></svg></button>`;
+// ---------- 하트 · 북마크 ----------
+// 하트 = 마음에 든 곳, 북마크 = 가 볼 곳. 따로 저장하고 마이페이지에서도 따로 보여 줍니다.
+const MARKS = {
+  liked:  {attr:"heart", on:"하트 빼기", off:"하트 누르기", added:"하트를 눌렀어요", removed:"하트를 뺐어요"},
+  marked: {attr:"mark",  on:"북마크 빼기", off:"북마크하기", added:"북마크했어요", removed:"북마크에서 뺐어요"}
+};
+const ICON = {
+  heart:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-9-8.8C1.6 8 3.6 4.5 6.9 4.5c2 0 3.4 1.1 4.1 2.4.7-1.3 2.1-2.4 4.1-2.4 3.3 0 5.3 3.5 3.9 6.7C19 15.7 12 20 12 20z"/></svg>`,
+  mark:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>`
+};
+function markBtn(kind, s){
+  const m = MARKS[kind], on = state[kind].has(s.id);
+  return `<button class="act ${m.attr}" data-${m.attr}="${s.id}" aria-pressed="${on}" aria-label="${s.name} ${on ? m.on : m.off}">${ICON[m.attr]}</button>`;
+}
+const acts = s => `<span class="acts">${markBtn("liked", s)}${markBtn("marked", s)}</span>`;
+
+function saveMarks(){
+  try {
+    localStorage.setItem("liked", JSON.stringify([...state.liked]));
+    localStorage.setItem("marked", JSON.stringify([...state.marked]));
+    localStorage.removeItem("saved");
+  } catch (e) {}
+}
+// 마이페이지 탭 위의 숫자: 지금 화면에 있는 촬영지 가운데 하트나 북마크한 곳의 수
+function updateMyBadge(){
+  const n = SPOTS.filter(s => state.liked.has(s.id) || state.marked.has(s.id)).length;
+  $("#myCount").hidden = !n;
+  $("#myCount").textContent = n;
+}
+function toggleMark(kind, id){
+  const m = MARKS[kind], spot = SPOTS.find(s => s.id===id);
+  if (!spot) return;
+  const set = state[kind];
+  set.has(id) ? set.delete(id) : set.add(id);
+  saveMarks();
+  const on = set.has(id);
+  document.querySelectorAll(`[data-${m.attr}="${id}"]`).forEach(b => {
+    b.setAttribute("aria-pressed", on);
+    b.setAttribute("aria-label", `${spot.name} ${on ? m.on : m.off}`);
+  });
+  updateMyBadge();
+  if (state.view==="my") renderMy();
+  toast(`${spot.name} — ${on ? m.added : m.removed}.`);
 }
 
+// ---------- 카드 ----------
 // 회차 배지: 회차를 못 찾은 곳은 지어내지 않고 '회차 확인 중'으로 둡니다.
 const epBadge = s => s.ep ? `<span class="ep">${s.ep}</span>` : `<span class="ep unknown">회차 확인 중</span>`;
 const tipBox = s => !s.tip ? "" : `<p class="tip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span><b>사진 팁</b>${s.tip}</span></p>`;
@@ -580,7 +745,7 @@ function card(s){
       <p>${s.scene}</p>
       ${tipBox(s)}
       <button class="more" data-course="${s.area}">${AREAS[s.area].name} 코스에서 보기 →</button>
-      <div class="foot"><span class="place">${AREAS[s.area].name} · ${s.town}</span>${heart(s.id)}</div>
+      <div class="foot"><span class="place">${AREAS[s.area].name} · ${s.town}</span>${acts(s)}</div>
     </div></article>`;
 }
 
@@ -589,6 +754,7 @@ function empty(msg){
     <h3>아직 이 조합은 없어요</h3><p>${msg}</p><button class="btn" data-reset="1">모든 작품 보기</button></div>`;
 }
 
+// ---------- 화면별 그리기 ----------
 function renderScenery(){
   document.querySelectorAll("[data-scenery]").forEach(b => b.setAttribute("aria-pressed", b.dataset.scenery===state.scenery));
   document.querySelectorAll("[data-work]").forEach(b => b.setAttribute("aria-pressed", b.dataset.work===state.work));
@@ -617,21 +783,77 @@ function renderRoute(){
       <span class="dot">${i+1}</span>
       <div><span class="label">STEP ${i+1} · <span class="time">${g.times[i]?.[0] ?? ""}</span> · ${s.town}</span>
         <span class="move">${g.times[i]?.[1] ?? ""}</span>
-        <div class="row"><h3>${s.name}</h3>${heart(s.id)}</div>
+        <div class="row"><h3>${s.name}</h3>${acts(s)}</div>
         <p>${s.scene}</p><span class="work">《${WORKS[s.work].name}》</span>${epBadge(s)}
         ${tipBox(s)}
         ${s.photo ? `<figure class="shot"><img src="${s.photo.url}" alt="${s.name} 풍경 사진" loading="lazy" width="480" height="320" onerror="this.parentElement.hidden=true"><figcaption>${credit(s)}</figcaption></figure>` : ""}</div></li>`).join("");
 }
 
-function setView(v, scroll){
-  state.view = v;
-  ["scenery","route"].forEach(k => {
-    $("#tab-"+k).setAttribute("aria-selected", k===v);
-    $("#panel-"+k).hidden = k!==v;
+function renderWorks(){
+  $("#works").innerHTML = Object.entries(WORKS).map(([k,w]) => {
+    const n = SPOTS.filter(s => s.work===k).length;
+    return `<article class="wcard" style="--c:var(--${w.c})">
+      <span class="meta">${w.meta}</span><h3>《${w.name}》</h3>
+      <p>${w.intro}</p><span class="cast">출연 ${w.cast}</span>
+      <button class="go" data-work-go="${k}">제주 촬영지 ${n}곳 보기 →</button></article>`;
+  }).join("");
+}
+
+// 마이페이지: 하트 목록과 북마크 목록을 따로. 사진 대신 풍경 선 그림을 써서 출처 표시 없이 작게 보여 줍니다.
+function myRow(s){
+  const kind = s.scenery || "마을", c = s.scenery ? SCENERY[s.scenery] : "tangerine";
+  return `<li class="mrow" style="--c:var(--${c});--cs:var(--${c}-soft)">
+    <div class="thumb"><svg aria-hidden="true"><use href="#sc-${kind}"/></svg></div>
+    <div><h4>${s.name}</h4><span class="meta">《${WORKS[s.work].name}》 · ${AREAS[s.area].name} · ${kind}</span>
+      <button class="more" data-course="${s.area}">코스에서 보기 →</button></div>
+    ${acts(s)}</li>`;
+}
+function renderMy(){
+  [["liked","하트"],["marked","북마크"]].forEach(([kind,label]) => {
+    const list = SPOTS.filter(s => state[kind].has(s.id));
+    $(`#my-${kind}-count`).textContent = `${list.length}곳`;
+    $(`#my-${kind}`).innerHTML = list.length ? list.map(myRow).join("")
+      : `<li class="mempty"><svg role="img" aria-label="돋보기를 든 귤복이"><use href="#gyul-sad"/></svg>
+          <p>아직 ${label}를 누른 촬영지가 없어요.<br>촬영지 카드의 ${label} 버튼을 눌러 보세요.</p>
+          <button class="btn" data-view="scenery">촬영지 둘러보기</button></li>`;
   });
-  v==="scenery" ? renderScenery() : renderRoute();
-  if (location.hash !== "#"+v) history.replaceState(null, "", "#"+v);
-  if (scroll) $(".tabs").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+// 계절: 3~5월 봄, 6~8월 여름, 9~11월 가을, 12~2월 겨울. 주소에 ?season=summer 처럼 붙이면 그 계절로 볼 수 있어요.
+const SEASONS = {
+  spring:{name:"봄",   note:"유채꽃과 벚꽃이 피고, 성산일출봉 아래 들판이 노랗게 물들어요."},
+  summer:{name:"여름", note:"바다 물빛이 가장 맑고, 길가에 수국이 피어요."},
+  autumn:{name:"가을", note:"오름마다 억새가 은빛으로 흔들려요."},
+  winter:{name:"겨울", note:"한라산에 눈이 쌓이고, 동백꽃과 감귤이 한창이에요."}
+};
+const seasonOf = month => ["winter","winter","spring","spring","spring","summer","summer","summer","autumn","autumn","autumn","winter"][month];
+function renderSeason(){
+  let q = null;
+  try { q = new URLSearchParams(location.search).get("season"); } catch (e) {}
+  const month = new Date().getMonth(), key = SEASONS[q] ? q : seasonOf(month), se = SEASONS[key];
+  $("#seasonArt").innerHTML = `<use href="#season-${key}"/>`;
+  $("#seasonArt").setAttribute("aria-label", `${se.name} 제주 풍경 그림`);
+  $("#seasonTag").textContent = SEASONS[q] ? `${se.name} 제주` : `${month+1}월 · ${se.name} 제주`;
+  $("#seasonName").textContent = `지금 제주 · ${se.name}`;
+  $("#seasonNote").textContent = se.note;
+}
+
+// ---------- 화면 바꾸기 (하단 탭바) ----------
+const VIEWS = ["home","works","route","scenery","my"];
+function setView(v, keepScroll){
+  if (!VIEWS.includes(v)) v = "home";
+  state.view = v;
+  document.body.dataset.view = v;
+  VIEWS.forEach(k => { $("#view-"+k).hidden = k!==v; });
+  document.querySelectorAll(".tabbar [data-view]").forEach(b =>
+    b.dataset.view===v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  if (v==="works") renderWorks();
+  else if (v==="route") renderRoute();
+  else if (v==="scenery") renderScenery();
+  else if (v==="my") renderMy();
+  const hash = v==="home" ? "" : "#"+v;
+  if (location.hash !== hash) history.replaceState(null, "", hash || location.pathname + location.search);
+  if (!keepScroll) window.scrollTo(0, 0);
 }
 
 let toastTimer;
@@ -645,10 +867,7 @@ function toast(msg){
 document.addEventListener("click", e => {
   const t = e.target.closest("button,.zone[data-area]");
   if (!t) return;
-  if (t.dataset.itab) setItab(t.dataset.itab);
-  else if (t.dataset.sceneryGo) { state.scenery = t.dataset.sceneryGo; state.work = "전체"; setView("scenery", true); }
-  else if (t.id==="tab-scenery") setView("scenery");
-  else if (t.id==="tab-route") setView("route");
+  if (t.dataset.view) setView(t.dataset.view);
   else if (t.dataset.scenery) { state.scenery = t.dataset.scenery; renderScenery(); }
   else if (t.dataset.work) { state.work = t.dataset.work; renderScenery(); }
   else if (t.dataset.workGo) {
@@ -656,85 +875,34 @@ document.addEventListener("click", e => {
     state.work = t.dataset.workGo;
     if (!SPOTS.some(s => s.work===state.work && s.scenery===state.scenery))
       state.scenery = Object.keys(SCENERY).find(k => SPOTS.some(s => s.work===state.work && s.scenery===k));
-    setView("scenery", true);
+    setView("scenery");
   }
   else if (t.dataset.reset) { state.work = "전체"; renderScenery(); }
-  else if (t.dataset.course) { state.area = t.dataset.course; setView("route", true); }
+  else if (t.dataset.course) { state.area = t.dataset.course; setView("route"); }
   else if (t.dataset.area && t.closest("#routeMap,#areas")) { state.area = t.dataset.area; renderRoute(); }
-  else if (t.dataset.heart) {
-    const id = +t.dataset.heart, spot = SPOTS.find(s => s.id===id);
-    state.saved.has(id) ? state.saved.delete(id) : state.saved.add(id);
-    try { localStorage.setItem("saved", JSON.stringify([...state.saved])); } catch (err) {}
-    document.querySelectorAll(`[data-heart="${id}"]`).forEach(h => {
-      h.setAttribute("aria-pressed", state.saved.has(id));
-      h.setAttribute("aria-label", state.saved.has(id) ? "찜 빼기" : "찜하기");
-    });
-    $("#savedCount").textContent = state.saved.size;
-    toast(state.saved.has(id) ? `${spot.name}을(를) 찜했어요.` : `${spot.name}을(를) 찜에서 뺐어요.`);
-  }
+  else if (t.dataset.heart) toggleMark("liked", +t.dataset.heart);
+  else if (t.dataset.mark) toggleMark("marked", +t.dataset.mark);
 });
 document.addEventListener("keydown", e => {
-  const it = e.target.closest && e.target.closest(".itab");
-  if (it && (e.key==="ArrowRight" || e.key==="ArrowLeft")) {
-    const keys = ITABS.map(([k]) => k), i = keys.indexOf(it.dataset.itab);
-    setItab(keys[(i + (e.key==="ArrowRight" ? 1 : keys.length-1)) % keys.length], true);
-    e.preventDefault();
-    return;
-  }
   const z = e.target.closest && e.target.closest("#routeMap .zone");
   if (z && (e.key==="Enter" || e.key===" ")) { e.preventDefault(); state.area = z.dataset.area; renderRoute(); }
 });
-window.addEventListener("hashchange", () => { const v = location.hash.slice(1); if (v==="scenery"||v==="route") setView(v); });
+window.addEventListener("hashchange", () => setView(location.hash.slice(1) || "home"));
+
+// 서버 데이터가 오면 다시 부릅니다. (작품 수·배지·지금 화면)
+function renderSummary(){
+  updateMyBadge();
+  if (state.view==="works") renderWorks();
+}
 
 // 처음 그리기
 Object.entries(SCENERY).forEach(([k,c]) => $("#sceneryBar").insertAdjacentHTML("beforeend",
   `<button class="chip" data-scenery="${k}" style="--c:var(--${c});--cs:var(--${c}-soft)">${k}</button>`));
 ["전체", ...Object.keys(WORKS)].forEach(k => $("#workBar").insertAdjacentHTML("beforeend",
   `<button class="chip" data-work="${k}">${k==="전체" ? "전체" : WORKS[k].name}</button>`));
-// 한눈에 보기 탭: 고른 탭만 보이고, 나머지 설명은 숨깁니다.
-const ITABS = [["works","작품"],["spots","촬영지"],["courses","지역 코스"]];
-function setItab(k, focus){
-  state.itab = k;
-  ITABS.forEach(([key]) => {
-    const on = key===k, b = $("#itab-"+key);
-    b.setAttribute("aria-selected", on);
-    b.tabIndex = on ? 0 : -1;
-    $("#ipanel-"+key).hidden = !on;
-  });
-  if (focus) $("#itab-"+k).focus();
-}
-
-function renderSummary(){
-const counts = {works:Object.keys(WORKS).length, spots:SPOTS.length, courses:Object.keys(AREAS).length};
-$("#itabs").innerHTML = ITABS.map(([k,l]) =>
-  `<button class="itab" role="tab" id="itab-${k}" aria-controls="ipanel-${k}" data-itab="${k}"><b>${counts[k]}</b><span>${l}</span></button>`).join("");
-// 풍경별 묶음. 바다·산·들은 풍경 탭으로 바로 갈 수 있고, '마을'은 풍경 탭에 없어 목록만 보여 줍니다.
-$("#spotKinds").innerHTML = [...Object.keys(SCENERY), "마을"].map(k => {
-  const list = SPOTS.filter(s => (s.scenery || "마을")===k), c = SCENERY[k] || "tangerine";
-  return list.length ? `<article class="stile" style="--c:var(--${c})">
-    <h3>${k}<small>${list.length}곳</small></h3>
-    <ul>${list.map(s => `<li>${s.name}</li>`).join("")}</ul>
-    ${SCENERY[k] ? `<button class="go" data-scenery-go="${k}">${k} 촬영지 보기 →</button>` : ""}</article>` : "";
-}).join("");
-$("#courses").innerHTML = Object.entries(AREAS).map(([k,a]) => {
-  const list = inArea(k);
-  return `<article class="ccard" style="--c:var(--${a.c})">
-    <span class="meta">${a.hint} · 촬영지 ${list.length}곳</span><h3>${a.name} 하루 코스</h3>
-    <ol>${list.map(s => `<li>${s.name}</li>`).join("")}</ol>
-    <button class="go" data-course="${k}">코스 자세히 보기 →</button></article>`;
-}).join("");
-setItab(state.itab);
-$("#works").innerHTML = Object.entries(WORKS).map(([k,w]) => {
-  const n = SPOTS.filter(s => s.work===k).length;
-  return `<article class="wcard" style="--c:var(--${w.c})">
-    <span class="meta">${w.meta}</span><h3>《${w.name}》</h3>
-    <p>${w.intro}</p><span class="cast">출연 ${w.cast}</span>
-    <button class="go" data-work-go="${k}">제주 촬영지 ${n}곳 보기 →</button></article>`;
-}).join("");
-}
+renderSeason();
 renderSummary();
-$("#savedCount").textContent = state.saved.size;
-setView(location.hash==="#route" ? "route" : "scenery");
+setView(location.hash.slice(1) || "home");
 
 // ---------- 서버 DB 의 촬영지로 바꾸기 ----------
 // 웹(Next.js)의 /scene-data 가 FastAPI 서버 → DB 에서 받아 온 촬영지를 줍니다.
@@ -767,7 +935,7 @@ async function loadFromServer(){
     if (!merged.length) { setSource("empty", "서버 DB 에 촬영지가 아직 없어서, 화면에 들어 있는 데이터로 보여 드려요."); return; }
     SPOTS = merged;
     renderSummary();
-    setView(state.view);
+    setView(state.view, true);
     setSource("server", `서버 DB 에서 촬영지 ${SPOTS.length}곳을 불러왔어요.`);
   } catch (e) {
     setSource("offline", "서버에 연결하지 못해서, 화면에 들어 있는 데이터로 보여 드려요.");
