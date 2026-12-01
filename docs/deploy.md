@@ -60,7 +60,7 @@ Supabase 의 Table Editor 에서 `spots` 에 68줄이 들어갔는지 봅니다.
 
 `image_url` 이 `http://` 로 나오면 환경변수 `PUBLIC_API_URL` 에 서버 주소를 넣고 다시 배포합니다.
 
-서버가 도는 지역은 [`api/vercel.json`](../api/vercel.json) 에서 서울(`icn1`)로 정해 두었습니다. DB 와 서버가 같은 지역에 있어야 빠릅니다. Supabase 를 다른 지역에 만들었다면 이 값을 그 지역에 맞춥니다.
+서버가 도는 지역은 [`api/vercel.json`](../api/vercel.json) 에서 정합니다. 이 저장소(my-jeju)는 Supabase 프로젝트가 시드니(ap-southeast-2)에 있어서 시드니(`syd1`)로 맞췄습니다. 서울에 만들었다면 `icn1` 로 둡니다. DB 와 서버가 같은 지역에 있어야 빠릅니다. Supabase 를 다른 지역에 만들었다면 이 값을 그 지역에 맞춥니다.
 
 ## 3. 웹 — Vercel 프로젝트 ②
 
