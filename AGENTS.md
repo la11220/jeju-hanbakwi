@@ -5,7 +5,8 @@
 ## 구조
 
 - `web/`(Next.js) 와 `app/`(Flutter) 은 화면만 담당합니다. 데이터는 **반드시 `api/`(FastAPI)의 주소를 불러서** 얻습니다.
-- 화면 코드에서 Supabase 테이블을 직접 읽거나 쓰지 않습니다. Supabase 는 화면에서 **구글 로그인에만** 씁니다.
+- 화면 코드에서 Supabase 테이블을 직접 읽거나 쓰지 않습니다. Supabase 는 화면에서 **로그인(구글 로그인, 익명 로그인)에만** 씁니다.
+  - 익명 로그인 토큰은 웹 서버(Next 의 route)가 httpOnly 쿠키로만 다루고, 브라우저 스크립트에 넘기지 않습니다. (`web/src/lib/anonAuth.ts`)
 - 화면 코드에서 AI(Gemini)나 외부 API(TourAPI, Open-Meteo)를 직접 부르지 않습니다.
 - 서버의 주소·응답 모양을 바꾸면 `docs/api.md` 를 먼저 고치고, 웹과 앱을 함께 맞춥니다.
 

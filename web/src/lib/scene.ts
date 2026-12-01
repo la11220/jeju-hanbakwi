@@ -21,6 +21,7 @@ const TIP_MARK = " 사진 팁: ";
 export type ScenePhoto = { url: string; credit: string; source: string | null };
 
 export type SceneSpot = {
+  id: number; // 서버(DB)의 관광지 번호. 하트를 서버 찜에 저장할 때 씁니다.
   name: string;
   work: string;
   ep: string | null; // 회차를 모르면 null → 화면은 '회차 확인 중'
@@ -46,6 +47,7 @@ export function toSceneSpot(spot: Spot): SceneSpot | null {
   const cut = spot.overview.indexOf(TIP_MARK);
 
   return {
+    id: spot.id,
     name: spot.title,
     work,
     ep: ep === "회차 확인 중" ? null : ep,

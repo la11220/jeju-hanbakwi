@@ -22,6 +22,7 @@ const base: Spot = {
 describe("toSceneSpot", () => {
   it("서버 칸을 시안 모양으로 나눕니다", () => {
     expect(toSceneSpot(base)).toEqual({
+      id: 14,
       name: "성산일출봉",
       work: "폭싹",
       ep: "2화",
