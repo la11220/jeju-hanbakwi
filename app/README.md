@@ -23,6 +23,42 @@ flutter run --dart-define-from-file=env.json                 # 안드로이드 �
 flutter run -d chrome --dart-define-from-file=env.json       # 크롬
 ```
 
+### 에뮬레이터에서 처음 실행할 때 (한 번만)
+
+Flutter 3.50 은 안드로이드 빌드에 Gradle 9.3.1 이상과 JDK 17~21 이 필요합니다. `android/` 는 Gradle 9.5 · AGP 9.3.1 로 맞춰 두었고,
+PC 의 Java 가 25 라면 Gradle 과 맞지 않아 빌드가 실패하므로 JDK 21 을 따로 지정합니다.
+
+```powershell
+# 1) JDK 21 을 받아 C:\dev\jdk-21 에 풀고 Flutter 에 알려 주기 (안드로이드 스튜디오의 JBR 이 25 일 때)
+flutter config --jdk-dir="C:\dev\jdk-21"
+
+# 2) 에뮬레이터 켜기 (이름은 flutter emulators 로 확인)
+flutter emulators
+flutter emulators --launch Medium_Phone_API_37.0
+flutter devices                      # emulator-5554 가 보이면 준비 끝
+```
+
+NDK 가 없다는 오류가 나면 `"%LOCALAPPDATA%\Android\Sdk\cmdline-tools\latest\bin\android.exe" sdk install ndk/28.2.13676358` 로 설치합니다(약 2GB).
+
+### 실행
+
+```powershell
+cd app
+flutter pub get
+copy env.example.json env.json       # 처음 한 번. 배포 서버를 쓰려면 API_URL 을 배포 주소로 바꿈
+
+# 내 PC 의 서버(uvicorn, 8000번)를 켠 상태에서 — 에뮬레이터는 10.0.2.2 로 내 PC 에 닿습니다
+flutter run -d emulator-5554 --dart-define-from-file=env.json
+
+# 서버를 켜지 않고 배포 서버 데이터로 보기
+flutter run -d emulator-5554 --dart-define=API_URL=https://my-jeju-api-theta.vercel.app
+
+# 크롬
+flutter run -d chrome --dart-define-from-file=env.json
+```
+
+실행 중 터미널에서 `r` 은 화면 새로 그리기(hot reload), `R` 은 처음부터 다시, `q` 는 끝내기입니다.
+
 ## 설정 값 (`env.json`)
 
 - `API_URL`: 서버(FastAPI) 주소. 안드로이드 에뮬레이터에서는 `http://10.0.2.2:8000`, 크롬에서는 `http://localhost:8000` (비워 두면 이 값을 알아서 고름). 배포 서버를 쓰려면 배포 주소를 적습니다.
