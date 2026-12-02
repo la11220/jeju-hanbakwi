@@ -6,7 +6,7 @@ def test_health_and_meta(client):
     meta = client.get("/meta").json()
     assert "폭싹 속았수다" in meta["themes"]
     assert meta["areas"] == ["제주시 서쪽", "제주시 동쪽", "서귀포시 서쪽", "서귀포시 동쪽"]
-    assert meta["categories"] == ["바다", "산", "들", "마을"]
+    assert meta["categories"] == ["바다", "산", "오름", "들", "기타"]
 
 
 # ---------------------------------------------------------------- 관광지
@@ -18,7 +18,9 @@ def test_spots_default_page(client):
     assert body["total"] == 12
     first = body["items"][0]
     assert set(first) == {"id", "title", "category", "area", "address", "lat", "lng", "image_url", "image_credit", "image_source_url", "overview", "one_liner", "theme_tags", "indoor",
-                          "road_address", "hours", "closed_days", "fee", "parking", "visit_note", "visit_status", "visit_checked_on", "visit_sources"}
+                          "road_address", "hours", "closed_days", "fee", "parking", "visit_note", "visit_status", "visit_checked_on", "visit_sources",
+                          "pet_ok", "pet_note", "pet_source", "barrier_free", "barrier_free_note", "barrier_free_source",
+                          "entry_notice", "entry_notice_source"}
 
 
 def test_spots_paging(client):
@@ -54,3 +56,27 @@ def test_spot_visit_info(client):
     assert unknown["visit_status"] is None
     assert unknown["visit_checked_on"] is None
     assert unknown["visit_sources"] == []
+
+
+def test_spot_pet_and_barrier_free(client):
+    """강아지 동반·무장애: 근거가 있는 곳만 true 와 출처가, 칸이 없는 옛 줄은 false 와 null 이 나옵니다."""
+    pet = client.get("/spots/2").json()
+    assert pet["pet_ok"] is True and pet["pet_source"] == "https://example.org/pet"
+    assert pet["barrier_free"] is False and pet["barrier_free_source"] is None
+
+    able = client.get("/spots/9").json()
+    assert able["barrier_free"] is True and able["barrier_free_note"] == "일부 구간은 도움이 필요해요."
+    assert able["pet_ok"] is False and able["pet_note"] is None
+
+    old = client.get("/spots/3").json()
+    assert old["pet_ok"] is False and old["barrier_free"] is False
+
+
+def test_spot_entry_notice(client):
+    """출입 안내: 값이 있는 곳만 안내와 근거가, 칸이 없는 옛 줄은 null 이 나옵니다."""
+    closed = client.get("/spots/4").json()
+    assert closed["entry_notice"] == "축제 기간에만 사전예약 후 입장 가능"
+    assert closed["entry_notice_source"] == "https://example.org/notice"
+
+    old = client.get("/spots/3").json()
+    assert old["entry_notice"] is None and old["entry_notice_source"] is None

@@ -23,18 +23,18 @@ def make_spot(spot_id: int, title: str, category: str, area: str, theme_tags: li
 
 # 테스트 안에 직접 적은 촬영지 12건 (내 주제: 넷플릭스·드라마 제주 촬영지)
 SPOTS = [
-    make_spot(1, "제주목관아", "마을", "제주시 서쪽", ["폭싹 속았수다", "마을"], False),
+    make_spot(1, "제주목관아", "기타", "제주시 서쪽", ["폭싹 속았수다", "기타"], False),
     make_spot(2, "김녕해변", "바다", "제주시 동쪽", ["폭싹 속았수다", "바다"], False),
     make_spot(3, "세기알해변", "바다", "제주시 동쪽", ["웰컴투 삼달리", "바다"], False),
     make_spot(4, "종달리 논길", "들", "제주시 동쪽", ["웰컴투 삼달리", "들"], False),
     make_spot(5, "신창 풍차해안도로", "바다", "제주시 서쪽", ["웰컴투 삼달리", "바다"], False),
-    make_spot(6, "도두봉", "산", "제주시 서쪽", ["웰컴투 삼달리", "산"], False),
+    make_spot(6, "도두봉", "오름", "제주시 서쪽", ["웰컴투 삼달리", "오름"], False),
     make_spot(7, "오라동 청보리밭", "들", "제주시 서쪽", ["폭싹 속았수다", "들"], False),
     make_spot(8, "뿔소라공원 전망대", "바다", "서귀포시 서쪽", ["웰컴투 삼달리", "바다"], False),
     make_spot(9, "송악산 둘레길", "산", "서귀포시 서쪽", ["폭싹 속았수다", "산"], False),
     make_spot(10, "가파도", "바다", "서귀포시 서쪽", ["우리들의 블루스", "바다"], False),
     make_spot(11, "가시리", "들", "서귀포시 동쪽", ["폭싹 속았수다", "들"], False),
-    make_spot(12, "고성오일시장", "마을", "서귀포시 동쪽", ["우리들의 블루스", "마을"], False),
+    make_spot(12, "고성오일시장", "기타", "서귀포시 동쪽", ["우리들의 블루스", "기타"], False),
 ]
 
 # 1번만 방문 정보를 확인한 곳으로 둡니다. 나머지는 003 이전처럼 방문 정보 칸이 아예 없는 줄입니다.
@@ -49,6 +49,12 @@ SPOTS[0].update({
     "visit_checked_on": "2026-12-01",
     "visit_sources": ["https://example.org/jejumok"],
 })
+
+# 2번은 강아지 동반, 9번은 무장애관광지로 둡니다. 나머지는 004 이전처럼 칸이 없는 줄입니다.
+SPOTS[1].update({"pet_ok": True, "pet_note": "목줄을 해 주세요.", "pet_source": "https://example.org/pet"})
+SPOTS[8].update({"barrier_free": True, "barrier_free_note": "일부 구간은 도움이 필요해요.", "barrier_free_source": "https://example.org/able"})
+# 4번은 정해진 때에만 예약해서 들어가는 곳으로 둡니다. 나머지는 005 이전처럼 칸이 없는 줄입니다.
+SPOTS[3].update({"entry_notice": "축제 기간에만 사전예약 후 입장 가능", "entry_notice_source": "https://example.org/notice"})
 
 
 class FakeRepo:

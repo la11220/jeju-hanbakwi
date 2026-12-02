@@ -25,6 +25,16 @@ export type Spot = {
   visit_status?: "checked" | "needs_check" | null;
   visit_checked_on?: string | null; // "2026-12-01"
   visit_sources?: string[];
+  // 강아지 동반 · 무장애관광지 (docs/api.md). 004 이전 DB 에는 칸이 없을 수 있습니다.
+  pet_ok?: boolean;
+  pet_note?: string | null;
+  pet_source?: string | null;
+  barrier_free?: boolean;
+  barrier_free_note?: string | null;
+  barrier_free_source?: string | null;
+  // 꼭 알아야 할 출입 안내 (docs/api.md). 005 이전 DB 에는 칸이 없을 수 있습니다.
+  entry_notice?: string | null;
+  entry_notice_source?: string | null;
 };
 
 // GET /spots 의 응답 (docs/api.md)

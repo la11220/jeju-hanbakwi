@@ -15,6 +15,12 @@ const WORK_KEYS: Record<string, string> = {
   올인: "올인",
   환혼: "환혼",
   "효리네 민박": "효리",
+  "맨도롱 또똣": "맨도롱",
+  봄날: "봄날",
+  건축학개론: "건축학개론",
+  무한도전: "무도",
+  킹덤: "킹덤",
+  "사랑의 불시착": "불시착",
 };
 const AREA_KEYS: Record<string, string> = {
   "제주시 서쪽": "jeju-west",
@@ -22,8 +28,9 @@ const AREA_KEYS: Record<string, string> = {
   "서귀포시 서쪽": "seogwipo-west",
   "서귀포시 동쪽": "seogwipo-east",
 };
-// 시안의 풍경 탭. 여기에 없는 분류('마을')는 풍경 없음(null)으로 둡니다.
-const SCENERIES = ["바다", "산", "들"];
+// 시안의 풍경 탭. 예전 DB 의 '마을'이나 모르는 분류는 '기타' 탭에 넣어 어느 탭에서도 빠지지 않게 합니다.
+const SCENERIES = ["바다", "산", "오름", "들", "기타"];
+const OTHER = "기타";
 const TIP_MARK = " 사진 팁: ";
 
 export type ScenePhoto = { url: string; credit: string; source: string | null };
@@ -41,12 +48,18 @@ export type SceneVisit = {
   sources: string[];
 };
 
+// [강아지 동반가능] · [무장애관광지] 표시. 근거가 없으면 null 이고 화면은 표시하지 않습니다.
+export type SceneBadge = { note: string | null; source: string | null };
+
+// 평소 출입이 막힌 곳처럼 가기 전에 꼭 알아야 할 안내. 화면은 빨간 글씨로 바로 보여 줍니다.
+export type SceneNotice = { text: string; source: string | null };
+
 export type SceneSpot = {
   id: number; // 서버(DB)의 관광지 번호. 하트를 서버 찜에 저장할 때 씁니다.
   name: string;
   work: string;
   ep: string | null; // 회차를 모르면 null → 화면은 '회차 확인 중'
-  scenery: string | null;
+  scenery: string;
   area: string;
   town: string;
   scene: string;
@@ -55,7 +68,16 @@ export type SceneSpot = {
   lng: number | null;
   photo: ScenePhoto | null;
   visit: SceneVisit;
+  pet: SceneBadge | null;
+  able: SceneBadge | null;
+  // 꼭 알아야 할 출입 안내(빨간 글씨). 없으면 null
+  notice: SceneNotice | null;
 };
+
+// 링크로 쓰므로 http(s) 주소만 남깁니다.
+const httpOnly = (u: string | null | undefined) => (u && /^https?:\/\//.test(u) ? u : null);
+const badge = (ok: boolean | undefined, note: string | null | undefined, source: string | null | undefined): SceneBadge | null =>
+  ok ? { note: note ?? null, source: httpOnly(source) } : null;
 
 /** 시안이 알 수 없는 작품·지역이면 null (화면이 깨지지 않게 버립니다). */
 export function toSceneSpot(spot: Spot): SceneSpot | null {
@@ -73,7 +95,7 @@ export function toSceneSpot(spot: Spot): SceneSpot | null {
     name: spot.title,
     work,
     ep: ep === "회차 확인 중" ? null : ep,
-    scenery: SCENERIES.includes(spot.category) ? spot.category : null,
+    scenery: SCENERIES.includes(spot.category) ? spot.category : OTHER,
     area,
     town: spot.address.replace(/^제주특별자치도\s*/, ""),
     scene: cut < 0 ? spot.overview : spot.overview.slice(0, cut),
@@ -95,6 +117,11 @@ export function toSceneSpot(spot: Spot): SceneSpot | null {
       // 화면에서 링크로 쓰므로 http(s) 주소만 넘깁니다.
       sources: (spot.visit_sources ?? []).filter((u) => /^https?:\/\//.test(u)),
     },
+    pet: badge(spot.pet_ok, spot.pet_note, spot.pet_source),
+    able: badge(spot.barrier_free, spot.barrier_free_note, spot.barrier_free_source),
+    notice: spot.entry_notice?.trim()
+      ? { text: spot.entry_notice.trim(), source: httpOnly(spot.entry_notice_source) }
+      : null,
   };
 }
 

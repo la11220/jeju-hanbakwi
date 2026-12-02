@@ -31,6 +31,16 @@ class Spot(BaseModel):
     visit_status: Literal["checked", "needs_check"] | None = None
     visit_checked_on: date | None = None    # JSON 에서는 "2026-12-01" 처럼 나갑니다
     visit_sources: list[str] = []
+    # 강아지 동반 · 무장애관광지 (004). false 는 "안 된다"가 아니라 "확인한 자료가 없다"입니다.
+    pet_ok: bool = False
+    pet_note: str | None = None
+    pet_source: str | None = None
+    barrier_free: bool = False
+    barrier_free_note: str | None = None
+    barrier_free_source: str | None = None
+    # 꼭 알아야 할 출입 안내 (005). 예: 세계유산축전 시기에만 사전예약 후 입장 가능. 대부분 null.
+    entry_notice: str | None = None
+    entry_notice_source: str | None = None
 
 
 class SpotList(BaseModel):

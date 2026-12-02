@@ -35,14 +35,49 @@ describe("toSceneSpot", () => {
       lng: 126.9426,
       photo: { url: "https://example.org/a.jpg", credit: "Bernard Gagnon · CC0", source: "https://example.org/File:a.jpg" },
       visit: { address: null, hours: null, closed: null, fee: null, parking: null, note: null, status: null, checkedOn: null, sources: [] },
+      pet: null,
+      able: null,
+      notice: null,
     });
   });
 
-  it("회차를 모르면 null, '마을'은 풍경 없음, 사진이 없으면 null", () => {
-    const s = toSceneSpot({ ...base, category: "마을", one_liner: "《폭싹 속았수다》 회차 확인 중 촬영지", image_url: null });
+  it("회차를 모르면 null, 사진이 없으면 null", () => {
+    const s = toSceneSpot({ ...base, one_liner: "《폭싹 속았수다》 회차 확인 중 촬영지", image_url: null });
     expect(s?.ep).toBeNull();
-    expect(s?.scenery).toBeNull();
     expect(s?.photo).toBeNull();
+  });
+
+  it("풍경: 오름·기타는 그대로, 예전 '마을'과 모르는 분류는 '기타' 탭으로", () => {
+    expect(toSceneSpot({ ...base, category: "오름" })?.scenery).toBe("오름");
+    expect(toSceneSpot({ ...base, category: "기타" })?.scenery).toBe("기타");
+    expect(toSceneSpot({ ...base, category: "마을" })?.scenery).toBe("기타");
+    expect(toSceneSpot({ ...base, category: "관광지" })?.scenery).toBe("기타");
+  });
+
+  it("강아지 동반·무장애는 true 일 때만 표시하고, 출처는 http 주소만 남깁니다", () => {
+    const s = toSceneSpot({
+      ...base,
+      pet_ok: true,
+      pet_note: "목줄 2m 이하",
+      pet_source: "https://example.org/pet",
+      barrier_free: true,
+      barrier_free_note: null,
+      barrier_free_source: "javascript:alert(1)",
+    });
+    expect(s?.pet).toEqual({ note: "목줄 2m 이하", source: "https://example.org/pet" });
+    expect(s?.able).toEqual({ note: null, source: null });
+    const none = toSceneSpot({ ...base, pet_ok: false, pet_source: "https://example.org/pet" });
+    expect(none?.pet).toBeNull();
+    expect(none?.able).toBeNull();
+  });
+
+  it("출입 안내는 글이 있을 때만 남기고, 근거는 http 주소만 남깁니다", () => {
+    const s = toSceneSpot({ ...base, entry_notice: " 세계유산축전 시기에만 사전예약 후 입장 가능 ", entry_notice_source: "https://example.org/n" });
+    expect(s?.notice).toEqual({ text: "세계유산축전 시기에만 사전예약 후 입장 가능", source: "https://example.org/n" });
+    const bad = toSceneSpot({ ...base, entry_notice: "예약 필요", entry_notice_source: "javascript:alert(1)" });
+    expect(bad?.notice).toEqual({ text: "예약 필요", source: null });
+    expect(toSceneSpot({ ...base, entry_notice: "  " })?.notice).toBeNull();
+    expect(toSceneSpot(base)?.notice).toBeNull();
   });
 
   it("사진 팁이 없으면 소개 전체가 장면 설명입니다", () => {
@@ -56,6 +91,12 @@ describe("toSceneSpot", () => {
     expect(toSceneSpot({ ...base, theme_tags: ["환혼", "바다"] })?.work).toBe("환혼");
     expect(toSceneSpot({ ...base, theme_tags: ["이상한 변호사 우영우", "마을"] })?.work).toBe("우영우");
     expect(toSceneSpot({ ...base, theme_tags: ["효리네 민박", "산"] })?.work).toBe("효리");
+    expect(toSceneSpot({ ...base, theme_tags: ["맨도롱 또똣", "기타"] })?.work).toBe("맨도롱");
+    expect(toSceneSpot({ ...base, theme_tags: ["봄날", "바다"] })?.work).toBe("봄날");
+    expect(toSceneSpot({ ...base, theme_tags: ["건축학개론", "기타"] })?.work).toBe("건축학개론");
+    expect(toSceneSpot({ ...base, theme_tags: ["무한도전", "바다"] })?.work).toBe("무도");
+    expect(toSceneSpot({ ...base, theme_tags: ["킹덤", "기타"] })?.work).toBe("킹덤");
+    expect(toSceneSpot({ ...base, theme_tags: ["사랑의 불시착", "산"] })?.work).toBe("불시착");
   });
 
   it("시안이 모르는 작품·지역은 버립니다", () => {
