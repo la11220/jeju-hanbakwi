@@ -1,0 +1,123 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jeju_hanbakwi/app.dart';
+import 'package:jeju_hanbakwi/storage/local_marks.dart';
+
+import 'controllers_test.dart' show FakeAuth;
+import 'support.dart';
+
+/// 화면 테스트: 서버 대신 FakeApi 를 넣고 탭을 오가며 웹 시안과 같은 흐름이 되는지 봅니다.
+void main() {
+  Future<FakeApi> pumpApp(WidgetTester tester, {FakeApi? api, MemoryMarks? store}) async {
+    // 긴 화면도 스크롤 없이 한 번에 보이게 화면을 길게 잡습니다.
+    tester.view.physicalSize = const Size(900, 6000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final fake = api ?? FakeApi();
+    await tester.pumpWidget(JejuApp(api: fake, auth: FakeAuth(false), store: store ?? MemoryMarks()));
+    await tester.pumpAndSettle();
+    return fake;
+  }
+
+  Future<void> goTab(WidgetTester tester, String label) async {
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(label)));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('홈: 귤복이 인사와 제주 소개, 서버 없이도 보인다', (tester) async {
+    await pumpApp(tester, api: FakeApi(failSpots: true));
+    expect(find.text('내가 제주를 알려줄게.'), findsOneWidget);
+    expect(find.text('제주는 이런 곳이에요'), findsOneWidget);
+    expect(find.text('한라산'), findsOneWidget);
+  });
+
+  testWidgets('작품: 세 작품과 촬영지 수, 누르면 풍경 탭에서 그 작품만', (tester) async {
+    await pumpApp(tester);
+    await goTab(tester, '작품');
+    expect(find.text('《폭싹 속았수다》'), findsOneWidget);
+    expect(find.text('제주 촬영지 2곳 보기 →'), findsOneWidget); // 성산일출봉 · 김녕해변
+    await tester.tap(find.text('제주 촬영지 1곳 보기 →').last); // 웰컴투 삼달리 (블루스도 1곳이라 마지막 카드)
+    await tester.pumpAndSettle();
+    expect(find.text('바다 · 1곳'), findsOneWidget);
+    expect(find.text('오조포구'), findsOneWidget);
+    expect(find.text('김녕해변'), findsNothing);
+  });
+
+  testWidgets('풍경: 칩으로 거르고, 없는 조합은 귤복이 안내와 "모든 작품 보기"', (tester) async {
+    await pumpApp(tester);
+    await goTab(tester, '풍경');
+    expect(find.text('바다 · 2곳'), findsOneWidget);
+    expect(find.text('2화'), findsNothing); // 산인 성산일출봉은 바다 칩에서 안 보임
+    expect(find.text('회차 확인 중'), findsNothing);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, '우리들의 블루스'));
+    await tester.pumpAndSettle();
+    expect(find.text('아직 이 조합은 없어요'), findsOneWidget);
+    await tester.tap(find.text('모든 작품 보기'));
+    await tester.pumpAndSettle();
+    expect(find.text('바다 · 2곳'), findsOneWidget);
+  });
+
+  testWidgets('풍경 카드: 줄거리는 접혀 있고 눌러야 보인다, 방문 정보도 접힘', (tester) async {
+    await pumpApp(tester);
+    await goTab(tester, '풍경');
+    await tester.tap(find.widgetWithText(ChoiceChip, '산'));
+    await tester.pumpAndSettle();
+    expect(find.text('애순과 관식의 어린 시절 장면.'), findsNothing);
+    await tester.tap(find.textContaining('어떤 장면인지 보기', findRichText: true));
+    await tester.pumpAndSettle();
+    expect(find.text('애순과 관식의 어린 시절 장면.'), findsOneWidget);
+    expect(find.text('방문 정보 확인 · 2026-12-01'), findsOneWidget);
+    expect(find.text('무료 주차장'), findsNothing);
+    await tester.tap(find.text('방문 정보'));
+    await tester.pumpAndSettle();
+    expect(find.text('무료 주차장'), findsOneWidget);
+    expect(find.text('자료 없음'), findsOneWidget); // 휴무 칸이 비어 있음
+  });
+
+  testWidgets('동선: 지역 코스 순서와 이동 줄, 지역 버튼으로 바꾸기', (tester) async {
+    await pumpApp(tester);
+    await goTab(tester, '동선');
+    expect(find.text('서귀포시 동쪽 하루 코스'), findsOneWidget);
+    expect(find.textContaining('STEP 1 · 10:00'), findsOneWidget);
+    expect(find.text('서귀포 시내 → 고성오일시장 · 차량 45~60분 (추정) · 장터가 활기찬 오전'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, '제주시 동쪽 1곳'));
+    await tester.pumpAndSettle();
+    expect(find.text('제주시 동쪽 하루 코스'), findsOneWidget);
+    expect(find.text('김녕해변'), findsOneWidget);
+    // 서버 촬영지 수(1곳)가 안내의 단계 수(3)와 달라 이동 시간은 숨긴다
+    expect(find.textContaining('(추정)'), findsNothing);
+  });
+
+  testWidgets('하트 → 마이페이지 목록과 탭 숫자, 코스에서 보기로 동선 이동', (tester) async {
+    final store = MemoryMarks();
+    await pumpApp(tester, store: store);
+    await goTab(tester, '마이페이지');
+    expect(find.text('아직 하트를 누른 촬영지가 없어요.\n촬영지 카드의 하트 버튼을 눌러 보세요.'), findsOneWidget);
+
+    await goTab(tester, '풍경');
+    await tester.tap(find.byTooltip('오조포구 하트 누르기'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('오조포구 하트 빼기'), findsOneWidget);
+    expect(store.data[LocalMarks.likedKey], {15});
+
+    await goTab(tester, '마이페이지');
+    expect(find.text('오조포구'), findsOneWidget);
+    expect(find.descendant(of: find.byType(Badge), matching: find.text('1')), findsWidgets);
+    await tester.tap(find.text('코스에서 보기 →'));
+    await tester.pumpAndSettle();
+    expect(find.text('서귀포시 동쪽 하루 코스'), findsOneWidget);
+  });
+
+  testWidgets('서버가 꺼져 있으면 "다시 시도", 켜진 뒤 누르면 목록이 나온다', (tester) async {
+    final api = FakeApi(failSpots: true);
+    await pumpApp(tester, api: api);
+    await goTab(tester, '풍경');
+    expect(find.text('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.'), findsOneWidget);
+    api.failSpots = false;
+    await tester.tap(find.text('다시 시도'));
+    await tester.pumpAndSettle();
+    expect(find.text('바다 · 2곳'), findsOneWidget);
+  });
+}

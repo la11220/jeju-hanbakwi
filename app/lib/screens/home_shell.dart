@@ -1,0 +1,70 @@
+import 'package:flutter/material.dart';
+
+import '../app_scope.dart';
+import '../brand.dart';
+import '../controllers/shell_controller.dart';
+import '../theme.dart';
+import '../widgets/gyul.dart';
+import 'home_screen.dart';
+import 'my_screen.dart';
+import 'route_screen.dart';
+import 'scenery_screen.dart';
+import 'works_screen.dart';
+
+/// 앱의 뼈대: 위쪽 로고(누르면 홈) + 아래쪽 탭 5개(홈 · 작품 · 동선 · 풍경 · 마이페이지).
+/// 웹은 홈을 로고로만 가지만, 앱은 손가락으로 오가기 쉽게 홈도 탭에 넣었습니다.
+class HomeShell extends StatelessWidget {
+  const HomeShell({super.key});
+
+  static const _pages = <Widget>[HomeScreen(), WorksScreen(), RouteScreen(), SceneryScreen(), MyScreen()];
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = AppScope.of(context);
+    final shell = scope.shell;
+    return ListenableBuilder(
+      listenable: shell,
+      builder: (context, _) => Scaffold(
+        appBar: AppBar(
+          titleSpacing: 8,
+          title: InkWell(
+            onTap: () => shell.goTab(AppTab.home),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Gyul(size: 30, label: '홈으로'),
+                SizedBox(width: 8),
+                Text(Brand.name, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+              ]),
+            ),
+          ),
+        ),
+        // 탭을 오가도 스크롤 위치·접은 상자가 그대로 남도록 IndexedStack 으로 모두 들고 있습니다.
+        body: IndexedStack(index: shell.tab.index, children: _pages),
+        bottomNavigationBar: ListenableBuilder(
+          listenable: Listenable.merge([scope.marks, scope.spots]),
+          builder: (context, _) {
+            // 마이페이지 탭 위의 숫자: 지금 목록에 있는 촬영지 가운데 하트나 북마크한 곳의 수
+            final count = scope.marks.countIn(scope.spots.spots.map((s) => s.id));
+            return NavigationBar(
+              selectedIndex: shell.tab.index,
+              onDestinationSelected: (i) => shell.goTab(AppTab.values[i]),
+              destinations: [
+                const NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: '홈'),
+                const NavigationDestination(icon: Icon(Icons.movie_outlined), selectedIcon: Icon(Icons.movie), label: '작품'),
+                const NavigationDestination(icon: Icon(Icons.route_outlined), selectedIcon: Icon(Icons.route), label: '동선'),
+                const NavigationDestination(icon: Icon(Icons.landscape_outlined), selectedIcon: Icon(Icons.landscape), label: '풍경'),
+                NavigationDestination(
+                  icon: Badge(isLabelVisible: count > 0, label: Text('$count'), child: const Icon(Icons.person_outline)),
+                  selectedIcon: Badge(isLabelVisible: count > 0, label: Text('$count'), child: const Icon(Icons.person)),
+                  label: '마이페이지',
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
