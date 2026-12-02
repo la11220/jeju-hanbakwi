@@ -15,17 +15,31 @@ export class ApiError extends Error {
   }
 }
 
-/** 관광지(촬영지) 목록. 서버가 한 번에 주는 최대치가 50건이라 기본값을 50으로 둡니다. */
-export async function fetchSpots(size = 50): Promise<SpotList> {
+async function fetchSpotPage(page: number, size: number): Promise<SpotList> {
   let res: Response;
   try {
     // 촬영지를 DB 에서 고치면 바로 보이도록 캐시하지 않습니다.
-    res = await fetch(`${API_URL}/spots?size=${size}`, { cache: "no-store" });
+    res = await fetch(`${API_URL}/spots?page=${page}&size=${size}`, { cache: "no-store" });
   } catch {
     throw new ApiError(0, "서버에 연결하지 못했어요.");
   }
   if (!res.ok) throw new ApiError(res.status, `서버가 오류를 돌려줬어요. (${res.status})`);
   return (await res.json()) as SpotList;
+}
+
+/**
+ * 관광지(촬영지) 목록 전체. 서버가 한 번에 주는 최대치가 50건이라,
+ * 촬영지가 50곳을 넘으면 다음 쪽을 이어 받아 합칩니다. (작품을 계속 더해도 뒤쪽이 빠지지 않게)
+ */
+export async function fetchSpots(size = 50, maxPages = 20): Promise<SpotList> {
+  const first = await fetchSpotPage(1, size);
+  const items = [...first.items];
+  for (let page = 2; items.length < first.total && page <= maxPages; page++) {
+    const next = await fetchSpotPage(page, size);
+    if (next.items.length === 0) break; // 그사이 DB 가 줄었을 때 끝없이 돌지 않게
+    items.push(...next.items);
+  }
+  return { items, total: first.total, page: 1, size: items.length };
 }
 
 // ---------- 찜 (로그인 필요: 토큰을 Authorization 헤더로) ----------

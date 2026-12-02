@@ -51,6 +51,13 @@ describe("toSceneSpot", () => {
     expect(s?.tip).toBe("");
   });
 
+  it("넷플릭스·다른 OTT 에서 볼 수 있는 작품도 시안 열쇠로 바꿉니다", () => {
+    expect(toSceneSpot({ ...base, theme_tags: ["올인", "바다"] })?.work).toBe("올인");
+    expect(toSceneSpot({ ...base, theme_tags: ["환혼", "바다"] })?.work).toBe("환혼");
+    expect(toSceneSpot({ ...base, theme_tags: ["이상한 변호사 우영우", "마을"] })?.work).toBe("우영우");
+    expect(toSceneSpot({ ...base, theme_tags: ["효리네 민박", "산"] })?.work).toBe("효리");
+  });
+
   it("시안이 모르는 작품·지역은 버립니다", () => {
     const list = toSceneSpots([base, { ...base, theme_tags: ["다른 작품"] }, { ...base, area: "동부" }]);
     expect(list).toHaveLength(1);
