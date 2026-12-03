@@ -9,7 +9,7 @@ import '../widgets/gyul.dart';
 import '../widgets/scene_card.dart';
 import '../widgets/state_views.dart';
 
-/// 풍경: 바다 · 산 · 들 칩과 작품 칩으로 촬영지 카드를 거릅니다.
+/// 풍경: 바다 · 산 · 오름 · 들 · 기타 칩과 작품 칩으로 촬영지 카드를 거릅니다.
 class SceneryScreen extends StatelessWidget {
   const SceneryScreen({super.key});
 

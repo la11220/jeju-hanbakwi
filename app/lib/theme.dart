@@ -14,6 +14,7 @@ class AppColors {
 
   static const route = Color(0xFFD9772E); // 코스 선 · 강조(감귤)
   static const heart = Color(0xFFD9484C); // 하트
+  static const danger = Color(0xFFC62828); // 출입 안내(빨간 글씨)
 
   static const sea = Color(0xFF3F8FB8);
   static const seaSoft = Color(0xFFE4EFF5);
@@ -21,6 +22,8 @@ class AppColors {
   static const oreumSoft = Color(0xFFE8F0E3);
   static const field = Color(0xFFB88A2A);
   static const fieldSoft = Color(0xFFF5EEDB);
+  static const cone = Color(0xFF8A5A3B); // 오름(작은 화산)
+  static const coneSoft = Color(0xFFF3E6DC);
   static const tangerine = Color(0xFFD9772E);
   static const tangerineSoft = Color(0xFFF8E9DC);
 }
@@ -29,11 +32,12 @@ class AppColors {
 (Color, Color) toneColor(Tone tone) => switch (tone) {
       Tone.sea => (AppColors.sea, AppColors.seaSoft),
       Tone.oreum => (AppColors.oreum, AppColors.oreumSoft),
+      Tone.cone => (AppColors.cone, AppColors.coneSoft),
       Tone.field => (AppColors.field, AppColors.fieldSoft),
       Tone.tangerine => (AppColors.tangerine, AppColors.tangerineSoft),
     };
 
-/// 풍경 이름(바다·산·들·마을) → 색. 마을은 감귤색.
+/// 풍경 이름(바다·산·오름·들·기타) → 색. 모르는 값은 기타와 같은 감귤색.
 (Color, Color) sceneryColor(String? scenery) => toneColor(sceneries[scenery] ?? Tone.tangerine);
 
 class AppRadius {

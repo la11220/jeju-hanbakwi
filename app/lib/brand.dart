@@ -7,7 +7,8 @@ class Brand {
 
   static const String worksSub = '어떤 이야기인지 알고 가면 같은 풍경도 다르게 보여요.';
   static const String routeSub = '머무는 지역을 고르면 한 방향으로 도는 하루 코스를 보여 줘요.';
-  static const String scenerySub = '바다 · 산 · 들 가운데 보고 싶은 풍경과 작품으로 촬영지를 골라 보세요.';
+  static const String scenerySub =
+      '바다 · 산 · 오름 · 들 · 기타 가운데 보고 싶은 풍경과 작품으로 촬영지를 골라 보세요. 강아지와 함께 갈 수 있는 곳, 무장애관광지는 카드에 따로 표시해 두었어요.';
 
   static const String myNoteServer = '하트는 서버에 저장돼요(이 기기용 익명 계정이라 다른 기기에서는 보이지 않아요). 북마크는 이 기기에만 저장돼요.';
   static const String myNoteLocal = '지금은 서버에 연결하지 못해 하트와 북마크 모두 이 기기에만 저장돼요.';

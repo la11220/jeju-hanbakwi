@@ -1,5 +1,5 @@
 // 촬영지 카드와 코스 단계가 함께 쓰는 작은 조각들.
-// 회차 배지 · 줄거리 접기 · 사진 팁 · 방문 정보 · 길찾기 버튼 · 사진(출처 표시)
+// 회차 배지 · 출입 안내 · 강아지/무장애 표시 · 줄거리 접기 · 사진 팁 · 방문 정보 · 길찾기 버튼 · 사진(출처 표시)
 
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -71,6 +71,73 @@ class _FoldBox extends StatelessWidget {
         title: title,
         subtitle: trailing,
         children: children,
+      ),
+    );
+  }
+}
+
+/// 출입 안내: 근거가 있는 곳에만, 장소 이름 바로 아래에 빨간 글씨로 [안내] 를 보여 줍니다.
+class NoticeLine extends StatelessWidget {
+  const NoticeLine({super.key, required this.spot});
+  final SceneSpot spot;
+
+  @override
+  Widget build(BuildContext context) {
+    final n = spot.notice;
+    if (n == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text('[${n.text}]', style: const TextStyle(color: AppColors.danger, fontSize: 13.5, fontWeight: FontWeight.w700, height: 1.5)),
+          if (n.source != null)
+            TextButton(
+              style: TextButton.styleFrom(
+                  foregroundColor: AppColors.danger, visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 6)),
+              onPressed: () => openLink(context, Uri.parse(n.source!)),
+              child: const Text('근거 보기', style: TextStyle(fontSize: 12.5)),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// [강아지 동반가능] · [무장애관광지] 표시. 근거가 있으면 눌러서 비짓제주 자료를 열고, 함께 알아야 할 점은 아래에 적습니다.
+class BadgeTags extends StatelessWidget {
+  const BadgeTags({super.key, required this.spot});
+  final SceneSpot spot;
+
+  @override
+  Widget build(BuildContext context) {
+    final tags = [
+      if (spot.pet != null) (spot.pet!, Icons.pets, '강아지 동반가능', '강아지'),
+      if (spot.able != null) (spot.able!, Icons.accessible, '무장애관광지', '무장애'),
+    ];
+    if (tags.isEmpty) return const SizedBox.shrink();
+    final notes = [for (final (b, _, _, short) in tags) if (b.note != null) '$short · ${b.note}'];
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            for (final (b, icon, label, _) in tags)
+              ActionChip(
+                visualDensity: VisualDensity.compact,
+                avatar: Icon(icon, size: 16, color: AppColors.oreum),
+                label: Text(label, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                tooltip: b.source == null ? null : '근거 보기 (비짓제주)',
+                onPressed: b.source == null ? null : () => openLink(context, Uri.parse(b.source!)),
+              ),
+          ]),
+          if (notes.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(notes.join('\n'), style: const TextStyle(color: AppColors.muted, fontSize: 12.5, height: 1.5)),
+            ),
+        ],
       ),
     );
   }

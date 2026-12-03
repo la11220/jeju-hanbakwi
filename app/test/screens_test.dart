@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/app.dart';
+import 'package:jeju_hanbakwi/models/spot.dart';
 import 'package:jeju_hanbakwi/storage/local_marks.dart';
 
 import 'controllers_test.dart' show FakeAuth;
@@ -31,7 +32,7 @@ void main() {
     expect(find.text('한라산'), findsOneWidget);
   });
 
-  testWidgets('작품: 세 작품과 촬영지 수, 누르면 풍경 탭에서 그 작품만', (tester) async {
+  testWidgets('작품: 묶음별 작품과 촬영지 수, 누르면 풍경 탭에서 그 작품만', (tester) async {
     await pumpApp(tester);
     await goTab(tester, '작품');
     expect(find.text('《폭싹 속았수다》'), findsOneWidget);
@@ -78,16 +79,39 @@ void main() {
   testWidgets('동선: 지역 코스 순서와 이동 줄, 지역 버튼으로 바꾸기', (tester) async {
     await pumpApp(tester);
     await goTab(tester, '동선');
+    // 서버 촬영지 수(3곳)가 안내의 단계 수(8)와 달라 이동 시간은 숨기고 하루 코스로 둔다
     expect(find.text('서귀포시 동쪽 하루 코스'), findsOneWidget);
-    expect(find.textContaining('STEP 1 · 10:00'), findsOneWidget);
-    expect(find.text('서귀포 시내 → 고성오일시장 · 차량 45~60분 (추정) · 장터가 활기찬 오전'), findsOneWidget);
+    expect(find.textContaining('STEP 1 · 성산읍'), findsOneWidget);
+    expect(find.textContaining('(추정)'), findsNothing);
 
     await tester.tap(find.widgetWithText(ChoiceChip, '제주시 동쪽 1곳'));
     await tester.pumpAndSettle();
     expect(find.text('제주시 동쪽 하루 코스'), findsOneWidget);
     expect(find.text('김녕해변'), findsOneWidget);
-    // 서버 촬영지 수(1곳)가 안내의 단계 수(3)와 달라 이동 시간은 숨긴다
-    expect(find.textContaining('(추정)'), findsNothing);
+  });
+
+  testWidgets('동선: 촬영지가 안내와 같으면 이동 줄과 날 나누기, 출입 안내·표시도 보인다', (tester) async {
+    // 서귀포시 서쪽 7곳 = 웹 시안의 2일 코스
+    const names = ['신도포구', '용머리해안', '송악산 둘레길', '가파도', '새연교', '마라도', '서귀포 치유의 숲'];
+    final spots = [
+      for (var i = 0; i < names.length; i++)
+        Spot.fromJson({
+          ...spotJson(id: 100 + i, title: names[i], area: '서귀포시 서쪽', category: '바다'),
+          if (i == 0) ...{'entry_notice': '배가 쉬는 날이 있어요', 'pet_ok': true, 'barrier_free': true, 'barrier_free_note': '경사로가 가팔라요.'},
+        }),
+    ];
+    await pumpApp(tester, api: FakeApi(spots: spots));
+    await goTab(tester, '동선');
+    await tester.tap(find.widgetWithText(ChoiceChip, '서귀포시 서쪽 7곳'));
+    await tester.pumpAndSettle();
+    expect(find.text('서귀포시 서쪽 2일 코스'), findsOneWidget);
+    expect(find.textContaining('1일째 · STEP 1 · 09:00'), findsOneWidget);
+    expect(find.text('서귀포 시내 → 신도포구 · 차량 45~60분 (추정) · 잔잔한 오전 바다'), findsOneWidget);
+    expect(find.text('[배가 쉬는 날이 있어요]'), findsOneWidget);
+    expect(find.text('강아지 동반가능'), findsOneWidget);
+    expect(find.text('무장애 · 경사로가 가팔라요.'), findsOneWidget);
+    await tester.scrollUntilVisible(find.textContaining('2일째 · STEP 6'), 500);
+    expect(find.textContaining('서귀포 시내 → 마라도'), findsOneWidget); // 새 날은 그날 출발지에서
   });
 
   testWidgets('하트 → 마이페이지 목록과 탭 숫자, 코스에서 보기로 동선 이동', (tester) async {

@@ -8,7 +8,7 @@ import 'mark_buttons.dart';
 import 'scene_parts.dart';
 
 /// 풍경 화면의 촬영지 카드 한 장.
-/// 사진 → 《작품》·회차 → 이름 → 줄거리(접힘) → 사진 팁 → 방문 정보 → 길찾기 → 코스에서 보기 → 지역·하트·북마크
+/// 사진 → 《작품》·회차 → 이름 → 출입 안내 · 표시 → 줄거리(접힘) → 사진 팁 → 방문 정보 → 길찾기 → 코스에서 보기 → 지역·하트·북마크
 class SceneCard extends StatelessWidget {
   const SceneCard({super.key, required this.spot});
   final SceneSpot spot;
@@ -29,6 +29,8 @@ class SceneCard extends StatelessWidget {
                 WorkLine(spot: spot),
                 const SizedBox(height: 4),
                 Text(spot.name, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+                NoticeLine(spot: spot),
+                BadgeTags(spot: spot),
                 SpoilerBox(spot: spot),
                 TipBox(spot: spot),
                 VisitBox(spot: spot),

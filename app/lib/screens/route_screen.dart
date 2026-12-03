@@ -87,7 +87,7 @@ class _Course extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         Text(area.hint, style: const TextStyle(color: AppColors.route, fontWeight: FontWeight.w700)),
-        Text('${area.name} 하루 코스', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+        Text(courseTitle(area, list), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
         const SizedBox(height: 4),
         Text('촬영지 ${list.length}곳 · 출발 기준 ${guide.start} · 정보 기준일 $infoDate',
             style: const TextStyle(color: AppColors.muted, fontSize: 13)),
@@ -124,7 +124,8 @@ class _Course extends StatelessWidget {
           for (var i = 0; i < list.length; i++) _Step(index: i, spot: list[i], leg: legLine(guide, list, i)),
         const SizedBox(height: 6),
         _GuideBox(children: [
-          const Text('같은 지역의 다른 촬영지', style: TextStyle(fontWeight: FontWeight.w800)),
+          // 다른 촬영지를 모두 코스에 넣은 지역은 목록을 빼고 설명만 둡니다.
+          if (guide.others.isNotEmpty) const Text('같은 지역의 다른 촬영지', style: TextStyle(fontWeight: FontWeight.w800)),
           for (final (name, where) in guide.others)
             Text.rich(TextSpan(children: [
               TextSpan(text: '· $name  '),
@@ -146,7 +147,7 @@ class _Step extends StatelessWidget {
   const _Step({required this.index, required this.spot, required this.leg});
   final int index;
   final SceneSpot spot;
-  final ({String at, String text}) leg;
+  final ({String at, String text, int day}) leg;
 
   @override
   Widget build(BuildContext context) {
@@ -170,7 +171,7 @@ class _Step extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'STEP ${index + 1}${leg.at.isEmpty ? '' : ' · ${leg.at}'} · ${spot.town}',
+                  '${leg.day > 0 ? '${leg.day}일째 · ' : ''}STEP ${index + 1}${leg.at.isEmpty ? '' : ' · ${leg.at}'} · ${spot.town}',
                   style: const TextStyle(color: AppColors.muted, fontSize: 12, fontWeight: FontWeight.w700),
                 ),
                 if (leg.text.isNotEmpty)
@@ -180,6 +181,8 @@ class _Step extends StatelessWidget {
                   MarkButtons(spot: spot),
                 ]),
                 WorkLine(spot: spot),
+                NoticeLine(spot: spot),
+                BadgeTags(spot: spot),
                 SpoilerBox(spot: spot),
                 TipBox(spot: spot),
                 VisitBox(spot: spot),

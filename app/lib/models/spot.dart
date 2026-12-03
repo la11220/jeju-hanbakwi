@@ -3,7 +3,7 @@
 class Spot {
   final int id;
   final String title;
-  final String category; // 풍경 종류: 바다 · 산 · 들 · 마을
+  final String category; // 풍경 종류: 바다 · 산 · 오름 · 들 · 기타
   final String area; // 지도 구역: 제주시 서쪽 …
   final String address;
   final double? lat;
@@ -26,6 +26,13 @@ class Spot {
   final String? visitStatus; // checked · needs_check · null
   final String? visitCheckedOn; // "2026-12-01"
   final List<String> visitSources;
+
+  // 강아지 동반 · 무장애관광지 · 출입 안내 (docs/api.md). false 는 "안 된다"가 아니라 "확인한 자료가 없다"
+  final bool petOk;
+  final String? petNote, petSource;
+  final bool barrierFree;
+  final String? barrierFreeNote, barrierFreeSource;
+  final String? entryNotice, entryNoticeSource;
 
   const Spot({
     required this.id,
@@ -51,6 +58,14 @@ class Spot {
     this.visitStatus,
     this.visitCheckedOn,
     this.visitSources = const [],
+    this.petOk = false,
+    this.petNote,
+    this.petSource,
+    this.barrierFree = false,
+    this.barrierFreeNote,
+    this.barrierFreeSource,
+    this.entryNotice,
+    this.entryNoticeSource,
   });
 
   factory Spot.fromJson(Map<String, dynamic> json) {
@@ -70,7 +85,7 @@ class Spot {
       oneLiner: (json['one_liner'] ?? '') as String,
       themeTags: ((json['theme_tags'] ?? const []) as List).cast<String>(),
       indoor: (json['indoor'] ?? false) as bool,
-      // 방문 정보 칸은 예전 DB 에는 없을 수 있어 모두 없어도 되게 읽습니다.
+      // 방문 정보 · 표시 · 안내 칸은 예전 DB 에는 없을 수 있어 모두 없어도 되게 읽습니다.
       roadAddress: json['road_address'] as String?,
       hours: json['hours'] as String?,
       closedDays: json['closed_days'] as String?,
@@ -80,6 +95,14 @@ class Spot {
       visitStatus: json['visit_status'] as String?,
       visitCheckedOn: json['visit_checked_on'] as String?,
       visitSources: ((json['visit_sources'] ?? const []) as List).cast<String>(),
+      petOk: (json['pet_ok'] ?? false) as bool,
+      petNote: json['pet_note'] as String?,
+      petSource: json['pet_source'] as String?,
+      barrierFree: (json['barrier_free'] ?? false) as bool,
+      barrierFreeNote: json['barrier_free_note'] as String?,
+      barrierFreeSource: json['barrier_free_source'] as String?,
+      entryNotice: json['entry_notice'] as String?,
+      entryNoticeSource: json['entry_notice_source'] as String?,
     );
   }
 }

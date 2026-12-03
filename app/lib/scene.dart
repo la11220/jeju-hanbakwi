@@ -25,13 +25,26 @@ class SceneVisit {
   });
 }
 
+/// [강아지 동반가능] · [무장애관광지] 표시. note 는 함께 알아야 할 점, source 는 근거 주소(http(s)만)
+class SceneBadge {
+  final String? note, source;
+  const SceneBadge({this.note, this.source});
+}
+
+/// 출입 안내(빨간 글씨). 평소 출입이 막혀 정해진 때에만 예약해서 들어가는 곳처럼 가기 전에 꼭 알아야 할 것.
+class SceneNotice {
+  final String text;
+  final String? source;
+  const SceneNotice(this.text, [this.source]);
+}
+
 /// 화면이 쓰는 촬영지 한 곳.
 class SceneSpot {
   final int id; // 서버(DB)의 촬영지 번호. 하트를 서버에 저장할 때 씁니다.
   final String name;
-  final String work; // 작품 열쇠(폭싹 · 블루스 · 삼달리)
+  final String work; // 작품 열쇠(폭싹 · 블루스 · 삼달리 …)
   final String? ep; // 회차를 모르면 null → 화면은 '회차 확인 중'
-  final String? scenery; // 바다 · 산 · 들. 마을이면 null
+  final String scenery; // 바다 · 산 · 오름 · 들 · 기타
   final String area; // 지역 열쇠(jeju-west …)
   final String town;
   final String scene; // 장면 설명(줄거리)
@@ -40,13 +53,15 @@ class SceneSpot {
   final double x, y; // 지도 그림 위의 대략 자리
   final String? photoUrl, photoCredit, photoSource;
   final SceneVisit visit;
+  final SceneBadge? pet, able; // 없으면 표시하지 않음
+  final SceneNotice? notice;
 
   const SceneSpot({
     required this.id,
     required this.name,
     required this.work,
     this.ep,
-    this.scenery,
+    this.scenery = otherScenery,
     required this.area,
     required this.town,
     required this.scene,
@@ -58,18 +73,28 @@ class SceneSpot {
     this.photoCredit,
     this.photoSource,
     this.visit = const SceneVisit(),
+    this.pet,
+    this.able,
+    this.notice,
   });
 
-  /// 풍경 이름. 바다·산·들이 아니면 '마을'
-  String get kind => scenery ?? '마을';
+  /// 풍경 이름(그림·글자에 씀)
+  String get kind => scenery;
 }
 
 const _tipMark = ' 사진 팁: ';
 final _httpUrl = RegExp(r'^https?://');
 
-/// 위도·경도 → 지도 그림(600 × 320) 위의 대략 자리. 자리가 정해지지 않은 새 촬영지에 씁니다.
+/// 지도 칸 크기. 국토 최남단 마라도까지 들어가도록 세로를 360 으로 둡니다.
+const double mapW = 600, mapH = 360;
+
+/// 위도·경도 → 지도 칸(가로 600 × 세로 360) 위의 자리. 웹 시안의 toXY 와 같은 식입니다.
+/// 제주 위도에서는 경도 1도가 위도 1도의 약 0.84배 길이라 가로·세로 배율을 600 : 718 로 두어 섬이 옆으로 늘어나지 않게 합니다.
 (double, double) latLngToMap(double lat, double lng) =>
-    ((40 + (lng - 126.15) / 0.8 * 526).roundToDouble(), (56 + (33.57 - lat) / 0.46 * 214).roundToDouble());
+    ((300 + (lng - 126.555) * 600).roundToDouble(), (18 + (33.57 - lat) * 718).roundToDouble());
+
+String? _httpOnly(String? u) => u != null && _httpUrl.hasMatch(u) ? u : null;
+SceneBadge? _badge(bool ok, String? note, String? source) => ok ? SceneBadge(note: note, source: _httpOnly(source)) : null;
 
 /// 서버 Spot → 화면 촬영지. 화면이 모르는 작품·지역이면 null (화면이 깨지지 않게 버립니다).
 SceneSpot? toSceneSpot(Spot spot) {
@@ -89,7 +114,7 @@ SceneSpot? toSceneSpot(Spot spot) {
   final known = placeOnMap[spot.title];
   final (double x, double y) = known != null
       ? (known.$2, known.$3)
-      : (spot.lat != null && spot.lng != null ? latLngToMap(spot.lat!, spot.lng!) : (300.0, 160.0));
+      : (spot.lat != null && spot.lng != null ? latLngToMap(spot.lat!, spot.lng!) : (300.0, 180.0));
   final order = known?.$1 ?? (100 + x).round();
 
   final hasPhoto = spot.imageUrl != null && _httpUrl.hasMatch(spot.imageUrl!);
@@ -98,7 +123,7 @@ SceneSpot? toSceneSpot(Spot spot) {
     name: spot.title,
     work: work.key,
     ep: (ep == null || ep == '회차 확인 중') ? null : ep,
-    scenery: sceneries.containsKey(spot.category) ? spot.category : null,
+    scenery: sceneries.containsKey(spot.category) ? spot.category : otherScenery,
     area: area.key,
     town: spot.address.replaceFirst(RegExp(r'^제주특별자치도\s*'), ''),
     scene: cut < 0 ? spot.overview : spot.overview.substring(0, cut),
@@ -121,6 +146,9 @@ SceneSpot? toSceneSpot(Spot spot) {
       // 화면에서 링크로 여므로 http(s) 주소만 넘깁니다.
       sources: spot.visitSources.where(_httpUrl.hasMatch).toList(),
     ),
+    pet: _badge(spot.petOk, spot.petNote, spot.petSource),
+    able: _badge(spot.barrierFree, spot.barrierFreeNote, spot.barrierFreeSource),
+    notice: (spot.entryNotice ?? '').trim().isEmpty ? null : SceneNotice(spot.entryNotice!.trim(), _httpOnly(spot.entryNoticeSource)),
   );
 }
 
@@ -146,15 +174,33 @@ String sceneryForWork(List<SceneSpot> all, {required String work, required Strin
 List<SceneSpot> inArea(List<SceneSpot> all, String areaKey) =>
     all.where((s) => s.area == areaKey).toList()..sort((a, b) => a.order.compareTo(b.order));
 
-/// 이동 줄: "앞 장소 → 이 장소 · 차량 15~25분 (추정)".
-/// 서버에서 촬영지가 늘어 코스 길이가 안내와 다르면 시간을 숨깁니다(틀린 안내보다 없는 게 나아서).
-({String at, String text}) legLine(Guide guide, List<SceneSpot> list, int i) {
-  if (i >= guide.legs.length || guide.legs.length != list.length) return (at: '', text: '');
+/// 코스가 며칠짜리인지. 촬영지가 많은 지역은 legs 에 새 날 출발지(dayFrom)를 두어 날을 나눕니다.
+/// 서버에서 촬영지가 늘어 코스 길이가 안내와 다르면 날 나누기도 하지 않고 1일로 봅니다.
+int dayCount(Guide guide, List<SceneSpot> list) =>
+    guide.legs.length != list.length ? 1 : 1 + guide.legs.where((l) => l.dayFrom != null).length;
+
+/// 이동 줄: "앞 장소 → 이 장소 · 차량 15~25분 (추정)". 새 날의 첫 단계는 그날 출발지에서 옵니다.
+/// day 는 며칠째인지(하루 코스면 0). 코스 길이가 안내와 다르면 시간을 숨깁니다(틀린 안내보다 없는 게 나아서).
+({String at, String text, int day}) legLine(Guide guide, List<SceneSpot> list, int i) {
+  if (i >= guide.legs.length || guide.legs.length != list.length) return (at: '', text: '', day: 0);
   final leg = guide.legs[i];
-  final from = i == 0 ? guide.start : list[i - 1].name;
+  final from = i == 0 ? guide.start : (leg.dayFrom ?? list[i - 1].name);
   final memo = leg.memo.isEmpty ? '' : ' · ${leg.memo}';
-  return (at: leg.at, text: '$from → ${list[i].name} · ${leg.by} ${leg.takes} (추정)$memo');
+  final day = dayCount(guide, list) > 1 ? 1 + guide.legs.take(i + 1).where((l) => l.dayFrom != null).length : 0;
+  return (at: leg.at, text: '$from → ${list[i].name} · ${leg.by} ${leg.takes} (추정)$memo', day: day);
 }
+
+/// 코스 제목: "제주시 서쪽 2일 코스" 또는 "… 하루 코스"
+String courseTitle(Area area, List<SceneSpot> list) {
+  final days = dayCount(guides[area.key]!, list);
+  return '${area.name} ${days > 1 ? '$days일 코스' : '하루 코스'}';
+}
+
+/// 작품 화면: 묶음 순서대로 (묶음, 그 묶음의 작품들). 작품이 없는 묶음은 뺍니다.
+List<(WorkKind, List<Work>)> worksByKind() => [
+      for (final k in workKinds)
+        if (works.any((w) => w.kind == k.key)) (k, works.where((w) => w.kind == k.key).toList()),
+    ];
 
 /// 길찾기 검색어: 확인한 실제 주소가 있으면 주소로, 없으면 "제주 + 장소 이름".
 /// 괄호와 '일대' 는 지도 검색에 방해돼 뺍니다.
@@ -175,10 +221,18 @@ String seasonOf(int month) => const [
 /// 코스를 메신저로 보낼 글. 앱에는 웹처럼 주소창이 없어서, 코스 내용을 글로 복사합니다.
 String courseText(Area area, List<SceneSpot> list) {
   final lines = [
-    '장면 따라 제주 · ${area.name} 하루 코스',
+    '장면 따라 제주 · ${courseTitle(area, list)}',
     for (var i = 0; i < list.length; i++)
-      '${i + 1}. ${list[i].name} — 《${workByKey(list[i].work)?.name ?? ''}》 ${list[i].ep ?? '회차 확인 중'}',
+      '${_dayMark(area, list, i)}${i + 1}. ${list[i].name} — 《${workByKey(list[i].work)?.name ?? ''}》 ${list[i].ep ?? '회차 확인 중'}',
     '(정보 기준일 $infoDate · 방문 전 운영 정보를 꼭 다시 확인하세요)',
   ];
   return lines.join('\n');
+}
+
+// 날이 바뀌는 단계 앞에 "[2일째] " 를 붙입니다.
+String _dayMark(Area area, List<SceneSpot> list, int i) {
+  final guide = guides[area.key]!;
+  final day = legLine(guide, list, i).day;
+  final prev = i == 0 ? 0 : legLine(guide, list, i - 1).day;
+  return day > 0 && day != prev ? '[$day일째] ' : '';
 }

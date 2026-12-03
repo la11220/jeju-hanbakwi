@@ -45,7 +45,7 @@ List<Spot> sampleSpots() => [
       Spot.fromJson(spotJson(
           id: 15, title: '오조포구', work: '웰컴투 삼달리', category: '바다', oneLiner: '《웰컴투 삼달리》 1화 촬영지', imageUrl: null)),
       Spot.fromJson(spotJson(
-          id: 12, title: '고성오일시장', work: '우리들의 블루스', category: '마을', oneLiner: '《우리들의 블루스》 회차 확인 중 촬영지', visitStatus: null)),
+          id: 12, title: '고성오일시장', work: '우리들의 블루스', category: '기타', oneLiner: '《우리들의 블루스》 회차 확인 중 촬영지', visitStatus: null)),
       Spot.fromJson(spotJson(id: 2, title: '김녕해변', category: '바다', area: '제주시 동쪽', oneLiner: '《폭싹 속았수다》 1·3화 촬영지')),
     ];
 
