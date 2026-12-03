@@ -24,7 +24,7 @@
 | 파일 | 촬영지 | 저작자 | 라이선스 | 원본 |
 |---|---|---|---|---|
 | `spot-1.webp` | 제주목관아 | Abasaa | 퍼블릭 도메인 | [보기](https://commons.wikimedia.org/wiki/File:Jejumok-Gwana_01.JPG) |
-| `spot-2.webp` | 김녕해변(김녕성세기해변) | Bohyunlee | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:%EA%B9%80%EB%85%95%EC%84%B1%EC%84%B8%EA%B8%B0%ED%95%B4%EB%B3%80.JPG) |
+| `spot-2.webp` | 김녕해변(김녕성세기해변 모래 해변, 2026-12-03 교체) | Bohyunlee | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:%EA%B9%80%EB%85%95%EC%84%B1%EC%84%B8%EA%B8%B0%ED%95%B4%EB%B3%802.JPG) |
 | `spot-5.webp` | 신창 풍차해안도로 | Grapesurgeon | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Sinchang_Windmill_Coastal_Road_10.jpg) |
 | `spot-6.webp` | 도두봉 | Grapesurgeon | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Dodubong_04.jpg) |
 | `spot-9.webp` | 송악산 둘레길 | Lcarrion88 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Songaksan.jpg) |
@@ -33,7 +33,8 @@
 | `spot-16.webp` | 관음사 (돌부처 입구 길) | Grapesurgeon | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Jeju_Gwaneumsa_01.jpg) |
 | `spot-17.webp` | 제주돌문화공원 | Bernard Gagnon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Jeju_Stone_Park_02.jpg) |
 | `spot-19.webp` | 섭지코지 | Engin Cukuroglu | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Jeju_Island_Seopjikoji.jpg) |
-| `spot-20.webp` | 용머리해안 (산방산에서 내려다봄) | Bernard Gagnon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Yongmeori_Coast.jpg) |
+| `spot-20.webp` | 용머리해안 (층층이 쌓인 사암 절벽, 2026-12-03 교체) | Sadopaul | CC BY 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Cliff_at_Yongmeori_Beach_%282025-01%29_2.jpg) |
+| `spot-35.webp` | 마라도 (대한민국 최남단비, 2026-12-03 교체) | 한국문화관광연구원 | 공공누리 제1유형 | [보기](https://commons.wikimedia.org/wiki/File:%EB%A7%88%EB%9D%BC%EB%8F%84%EC%B5%9C%EB%82%A8%EB%8B%A8%EB%B9%84_001.jpg) |
 | `spot-22.webp` | 새연교 | Bernard Gagnon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Saeyeongyo_Bridge_01.jpg) |
 | `spot-24.webp` | 아끈다랑쉬오름 (다랑쉬오름에서 봄) | Commekiss | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:%EB%8B%A4%EB%9E%91%EC%89%AC%EC%98%A4%EB%A6%84%EC%97%90%EC%84%9C_%EB%B0%94%EB%9D%BC%EB%B3%B8_%EC%95%84%EB%81%88%EB%8B%A4%EB%9E%91%EC%89%AC%EC%98%A4%EB%A6%84.JPG) |
 | `spot-27.webp` | 금오름 | Yeon So Jeong | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Geumoreum(%EA%B8%88%EC%98%A4%EB%A6%84).jpg) |
