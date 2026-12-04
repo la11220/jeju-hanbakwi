@@ -6,41 +6,10 @@
 // 브라우저 스크립트는 토큰을 볼 수 없고, FastAPI 에는 Next 서버가 토큰을 붙여 부릅니다.
 import { NextRequest, NextResponse } from "next/server";
 import { addFavorite, ApiError, fetchFavoriteIds, removeFavorite } from "@/lib/api";
-import {
-  authConfigured,
-  needsRefresh,
-  parseSession,
-  refreshSession,
-  signUpAnonymous,
-  type Session,
-} from "@/lib/anonAuth";
+import { authConfigured } from "@/lib/anonAuth";
+import { getSession, withCookie } from "@/lib/anonSession";
 
 export const dynamic = "force-dynamic";
-
-const COOKIE = "anon_session";
-const ONE_YEAR = 60 * 60 * 24 * 365;
-
-/** 쿠키의 세션을 꺼내고, 없으면 익명 사용자를 새로 만들고, 곧 만료되면 새로 받습니다. */
-async function getSession(req: NextRequest): Promise<{ session: Session; changed: boolean }> {
-  const saved = parseSession(req.cookies.get(COOKIE)?.value);
-  const now = Math.floor(Date.now() / 1000);
-  if (!saved) return { session: await signUpAnonymous(), changed: true };
-  if (needsRefresh(saved, now)) return { session: await refreshSession(saved.refresh_token), changed: true };
-  return { session: saved, changed: false };
-}
-
-function withCookie(res: NextResponse, session: Session, changed: boolean) {
-  if (changed) {
-    res.cookies.set(COOKIE, JSON.stringify(session), {
-      httpOnly: true, // 스크립트로 읽을 수 없게
-      sameSite: "lax", // 다른 사이트가 몰래 하트를 누르게 하지 못하게
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-      maxAge: ONE_YEAR,
-    });
-  }
-  return res;
-}
 
 // 화면은 이 응답이 실패하면 하트를 브라우저에만 저장합니다.
 function fail(error: unknown) {

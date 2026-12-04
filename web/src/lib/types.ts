@@ -49,4 +49,12 @@ export type SpotList = {
 export type ChatTurn = { role: "user" | "model"; text: string };
 
 /** POST /chat 응답 */
-export type ChatReply = { answer: string; spots: Spot[] };
+export type ChatReply = {
+  answer: string;
+  spots: Spot[];
+  free_left: number | null; // 남은 무료 횟수. 본인 키로 쓴 요청이면 null
+  own_key: boolean;
+};
+
+/** GET /chat/usage 응답 */
+export type ChatUsage = { free_limit: number; free_used: number; free_left: number };

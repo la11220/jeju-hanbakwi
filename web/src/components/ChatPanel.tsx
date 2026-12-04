@@ -6,6 +6,7 @@ import type { useChat } from "@/hooks/useChat";
 import { CHAT } from "@/lib/brand";
 import { MAX_MESSAGE } from "@/lib/chat";
 import type { Spot } from "@/lib/types";
+import { ChatKeyForm } from "./ChatKeyForm";
 import { chip } from "./ui";
 
 // 관광지 카드는 첫 화면(시안)의 그 촬영지로 보냅니다. 상세 화면(/spots/[id])은 아직 예전 샘플 자료라 쓰지 않습니다.
@@ -35,7 +36,7 @@ type Props = {
 };
 
 export function ChatPanel({ chat, onClose, className = "", inFrame = false }: Props) {
-  const { messages, sending, send, retry } = chat;
+  const { messages, sending, send, retry, freeLeft, hasOwnKey, needKey, keyError, saveKey, clearKey } = chat;
   const [draft, setDraft] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -53,7 +54,22 @@ export function ChatPanel({ chat, onClose, className = "", inFrame = false }: Pr
   return (
     <section role="dialog" aria-label={CHAT.title} className={`flex flex-col overflow-hidden bg-sand ${className}`}>
       <header className="flex items-center justify-between bg-primary px-4 py-3 text-white">
-        <h2 className="text-sm font-bold">{CHAT.title}</h2>
+        <div>
+          <h2 className="text-sm font-bold">{CHAT.title}</h2>
+          {/* 남은 무료 횟수, 또는 내 키로 쓰는 중 */}
+          <p className="text-xs text-white/85" data-testid="chat-quota">
+            {hasOwnKey ? (
+              <>
+                {CHAT.usingOwnKey}{" "}
+                <button type="button" onClick={clearKey} className="underline">
+                  {CHAT.clearKey}
+                </button>
+              </>
+            ) : freeLeft !== null ? (
+              CHAT.freeLeft(freeLeft)
+            ) : null}
+          </p>
+        </div>
         <button type="button" onClick={onClose} aria-label="챗봇 닫기">
           <X size={18} aria-hidden="true" />
         </button>
@@ -74,7 +90,7 @@ export function ChatPanel({ chat, onClose, className = "", inFrame = false }: Pr
           m.role === "user" ? (
             <div key={m.id} className="flex flex-col items-end gap-1">
               <p className="max-w-[85%] whitespace-pre-wrap rounded-card bg-primary px-3 py-2 text-sm text-white">{m.text}</p>
-              {m.failed && <p className="text-xs text-red-600">{CHAT.error}</p>}
+              {m.failed && <p className="max-w-[90%] text-right text-xs text-red-600">{m.error || CHAT.error}</p>}
             </div>
           ) : (
             <div key={m.id} className="space-y-2">
@@ -88,7 +104,7 @@ export function ChatPanel({ chat, onClose, className = "", inFrame = false }: Pr
             {CHAT.thinking}
           </p>
         )}
-        {failedLast && !sending && (
+        {failedLast && !sending && !needKey && (
           <button type="button" onClick={retry} className={chip(false)}>
             다시 시도
           </button>
@@ -96,30 +112,34 @@ export function ChatPanel({ chat, onClose, className = "", inFrame = false }: Pr
         <div ref={endRef} />
       </div>
 
-      <form
-        className="flex gap-2 border-t border-line bg-surface p-3"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void submit(draft);
-        }}
-      >
-        <input
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          maxLength={MAX_MESSAGE}
-          placeholder={CHAT.placeholder}
-          aria-label="질문 입력"
-          className="min-w-0 flex-1 rounded-pill border border-line px-4 py-2 text-sm"
-        />
-        <button
-          type="submit"
-          disabled={sending || draft.trim().length === 0}
-          aria-label="보내기"
-          className="inline-flex size-10 shrink-0 items-center justify-center rounded-pill bg-primary text-white hover:bg-primary-dark disabled:opacity-50"
+      {needKey ? (
+        <ChatKeyForm onSave={saveKey} error={keyError} />
+      ) : (
+        <form
+          className="flex gap-2 border-t border-line bg-surface p-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit(draft);
+          }}
         >
-          <Send size={16} aria-hidden="true" />
-        </button>
-      </form>
+          <input
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            maxLength={MAX_MESSAGE}
+            placeholder={CHAT.placeholder}
+            aria-label="질문 입력"
+            className="min-w-0 flex-1 rounded-pill border border-line px-4 py-2 text-sm"
+          />
+          <button
+            type="submit"
+            disabled={sending || draft.trim().length === 0}
+            aria-label="보내기"
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-pill bg-primary text-white hover:bg-primary-dark disabled:opacity-50"
+          >
+            <Send size={16} aria-hidden="true" />
+          </button>
+        </form>
+      )}
     </section>
   );
 }

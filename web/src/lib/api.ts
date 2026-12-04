@@ -1,6 +1,6 @@
 // 이 파일이 하는 일: 서버(FastAPI)와 통하는 유일한 문입니다.
 // 화면은 fetch 를 직접 부르지 않고 여기 함수만 씁니다. 주소·응답 모양은 docs/api.md 를 따릅니다.
-import type { ChatReply, ChatTurn, Spot, SpotList } from "./types";
+import type { ChatReply, ChatTurn, ChatUsage, Spot, SpotList } from "./types";
 
 // 배포에서는 Vercel 환경변수 NEXT_PUBLIC_API_URL 에 서버 주소를 넣습니다. 비어 있으면 내 PC 의 서버를 부릅니다.
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
@@ -8,10 +8,12 @@ export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:800
 /** 서버가 오류를 돌려줬거나 서버에 닿지 못했을 때 던지는 오류. status 0 은 닿지 못한 것. */
 export class ApiError extends Error {
   status: number;
-  constructor(status: number, message: string) {
+  code?: string; // 서버가 준 오류 이름. 예: free_limit_reached (docs/api.md 의 POST /chat)
+  constructor(status: number, message: string, code?: string) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -76,21 +78,68 @@ export async function removeFavorite(token: string, spotId: number): Promise<voi
   await authed(`/me/favorites/${spotId}`, token, { method: "DELETE" });
 }
 
-// ---------- 챗봇 (로그인 없이) ----------
-/** 질문과 이전 대화를 보내 답과 추천 관광지를 받습니다. */
-export async function sendChat(message: string, history: ChatTurn[]): Promise<ChatReply> {
+// ---------- 챗봇 ----------
+// 로그인 토큰(httpOnly 쿠키)은 Next 서버의 /chat-send 길만 만집니다. 브라우저 화면은 그 길을 부르고,
+// 그 길이 아래 callChat·callChatUsage 로 FastAPI 를 부릅니다.
+
+/** 길이 돌려주는 오류 글 → ApiError. 길의 모양은 { error, code }, FastAPI 의 모양은 { detail: { code, message } }. */
+async function chatError(res: Response, fallback: string): Promise<ApiError> {
+  const body = (await res.json().catch(() => null)) as {
+    error?: string;
+    code?: string;
+    detail?: { code?: string; message?: string } | string;
+  } | null;
+  const detail = typeof body?.detail === "object" ? body.detail : undefined;
+  return new ApiError(res.status, body?.error || detail?.message || fallback, body?.code || detail?.code);
+}
+
+/** (브라우저) 질문과 이전 대화를 보내 답과 추천 관광지를 받습니다. ownKey 는 본인의 Gemini 키(무료 횟수 뒤에 씀). */
+export async function sendChat(message: string, history: ChatTurn[], ownKey?: string | null): Promise<ChatReply> {
   let res: Response;
   try {
-    res = await fetch(`${API_URL}/chat`, {
+    res = await fetch("/chat-send", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(ownKey ? { "X-Gemini-Key": ownKey } : {}) },
       body: JSON.stringify({ message, history }),
       cache: "no-store",
     });
   } catch {
     throw new ApiError(0, "서버에 연결하지 못했어요.");
   }
-  if (res.status === 503) throw new ApiError(503, "지금은 답할 수 없어요. 잠시 뒤 다시 해 주세요.");
-  if (!res.ok) throw new ApiError(res.status, `서버가 오류를 돌려줬어요. (${res.status})`);
+  if (!res.ok) throw await chatError(res, `서버가 오류를 돌려줬어요. (${res.status})`);
   return (await res.json()) as ChatReply;
+}
+
+/** (브라우저) 남은 무료 횟수. */
+export async function fetchChatUsage(): Promise<ChatUsage> {
+  let res: Response;
+  try {
+    res = await fetch("/chat-send", { cache: "no-store" });
+  } catch {
+    throw new ApiError(0, "서버에 연결하지 못했어요.");
+  }
+  if (!res.ok) throw await chatError(res, `서버가 오류를 돌려줬어요. (${res.status})`);
+  return (await res.json()) as ChatUsage;
+}
+
+/** (Next 서버 전용) 로그인 토큰을 붙여 FastAPI 의 POST /chat 을 부릅니다. 본인 키는 이 요청에만 실어 보내고 남기지 않습니다. */
+export async function callChat(token: string, message: string, history: ChatTurn[], ownKey?: string | null): Promise<ChatReply> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...(ownKey ? { "X-Gemini-Key": ownKey } : {}) },
+      body: JSON.stringify({ message, history }),
+      cache: "no-store",
+    });
+  } catch {
+    throw new ApiError(0, "서버에 연결하지 못했어요.");
+  }
+  if (!res.ok) throw await chatError(res, `서버가 오류를 돌려줬어요. (${res.status})`);
+  return (await res.json()) as ChatReply;
+}
+
+/** (Next 서버 전용) FastAPI 의 GET /chat/usage. */
+export async function callChatUsage(token: string): Promise<ChatUsage> {
+  return (await (await authed("/chat/usage", token)).json()) as ChatUsage;
 }
