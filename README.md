@@ -126,7 +126,7 @@ emulator -avd <이름> -no-snapshot -gpu swiftshader_indirect
 
 ## 데이터 가져오기
 
-촬영지 데이터를 어떻게 넣는지, 그리고 테마 목록은 [`api/constants.py`](api/constants.py) 에 있습니다.
+테마 목록은 [`api/constants.py`](api/constants.py) 에 있습니다.
 
 > 이 저장소에는 아직 샘플 데이터 파일(`api/data/sample_spots.json`)과 가져오기 도구가 없습니다. 추가하면 이 자리에 실행 명령을 적습니다.
 > 촬영지 정보는 출처를 적고, 확인하지 못한 값은 **'확인 필요'** 로 표시합니다. 방문 전에는 반드시 공식 자료로 다시 확인하세요.
