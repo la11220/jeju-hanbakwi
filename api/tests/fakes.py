@@ -61,6 +61,7 @@ class FakeRepo:
     def __init__(self):
         self.spots = [dict(spot) for spot in SPOTS]
         self.favorites = []  # [(user_id, spot_id)] 찜한 순서대로
+        self.chat_used = {}  # {user_id: 쓴 무료 횟수}
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
@@ -72,6 +73,20 @@ class FakeRepo:
     def list_spot_briefs(self):
         keys = ("id", "title", "category", "area", "one_liner", "theme_tags")
         return [{k: s[k] for k in keys} for s in self.spots]
+
+    # ---------- 챗봇 무료 횟수 (repo.SupabaseRepo 와 같은 모양) ----------
+    def consume_free_chat(self, user_id, limit):
+        used = self.chat_used.get(user_id, 0)
+        if used >= limit:
+            return -1
+        self.chat_used[user_id] = used + 1
+        return used + 1
+
+    def refund_free_chat(self, user_id):
+        self.chat_used[user_id] = max(self.chat_used.get(user_id, 0) - 1, 0)
+
+    def get_free_chat_used(self, user_id):
+        return self.chat_used.get(user_id, 0)
 
     # ---------- 찜 (repo.SupabaseRepo 와 같은 모양) ----------
     def list_favorites(self, user_id):

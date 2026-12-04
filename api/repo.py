@@ -7,6 +7,7 @@
   list_spots(page, size) → (목록, 전체 개수)
   get_spot(spot_id) → 한 곳 또는 None
   list_spot_briefs() → 챗봇에 넘길 전체 관광지의 짧은 정보(번호·이름·지역·분류·한 줄·주제)
+  consume_free_chat(user_id, limit) → 새 사용 횟수 또는 -1(한도) / refund_free_chat / get_free_chat_used  (챗봇 무료 횟수)
   list_favorites(user_id) → 찜한 관광지 목록(최근에 찜한 순) / add_favorite / remove_favorite
 """
 
@@ -56,6 +57,19 @@ class SupabaseRepo:
             if len(result.data) < step:
                 return rows
             start += step
+
+    # ---------- 챗봇 무료 횟수 (006_chat_usage.sql) ----------
+    def consume_free_chat(self, user_id: str, limit: int) -> int:
+        """무료 횟수를 하나 씁니다. 새 사용 횟수를 돌려주고, 한도에 닿았으면 -1. (DB 안에서 한 번에 처리해 동시에 눌러도 안전)"""
+        result = self.db.rpc("consume_free_chat", {"p_user": user_id, "p_limit": limit}).execute()
+        return int(result.data)
+
+    def refund_free_chat(self, user_id: str) -> None:
+        self.db.rpc("refund_free_chat", {"p_user": user_id}).execute()
+
+    def get_free_chat_used(self, user_id: str) -> int:
+        result = self.db.table("chat_usage").select("free_used").eq("user_id", user_id).limit(1).execute()
+        return int(result.data[0]["free_used"]) if result.data else 0
 
     # ---------- 찜 ----------
     # 모든 질의에 user_id 조건을 붙입니다. 서버는 비밀 키로 접속해 RLS 를 건너뛰므로,

@@ -26,6 +26,10 @@ class Settings:
     gemini_api_key = _env("GEMINI_API_KEY")
     gemini_model = _env("GEMINI_MODEL", "gemini-2.5-flash")
 
+    # 챗봇 이용 한도: 사람마다 무료 횟수, 그 뒤에는 본인 Gemini 키. 1분에 부를 수 있는 횟수도 막습니다.
+    chat_free_limit = int(_env("CHAT_FREE_LIMIT", "3") or 3)
+    chat_rate_per_minute = int(_env("CHAT_RATE_PER_MINUTE", "10") or 10)
+
     # 이 서버를 불러도 되는 화면 주소들(쉼표로 구분). 배포한 웹·앱 주소를 여기에 추가합니다.
     allowed_origins = [o.strip() for o in _env("ALLOWED_ORIGINS", "http://localhost:3000").split(",") if o.strip()]
 

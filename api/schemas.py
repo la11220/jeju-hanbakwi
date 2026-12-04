@@ -84,3 +84,11 @@ class ChatIn(BaseModel):
 class ChatOut(BaseModel):
     answer: str
     spots: list[Spot]
+    free_left: int | None = None   # 남은 무료 횟수. 본인 키로 쓴 요청이면 null
+    own_key: bool = False          # 본인 키로 답했는지
+
+
+class ChatUsage(BaseModel):
+    free_limit: int
+    free_used: int
+    free_left: int
