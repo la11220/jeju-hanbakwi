@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/app.dart';
 import 'package:jeju_hanbakwi/models/spot.dart';
+import 'package:jeju_hanbakwi/scene_data.dart';
 import 'package:jeju_hanbakwi/storage/local_marks.dart';
+import 'package:jeju_hanbakwi/theme.dart';
 
 import 'controllers_test.dart' show FakeAuth;
 import 'support.dart';
@@ -37,6 +39,15 @@ void main() {
     await goTab(tester, '작품');
     expect(find.text('《폭싹 속았수다》'), findsOneWidget);
     expect(find.text('제주 촬영지 2곳 보기 →'), findsOneWidget); // 성산일출봉 · 김녕해변
+    // 같은 묶음('넷플릭스에서 볼 수 있는 작품')의 블루스와 삼달리 카드 띠 색이 묶음 색(oreum)으로 같다
+    Color stripeColorOf(String title) {
+      final row = find.ancestor(of: find.text(title), matching: find.byType(Row)).first;
+      return tester.widget<Container>(find.descendant(of: row, matching: find.byType(Container)).first).color!;
+    }
+    expect(stripeColorOf('《폭싹 속았수다》'), toneColor(Tone.tangerine).$1);
+    expect(stripeColorOf('《수리남》'), toneColor(Tone.tangerine).$1);
+    expect(stripeColorOf('《우리들의 블루스》'), toneColor(Tone.oreum).$1);
+    expect(stripeColorOf('《웰컴투 삼달리》'), toneColor(Tone.oreum).$1);
     await tester.tap(find.text('제주 촬영지 1곳 보기 →').last); // 웰컴투 삼달리 (블루스도 1곳이라 마지막 카드)
     await tester.pumpAndSettle();
     expect(find.text('바다 · 1곳'), findsOneWidget);

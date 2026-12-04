@@ -29,11 +29,24 @@ class WorksScreen extends StatelessWidget {
                 children: [
                   const ViewHead(title: '작품', sub: Brand.worksSub),
                   for (final (kind, list) in worksByKind()) ...[
+                    // 묶음 제목과 카드 색을 한 묶음 색으로 맞춥니다.
                     Padding(
                       padding: const EdgeInsets.only(top: 8, bottom: 2),
                       child: Semantics(
                         header: true,
-                        child: Text(kind.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 10,
+                              height: 10,
+                              decoration: BoxDecoration(color: toneColor(kind.tone).$1, shape: BoxShape.circle),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(kind.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     Padding(
@@ -43,6 +56,7 @@ class WorksScreen extends StatelessWidget {
                     for (final w in list)
                       _WorkCard(
                         work: w,
+                        color: toneColor(kind.tone).$1,
                         // 아직 못 받았으면 숫자 대신 "촬영지 보기"
                         count: scope.spots.loaded ? spots.where((s) => s.work == w.key).length : null,
                         onGo: () => scope.shell.goWork(w.key, spots),
@@ -59,14 +73,14 @@ class WorksScreen extends StatelessWidget {
 }
 
 class _WorkCard extends StatelessWidget {
-  const _WorkCard({required this.work, required this.count, required this.onGo});
+  const _WorkCard({required this.work, required this.color, required this.count, required this.onGo});
   final Work work;
+  final Color color;
   final int? count;
   final VoidCallback onGo;
 
   @override
   Widget build(BuildContext context) {
-    final (color, _) = toneColor(work.tone);
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
@@ -78,7 +92,7 @@ class _WorkCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(width: 6, color: color), // 작품 색 띠
+            Container(width: 6, color: color), // 묶음 색 띠
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.all(16),

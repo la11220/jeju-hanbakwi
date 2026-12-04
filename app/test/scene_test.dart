@@ -143,6 +143,7 @@ void main() {
     test('작품 묶음은 시리즈 → 영화 → 넷플릭스에서 볼 수 있는 작품 → 다른 OTT 순서, 모든 작품이 한 번씩', () {
       final groups = worksByKind();
       expect(groups.map((g) => g.$1.key), ['series', 'film', 'stream', 'ott']);
+      expect(groups.map((g) => g.$1.tone).toSet().length, 4); // 묶음마다 서로 다른 색으로 구분
       expect(groups.expand((g) => g.$2).length, works.length);
       expect(groups.first.$2.map((w) => w.key), contains('폭싹'));
     });
