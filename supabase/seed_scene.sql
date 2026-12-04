@@ -148,3 +148,34 @@ where s.source = 'scene' and s.source_id = v.source_id;
 update public.spots set entry_notice = null, entry_notice_source = null where source = 'scene';
 update public.spots set entry_notice = '세계유산축전 시기에만 사전예약 후 입장 가능', entry_notice_source = 'https://www.newsis.com/view/NISX20250622_0003222361'
 where source = 'scene' and source_id = 'F36';
+
+-- 2026-12-04 《재혼 황후》(디즈니+) 추가: 공식 안내 자료의 회차 표 기준. 위치·좌표는 대략이며 ⏳ 확인 필요.
+-- 제주돌문화공원(F17)에는 새 장면 설명만 덧붙이고(이미 있으면 다시 붙이지 않음), 나머지 6곳은 새 행으로 넣습니다.
+update public.spots set overview = overview || ' 《재혼 황후》 4화(보물찾기 장면)와 7~8화 장면의 배경으로도 나왔어요.'
+  where source = 'scene' and source_id = 'F17' and overview not like '%재혼 황후%';
+
+insert into public.spots
+  (source, source_id, title, category, area, address, lat, lng, image_url, image_credit, image_source_url, overview, one_liner, theme_tags, indoor)
+values
+  ('scene', 'F40', '효돈천 (물고랑소)', '기타', '서귀포시 동쪽', '제주특별자치도 서귀포시 효돈동 일대', 33.2535, 126.6080, null, null, null, '1·3화, 나비에와 소비에슈의 어린 시절을 회상하는 장면의 맑은 계곡이에요(하례리 물고랑소).', '《재혼 황후》 1·3화 촬영지', array['재혼 황후', '기타']::text[], false),
+  ('scene', 'F41', '물영아리오름', '오름', '서귀포시 동쪽', '제주특별자치도 서귀포시 남원읍 일대', 33.3375, 126.6000, null, null, null, '1·3화 제주 풍경 장면에 나온 오름이에요.', '《재혼 황후》 1·3화 촬영지', array['재혼 황후', '오름']::text[], false),
+  ('scene', 'F42', '천미천', '기타', '서귀포시 서쪽', '제주특별자치도 서귀포시 일대', 33.2468, 126.5455, null, null, null, '4화 보물찾기 에피소드의 계곡·자연 하천 배경이에요. 나비에와 하인리가 야외 보물찾기를 한 곳이에요.', '《재혼 황후》 4화 촬영지', array['재혼 황후', '기타']::text[], false),
+  ('scene', 'F43', '쌍룡굴 (한림공원)', '기타', '제주시 서쪽', '제주특별자치도 제주시 한림읍 한림로 300 (한림공원)', 33.4129, 126.2640, null, null, null, '5~6화, 구금되었던 하인리와 나비에가 서왕국으로 탈출하는 비밀통로 장면의 용암동굴이에요.', '《재혼 황후》 5·6화 촬영지', array['재혼 황후', '기타']::text[], false),
+  ('scene', 'F44', '상효원', '기타', '서귀포시 서쪽', '제주특별자치도 서귀포시 일대', 33.2530, 126.5100, null, null, null, '5~6화, 숲속 추격전 장면의 배경이에요.', '《재혼 황후》 5·6화 촬영지', array['재혼 황후', '기타']::text[], false),
+  ('scene', 'F45', '렛츠런팜제주목장', '들', '제주시 서쪽', '제주특별자치도 (위치 확인 필요)', 33.4000, 126.3500, null, null, null, '7~8화, 황실 마필이 이동하는 목장 배경이에요. 재혼 서사가 전개되는 대화 장면도 여기서 나와요.', '《재혼 황후》 7·8화 촬영지', array['재혼 황후', '들']::text[], false)
+on conflict (source, source_id) do update set
+  title = excluded.title, category = excluded.category, area = excluded.area, address = excluded.address,
+  lat = excluded.lat, lng = excluded.lng, overview = excluded.overview, one_liner = excluded.one_liner,
+  theme_tags = excluded.theme_tags, indoor = excluded.indoor, updated_at = now();
+
+-- 2026-12-04 보강: 제주 돌문화공원(=설문대할망전시관, 조천읍 남조로 2023, 09:00~18:00, 064-710-7762)에 4·8화 물장오리 장면을,
+-- 렛츠런팜제주목장(한국마사회 종마 목장)에 소개 내용을 더합니다. 각 문장은 한 번만 붙습니다.
+update public.spots set overview = overview || ' 4·8화 ''물장오리 야외공연장''에서 나비에가 하인리에게 속마음을 고백하는 장면도 이곳(설문대할망전시관)에서 찍었어요.'
+  where source = 'scene' and source_id = 'F17' and overview not like '%물장오리%';
+update public.spots set overview = overview || ' 한국마사회가 운영하는 종마(씨수말) 목장이에요. 3~10월 주말 트랙터 마차 투어가 있고, 여름에는 해바라기 꽃밭과 한라산 전망대를 볼 수 있어요. 교배시즌에는 출입이 전면 금지되니 방문 전에 문의하세요.'
+  where source = 'scene' and source_id = 'F45' and overview not like '%종마%';
+
+-- 2026-12-04 렛츠런팜제주목장(=렛츠런파크 제주) 정보: 공식 페이지(park.kra.co.kr) 기준. 사용자가 준 polle 주소(조천읍 남조로 1660)와 달라 공식 주소를 씀.
+update public.spots set address = '제주특별자치도 제주시 애월읍 평화로 2144',
+  overview = overview || ' 운영시간: 공원 시설 11:30~17:00 (주간경마 금·토·일 입장 9:30, 야간경마 기간은 별도 공지). 문의: 고객센터 1566-3333 (화~일 09~18시, 월·공휴일 휴무). 입장료: 경마일 2,000원(현금만), 비경마일 무료.'
+  where source = 'scene' and source_id = 'F45' and overview not like '%1566-3333%';
