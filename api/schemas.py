@@ -92,3 +92,34 @@ class ChatUsage(BaseModel):
     free_limit: int
     free_used: int
     free_left: int
+
+
+class WeatherDay(BaseModel):
+    date: str
+    label: str
+    icon: Literal["sun", "cloud", "rain", "snow", "fog"]
+    temp_min: float
+    temp_max: float
+    rain_prob: int | None = None
+    wind_max: float | None = None   # 하루 최대 풍속 (m/s)
+    gust_max: float | None = None   # 하루 최대 돌풍 (m/s)
+
+
+class WeatherAdvisory(BaseModel):
+    area: str
+    date: str
+    kind: Literal["wind"]
+    level: Literal["caution", "warning"]
+    text: str
+
+
+class WeatherArea(BaseModel):
+    area: str
+    days: list[WeatherDay]
+
+
+class Weather(BaseModel):
+    rainy_today: bool
+    message: str
+    advisories: list[WeatherAdvisory] = []   # 강풍 참고 표시 (공식 특보 아님)
+    areas: list[WeatherArea]

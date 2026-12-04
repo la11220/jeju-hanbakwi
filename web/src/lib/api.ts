@@ -1,6 +1,6 @@
 // 이 파일이 하는 일: 서버(FastAPI)와 통하는 유일한 문입니다.
 // 화면은 fetch 를 직접 부르지 않고 여기 함수만 씁니다. 주소·응답 모양은 docs/api.md 를 따릅니다.
-import type { ChatReply, ChatTurn, ChatUsage, Spot, SpotList } from "./types";
+import type { ChatReply, ChatTurn, ChatUsage, Spot, SpotList, Weather } from "./types";
 
 // 배포에서는 Vercel 환경변수 NEXT_PUBLIC_API_URL 에 서버 주소를 넣습니다. 비어 있으면 내 PC 의 서버를 부릅니다.
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
@@ -137,6 +137,18 @@ export async function callChat(token: string, message: string, history: ChatTurn
   }
   if (!res.ok) throw await chatError(res, `서버가 오류를 돌려줬어요. (${res.status})`);
   return (await res.json()) as ChatReply;
+}
+
+/** 제주시·서귀포시 7일 날씨와 강풍 참고 표시 (GET /weather). 서버가 꺼져 있으면 ApiError. */
+export async function getWeather(): Promise<Weather> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/weather`, { cache: "no-store" });
+  } catch {
+    throw new ApiError(0, "서버에 연결하지 못했어요.");
+  }
+  if (!res.ok) throw new ApiError(res.status, `날씨 서버가 오류를 돌려줬어요. (${res.status})`);
+  return (await res.json()) as Weather;
 }
 
 /** (Next 서버 전용) FastAPI 의 GET /chat/usage. */

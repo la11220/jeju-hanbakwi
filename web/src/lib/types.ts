@@ -58,3 +58,32 @@ export type ChatReply = {
 
 /** GET /chat/usage 응답 */
 export type ChatUsage = { free_limit: number; free_used: number; free_left: number };
+
+/** GET /weather 의 하루치 (docs/api.md). wind·gust 는 m/s, 없으면 null */
+export type WeatherDay = {
+  date: string; // "2026-12-04"
+  label: string;
+  icon: "sun" | "cloud" | "rain" | "snow" | "fog";
+  temp_min: number;
+  temp_max: number;
+  rain_prob: number | null;
+  wind_max: number | null;
+  gust_max: number | null;
+};
+
+/** 강풍 참고 표시 한 건. 공식 특보가 아니라 예보 값으로 계산한 것 */
+export type WeatherAdvisory = {
+  area: string;
+  date: string;
+  kind: "wind";
+  level: "caution" | "warning";
+  text: string;
+};
+
+/** GET /weather 응답 (docs/api.md) */
+export type Weather = {
+  rainy_today: boolean;
+  message: string;
+  advisories: WeatherAdvisory[];
+  areas: { area: string; days: WeatherDay[] }[];
+};

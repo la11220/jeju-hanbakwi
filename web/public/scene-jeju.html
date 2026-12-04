@@ -147,6 +147,23 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .ipanel .ptopic{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .ipanel .ptopic h4{font-size:1.05rem;margin:0 0 4px}
 .ipanel .ptopic .lead{margin:0}
+/* 홈 맨 아래 날씨 (/weather-data) */
+.wx{margin-top:28px}
+.wx h2{font-size:1.3rem;margin-bottom:12px}
+.wx-msg{font-weight:600;margin:0 0 12px}
+.wx-now-row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.wx-now{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.wx-ico{font-size:2.2rem;line-height:1}
+.wx-sub,.wx-note{color:var(--muted);font-size:.86rem;margin:4px 0 0}
+.wx-tbl{margin-top:12px;overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.wx-tbl table{width:100%;min-width:560px;border-collapse:collapse;font-size:.88rem}
+.wx-tbl caption{text-align:left;font-weight:700;padding:8px 12px;border-bottom:1px solid var(--line)}
+.wx-tbl th,.wx-tbl td{padding:8px 10px;border-top:1px solid var(--line);text-align:left}
+.wx-tbl th{color:var(--muted);font-weight:500}
+.wx-adv{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.wx-adv h4{margin:0 0 6px;font-size:1rem}
+.wx-adv ul{margin:0;padding-left:18px;font-size:.92rem}
+.wx-adv .warn{color:#b42318;font-weight:700}
 /* 동선: 단계마다 왜 이 번호인지 */
 .whystep{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .whystep b{color:var(--ink)}
@@ -526,6 +543,12 @@ body[data-view="home"] footer{display:none}
       <!-- 주제 버튼을 누르면 아래 칸의 설명이 바뀝니다. 내용은 스크립트의 ABOUT 에서 그립니다. -->
       <div class="itabs" id="aboutTabs" role="tablist" aria-label="제주 소개 주제"></div>
       <div class="ipanel" id="aboutPanel" role="tabpanel" tabindex="0"></div>
+    </section>
+
+    <!-- 홈 맨 아래: 오늘 아이콘 → 바로 아래 7일 목록·추가 기상 정보. 내용은 스크립트에서 /weather-data 로 채웁니다. -->
+    <section class="wx" aria-labelledby="wx-title">
+      <h2 id="wx-title">제주 날씨</h2>
+      <div id="wxBody"><p class="wx-note" role="status">날씨를 불러오는 중이에요…</p></div>
     </section>
   </section>
 
@@ -1765,6 +1788,43 @@ async function loadFromServer(){
   }
 }
 loadFromServer();
+
+// ---------- 날씨 (홈 맨 아래) ----------
+// 웹의 /weather-data 가 서버 /weather 를 받아 줍니다. 못 받으면 안내 한 줄만 보여 주고 나머지 화면은 그대로 둡니다.
+const WX_ICON = {sun:"☀️", cloud:"☁️", rain:"🌧️", snow:"❄️", fog:"🌫️"};
+const WX_WEEK = ["일","월","화","수","목","금","토"];
+const wxDate = d => { const [y,m,dd] = d.split("-").map(Number); return `${m}/${dd}(${WX_WEEK[new Date(y,m-1,dd).getDay()]})`; };
+const wxWind = v => v == null ? "-" : `${v}m/s`;
+const wxTemp = d => `${Math.round(d.temp_min)}° / ${Math.round(d.temp_max)}°`;
+const wxIcon = (icon, label) => `<span class="wx-ico" role="img" aria-label="${esc(label)}">${WX_ICON[icon] || "☁️"}</span>`;
+
+function renderWeather(w){
+  const areas = w.areas || [];
+  const now = areas.filter(a => a.days && a.days[0]).map(({area, days}) => {
+    const t = days[0];
+    return `<div class="wx-now">${wxIcon(t.icon, t.label)}<div><b>${esc(area)}</b> · ${esc(t.label)}<p class="wx-sub">${wxTemp(t)}${t.rain_prob != null ? ` · 강수 ${t.rain_prob}%` : ""}</p></div></div>`;
+  }).join("");
+  const tables = areas.map(({area, days}) => {
+    const rows = days.map(d => `<tr><td>${wxDate(d.date)}</td><td>${WX_ICON[d.icon] || "☁️"} ${esc(d.label)}</td><td>${wxTemp(d)}</td><td>${d.rain_prob == null ? "-" : d.rain_prob + "%"}</td><td>${wxWind(d.wind_max)}</td><td>${wxWind(d.gust_max)}</td></tr>`).join("");
+    return `<div class="wx-tbl"><table><caption>${esc(area)} 7일 날씨</caption><thead><tr><th>날짜</th><th>날씨</th><th>기온</th><th>강수</th><th>최대 풍속</th><th>최대 돌풍</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }).join("");
+  const adv = (w.advisories || []).map(a => `<li class="${a.level === "warning" ? "warn" : ""}"><b>${esc(a.area)} ${wxDate(a.date)}</b> ${esc(a.text)}</li>`).join("");
+  const advHtml = adv
+    ? `<div class="wx-adv"><h4>추가 기상 정보</h4><ul>${adv}</ul><p class="wx-note">※ 예보 값으로 계산한 참고 표시예요. 기상청이 발표한 공식 특보는 기상청에서 확인하세요.</p></div>`
+    : `<p class="wx-note">7일 안에 강풍 주의 기준을 넘는 날은 없어요.</p>`;
+  $("#wxBody").innerHTML = `<p class="wx-msg">${esc(w.message)}</p><div class="wx-now-row">${now}</div>${tables}${advHtml}`;
+}
+
+async function loadWeather(){
+  try {
+    const res = await fetch("/weather-data", {cache:"no-store"});
+    if (!res.ok) throw new Error(String(res.status));
+    renderWeather(await res.json());
+  } catch (e) {
+    $("#wxBody").innerHTML = `<p class="wx-note" role="status">날씨를 불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.</p>`;
+  }
+}
+loadWeather();
 
 // ---------- 챗봇 ----------
 // 창 안은 Next 의 /chat-frame 입니다. 창이 닫혀도 iframe 은 남겨 두어 대화가 이어집니다.

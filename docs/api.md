@@ -92,7 +92,7 @@
 | GET | `/meta` | - | 화면에서 쓰는 선택지 |
 | GET | `/spots` | - | 관광지 목록 |
 | GET | `/spots/{id}` | - | 관광지 한 곳 (없으면 404) |
-| GET | `/weather` | - | 제주시·서귀포시 오늘부터 4일 날씨 |
+| GET | `/weather` | - | 제주시·서귀포시 오늘부터 7일 날씨 + 강풍 참고 표시 |
 | POST | `/agent/plan` | - | AI 일정 짜기 |
 | GET | `/me` | 필요 | 로그인한 사용자 |
 | GET | `/me/favorites` | 필요 | 찜한 관광지 목록 |
@@ -152,11 +152,14 @@
 {
   "rainy_today": true,
   "message": "오늘 제주는 비 소식이 있어요. 실내 코스를 추천해요.",
+  "advisories": [
+    { "area": "제주시", "date": "2026-12-05", "kind": "wind", "level": "caution", "text": "강풍 주의 (최대 풍속 15.2m/s)" }
+  ],
   "areas": [
     {
       "area": "제주시",
       "days": [
-        { "date": "2026-12-01", "label": "비", "icon": "rain", "temp_min": 8.1, "temp_max": 12.4, "rain_prob": 80 }
+        { "date": "2026-12-01", "label": "비", "icon": "rain", "temp_min": 8.1, "temp_max": 12.4, "rain_prob": 80, "wind_max": 9.3, "gust_max": 16.0 }
       ]
     },
     { "area": "서귀포시", "days": [ ... ] }
@@ -165,7 +168,11 @@
 ```
 
 - `icon`: `sun` · `cloud` · `rain` · `snow` · `fog`
-- `days` 는 오늘부터 4일. 날씨 서비스가 응답하지 않으면 `503`.
+- `days` 는 오늘(접속일)부터 7일. 풍속·돌풍 단위는 m/s. `wind_max` 는 하루 최대 풍속, `gust_max` 는 하루 최대 돌풍.
+- `advisories`: 7일 안에서 강풍 기준을 넘는 날만 담습니다(지역·날짜별 한 건). `level`: `caution`(주의) · `warning`(경보). 없으면 `[]`.
+- ⚠️ `advisories` 는 **예보 값으로 계산한 참고 표시**입니다. 기상청이 발표한 공식 특보가 아니므로 화면에 "공식 특보는 기상청에서 확인" 문구를 함께 보입니다.
+  - 기준: 하루 최대 풍속 14m/s 이상 `caution`, 21m/s 이상 `warning` (기상청 육상 강풍 기준을 따름)
+- 날씨 서비스가 응답하지 않으면 `503`.
 
 ### POST /agent/plan
 
