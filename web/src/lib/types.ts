@@ -44,3 +44,9 @@ export type SpotList = {
   page: number;
   size: number;
 };
+
+/** 챗봇 대화 한 줄. docs/api.md 의 POST /chat 의 history 와 같은 모양 */
+export type ChatTurn = { role: "user" | "model"; text: string };
+
+/** POST /chat 응답 */
+export type ChatReply = { answer: string; spots: Spot[] };

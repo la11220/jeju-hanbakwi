@@ -1,6 +1,6 @@
 // 이 파일이 하는 일: 서버(FastAPI)와 통하는 유일한 문입니다.
 // 화면은 fetch 를 직접 부르지 않고 여기 함수만 씁니다. 주소·응답 모양은 docs/api.md 를 따릅니다.
-import type { Spot, SpotList } from "./types";
+import type { ChatReply, ChatTurn, Spot, SpotList } from "./types";
 
 // 배포에서는 Vercel 환경변수 NEXT_PUBLIC_API_URL 에 서버 주소를 넣습니다. 비어 있으면 내 PC 의 서버를 부릅니다.
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
@@ -74,4 +74,23 @@ export async function addFavorite(token: string, spotId: number): Promise<void> 
 
 export async function removeFavorite(token: string, spotId: number): Promise<void> {
   await authed(`/me/favorites/${spotId}`, token, { method: "DELETE" });
+}
+
+// ---------- 챗봇 (로그인 없이) ----------
+/** 질문과 이전 대화를 보내 답과 추천 관광지를 받습니다. */
+export async function sendChat(message: string, history: ChatTurn[]): Promise<ChatReply> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message, history }),
+      cache: "no-store",
+    });
+  } catch {
+    throw new ApiError(0, "서버에 연결하지 못했어요.");
+  }
+  if (res.status === 503) throw new ApiError(503, "지금은 답할 수 없어요. 잠시 뒤 다시 해 주세요.");
+  if (!res.ok) throw new ApiError(res.status, `서버가 오류를 돌려줬어요. (${res.status})`);
+  return (await res.json()) as ChatReply;
 }

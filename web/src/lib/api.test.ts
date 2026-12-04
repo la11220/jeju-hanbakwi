@@ -37,3 +37,26 @@ describe("fetchSpots", () => {
     await expect(fetchSpots()).rejects.toMatchObject({ status: 0 } satisfies Partial<ApiError>);
   });
 });
+
+describe("sendChat", () => {
+  it("질문과 이전 대화를 POST 로 보내고 답을 돌려줍니다", async () => {
+    const f = vi.fn(async (_url: string, init?: RequestInit) => {
+      expect(JSON.parse(String(init?.body))).toEqual({ message: "안녕", history: [{ role: "user", text: "a" }] });
+      return new Response(JSON.stringify({ answer: "네", spots: [] }));
+    });
+    vi.stubGlobal("fetch", f);
+    const { sendChat } = await import("./api");
+    expect(await sendChat("안녕", [{ role: "user", text: "a" }])).toEqual({ answer: "네", spots: [] });
+    expect(String(f.mock.calls[0][0])).toMatch(/\/chat$/);
+  });
+  it("503 은 '지금은 답할 수 없어요' 오류", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 503 })));
+    const { sendChat } = await import("./api");
+    await expect(sendChat("x", [])).rejects.toMatchObject({ status: 503, message: expect.stringContaining("답할 수 없어요") });
+  });
+  it("서버에 닿지 못하면 status 0 오류", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("fail"); }));
+    const { sendChat } = await import("./api");
+    await expect(sendChat("x", [])).rejects.toMatchObject({ status: 0 });
+  });
+});

@@ -347,6 +347,15 @@ footer .wrap{padding-block:20px 32px;color:var(--muted);font-size:.85rem;display
 /* 홈 화면에서는 아래 안내문도 숨깁니다(귤복이와 제주 소개만). */
 body[data-view="home"] footer{display:none}
 /* 알림: 탭바 바로 위에 뜨고, 평소에는 투명하게 숨깁니다(아래로 밀어 숨기면 탭바 위로 비쳐 보임) */
+/* 챗봇: 오른쪽 아래 버튼 + 누르면 열리는 창(/chat-frame 을 iframe 으로). 하단 탭바(약 56px) 위에 둡니다 */
+.chatfab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:15;width:52px;height:52px;border-radius:50%;
+  border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.chatfab svg{width:24px;height:24px}
+.chatframe{position:fixed;right:16px;bottom:calc(136px + env(safe-area-inset-bottom,0px));z-index:15;width:min(380px,calc(100vw - 32px));
+  height:min(70vh,540px);border:1px solid var(--line);border-radius:14px;background:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.chatframe[hidden]{display:none}
+/* 챗봇 카드로 들어왔을 때 그 촬영지를 잠깐 강조 */
+.card.hit{box-shadow:0 0 0 3px var(--ink)}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);z-index:20;
   background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 16px;font-size:.92rem;font-weight:500;
   box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;visibility:hidden;pointer-events:none;
@@ -597,6 +606,12 @@ body[data-view="home"] footer{display:none}
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 챗봇: 처음 눌렀을 때 /chat-frame 을 불러옵니다 (Next 의 챗봇 화면을 그대로 씀) -->
+<button class="chatfab" id="chatFab" type="button" aria-label="챗봇 열기" aria-expanded="false">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+</button>
+<iframe class="chatframe" id="chatFrame" title="제주 길잡이 챗봇" hidden></iframe>
 
 <!-- 하단 고정 탭바: 누르면 화면이 바뀝니다 (로고를 누르면 홈) -->
 <nav class="tabbar" aria-label="화면 바꾸기">
@@ -1212,7 +1227,7 @@ function visitLink(s){
 function card(s){
   const kind = SCENERY[s.scenery] ? s.scenery : "기타";
   const c = SCENERY[kind];
-  return `<article class="card" style="--c:var(--${c});--cs:var(--${c}-soft)">
+  return `<article class="card" ${s.sid ? `id="spot-${s.sid}" ` : ""}style="--c:var(--${c});--cs:var(--${c}-soft)">
     <div class="art"><svg aria-hidden="true"><use href="#sc-${kind}"/></svg>${s.photo
       ? `<img src="${s.photo.url}" alt="${s.name} 풍경 사진" loading="lazy" width="480" height="320" onerror="this.parentElement.classList.add('nophoto')">${credit(s)}`
       : ""}<span class="kind">${kind}</span></div>
@@ -1641,7 +1656,30 @@ document.addEventListener("keydown", e => {
 function openFromHash(){
   const [v, k] = location.hash.slice(1).split("/");
   if (v==="route" && AREAS[k]) state.area = k;
+  if (v==="spot") {                       // #spot/번호: 챗봇 카드로 들어온 경우 그 촬영지를 보여 줍니다
+    closeChat();
+    pendingSpot = Number(k) || null;
+    if (!showSpot(pendingSpot)) setView("scenery");   // 서버 자료가 아직이면 받은 뒤에 다시 찾습니다
+    return;
+  }
   setView(v || "home");
+}
+
+// 서버 번호(sid)로 촬영지를 찾아 풍경 화면에서 그 카드로 이동합니다. 찾았으면 true.
+let pendingSpot = null;
+function showSpot(sid){
+  const s = sid && SPOTS.find(x => x.sid===sid);
+  if (!s) return false;
+  pendingSpot = null;
+  state.scenery = SCENERY[s.scenery] ? s.scenery : "기타";
+  state.work = "전체"; state.mood = "전체";
+  setView("scenery", true);
+  const el = document.getElementById("spot-"+sid);
+  if (!el) return false;
+  el.scrollIntoView({block:"center"});
+  el.classList.add("hit");
+  setTimeout(() => el.classList.remove("hit"), 2500);
+  return true;
 }
 window.addEventListener("hashchange", openFromHash);
 
@@ -1703,6 +1741,7 @@ async function loadFromServer(){
     SPOTS = merged;
     renderSummary();
     setView(state.view, true);
+    if (pendingSpot) showSpot(pendingSpot);
     setSource("server", `서버 DB 에서 촬영지 ${SPOTS.length}곳을 불러왔어요.`);
     syncLikes();   // 촬영지의 서버 번호를 안 뒤에 하트를 서버 찜과 맞춥니다
   } catch (e) {
@@ -1710,6 +1749,20 @@ async function loadFromServer(){
   }
 }
 loadFromServer();
+
+// ---------- 챗봇 ----------
+// 창 안은 Next 의 /chat-frame 입니다. 창이 닫혀도 iframe 은 남겨 두어 대화가 이어집니다.
+// closeChat 은 처음 그릴 때(openFromHash)도 불리므로, 변수에 담아 두지 않고 부를 때마다 요소를 찾습니다.
+function closeChat(){ $("#chatFrame").hidden = true; $("#chatFab").setAttribute("aria-expanded", "false"); $("#chatFab").setAttribute("aria-label", "챗봇 열기"); }
+const chatFab = $("#chatFab"), chatFrame = $("#chatFrame");
+chatFab.addEventListener("click", () => {
+  if (!chatFrame.hidden) return closeChat();
+  if (!chatFrame.src) chatFrame.src = "/chat-frame";
+  chatFrame.hidden = false;
+  chatFab.setAttribute("aria-expanded", "true"); chatFab.setAttribute("aria-label", "챗봇 닫기");
+});
+// 창 안의 닫기 버튼. 같은 주소에서 온 알림만 받습니다.
+window.addEventListener("message", e => { if (e.origin===location.origin && e.data && e.data.type==="chat-close") closeChat(); });
 </script>
 </body>
 </html>
