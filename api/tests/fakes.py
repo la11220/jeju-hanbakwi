@@ -69,6 +69,10 @@ class FakeRepo:
     def get_spot(self, spot_id):
         return next((s for s in self.spots if s["id"] == spot_id), None)
 
+    def list_spot_briefs(self):
+        keys = ("id", "title", "category", "area", "one_liner", "theme_tags")
+        return [{k: s[k] for k in keys} for s in self.spots]
+
     # ---------- 찜 (repo.SupabaseRepo 와 같은 모양) ----------
     def list_favorites(self, user_id):
         ids = [spot_id for uid, spot_id in reversed(self.favorites) if uid == user_id]   # 최근에 찜한 순

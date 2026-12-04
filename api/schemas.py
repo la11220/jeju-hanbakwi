@@ -69,3 +69,18 @@ class Me(BaseModel):
 
 class FavoriteIn(BaseModel):
     spot_id: int = Field(ge=1)
+
+
+class ChatTurn(BaseModel):
+    role: Literal["user", "model"]
+    text: str = Field(min_length=1, max_length=2000)
+
+
+class ChatIn(BaseModel):
+    message: str = Field(min_length=1, max_length=500)
+    history: list[ChatTurn] = Field(default=[], max_length=20)   # 서버가 최근 10개만 씁니다
+
+
+class ChatOut(BaseModel):
+    answer: str
+    spots: list[Spot]

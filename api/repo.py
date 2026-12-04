@@ -6,6 +6,7 @@
 다른 파일이 기대하는 함수는 아래가 전부입니다. 가짜 DB 도 이 이름과 모양만 맞추면 됩니다.
   list_spots(page, size) → (목록, 전체 개수)
   get_spot(spot_id) → 한 곳 또는 None
+  list_spot_briefs() → 챗봇에 넘길 전체 관광지의 짧은 정보(번호·이름·지역·분류·한 줄·주제)
   list_favorites(user_id) → 찜한 관광지 목록(최근에 찜한 순) / add_favorite / remove_favorite
 """
 
@@ -40,6 +41,21 @@ class SupabaseRepo:
         result = self.db.table("spots").select("*").eq("id", spot_id).limit(1).execute()
         return result.data[0] if result.data else None
 
+    def list_spot_briefs(self):
+        """챗봇 AI 에게 "추천할 수 있는 곳" 목록으로 넘길 짧은 정보. 한 번에 1000건까지만 오므로 나눠 읽습니다."""
+        rows, start, step = [], 0, 1000
+        while True:
+            result = (
+                self.db.table("spots")
+                .select("id, title, category, area, one_liner, theme_tags")
+                .order("id")
+                .range(start, start + step - 1)
+                .execute()
+            )
+            rows += result.data
+            if len(result.data) < step:
+                return rows
+            start += step
 
     # ---------- 찜 ----------
     # 모든 질의에 user_id 조건을 붙입니다. 서버는 비밀 키로 접속해 RLS 를 건너뛰므로,
