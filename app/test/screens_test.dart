@@ -34,6 +34,19 @@ void main() {
     expect(find.text('한라산'), findsOneWidget);
   });
 
+  testWidgets('홈: 주제 버튼을 누르면 설명이 바뀌고, 제주 팁에 탐나는전이 보인다', (tester) async {
+    await pumpApp(tester, api: FakeApi(failSpots: true));
+    expect(find.text('옷차림'), findsOneWidget); // 처음은 '지금 제주'
+    await tester.ensureVisible(find.text('제주 팁'));
+    await tester.tap(find.text('제주 팁'));
+    await tester.pumpAndSettle();
+    expect(find.text('탐나는전'), findsOneWidget);
+    expect(find.text('옷차림'), findsNothing);
+    await tester.tap(find.text('한라산'));
+    await tester.pumpAndSettle();
+    expect(find.text('정상 코스'), findsOneWidget);
+  });
+
   testWidgets('작품: 묶음별 작품과 촬영지 수, 누르면 풍경 탭에서 그 작품만', (tester) async {
     await pumpApp(tester);
     await goTab(tester, '작품');
