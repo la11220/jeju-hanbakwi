@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>장면 따라 제주 · 발표 자료 (수정본)</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #d9d6cf; font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; color: #1f2937; }
+  .slide { width: 1280px; height: 720px; margin: 24px auto; padding: 56px 72px; background: #faf7f2; position: relative; overflow: hidden; page-break-after: always; }
+  .dark { background: #1e2530; color: #fff; }
+  .tag { color: #f26b1d; font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  h1 { font-size: 38px; margin: 0 0 22px; color: #1e2530; }
+  .dark h1 { color: #fff; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 22px 26px; }
+  table { width: 100%; border-collapse: collapse; font-size: 17px; background: #fff; border-radius: 12px; overflow: hidden; }
+  th { background: #f2ede4; text-align: left; padding: 10px 14px; font-size: 16px; }
+  td { padding: 10px 14px; border-top: 1px solid #ebe7df; vertical-align: top; line-height: 1.45; }
+  ul { margin: 0; padding-left: 22px; font-size: 19px; line-height: 1.7; }
+  .small { font-size: 15px; color: #6b7280; }
+  .note { margin-top: 18px; padding: 14px 18px; border-radius: 12px; background: #e6f4f1; font-size: 17px; line-height: 1.5; }
+  .warn { background: #fdf0e6; }
+  .ph { border: 2px dashed #94a3b8; border-radius: 16px; background: #eef2f7; height: 380px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #475569; font-size: 18px; text-align: center; }
+  .shot { width: 100%; height: 380px; object-fit: cover; object-position: top; border-radius: 16px; border: 1px solid #e5e7eb; background: #fff; }
+  .cols { display: flex; gap: 22px; }
+  .cols > div { flex: 1; }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; background: #fdf0e6; color: #f26b1d; font-weight: 700; font-size: 15px; }
+  .teal { color: #0f766e; }
+  .flow { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+  .box { flex: 1; background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 16px; text-align: center; font-size: 17px; }
+  .box b { display: block; font-size: 19px; margin-bottom: 4px; }
+  .arrow { color: #f26b1d; font-size: 26px; font-weight: 700; }
+  .wait { color: #b45309; font-weight: 700; }
+  @media print { body { background: none; } .slide { margin: 0; } }
+</style>
+</head>
+<body>
+
+<!-- 1. 표지 -->
+<section class="slide dark">
+  <div class="tag">포트폴리오 · 기존 목차 전체 반영 구성</div>
+  <h1 style="font-size:60px;margin-top:40px">장면 따라 제주</h1>
+  <p style="font-size:24px;color:#cbd5e1;line-height:1.6;max-width:640px">드라마·영화·예능의 촬영지를 작품과 풍경별로 찾아보고, 머무는 지역에 맞춰 한 방향으로 도는 하루 코스를 짜 주는 제주 여행 길잡이</p>
+  <div class="card" style="background:#263142;border-color:#334155;color:#fff;margin-top:34px;width:640px;font-size:19px;line-height:2">
+    만든 사람 <b>정유진</b><br>제작 기간 2026. 11. 30 ~ 12. 09<br>구성 웹(Next.js) · 앱(Flutter) · 서버(FastAPI) · DB(Supabase)<br>저장소 github.com/la11220/jeju-hanbakwi (my-jeju)
+  </div>
+  <div style="position:absolute;left:740px;top:120px;width:468px">
+    <img src="발표자료캡처/home.png" style="width:100%;border-radius:12px;border:1px solid #334155">
+    <div class="small" style="margin-top:6px;color:#94a3b8">홈 (localhost:3000 · PC 폭 1280px)</div>
+  </div>
+  <div style="position:absolute;left:1080px;top:400px;width:128px">
+    <img src="발표자료캡처/home_m.png" style="width:100%;border-radius:12px;border:1px solid #334155">
+    <div class="small" style="margin-top:6px;color:#94a3b8">홈 · 휴대폰 폭 390px</div>
+  </div>
+</section>
+
+<!-- 2. 개요 -->
+<section class="slide">
+  <div class="tag">01 · 프로젝트 개요</div>
+  <h1>개요</h1>
+  <table>
+    <tr><th style="width:200px">항목</th><th>내용</th></tr>
+    <tr><td><b class="teal">서비스명</b></td><td>장면 따라 제주</td></tr>
+    <tr><td><b class="teal">핵심 서비스</b></td><td>작품별 보기(16편) · 풍경별 보기(5종) · 하루 코스 · 안내 표시 · 하트와 북마크 · <span class="pill">챗봇</span> 관광지 질문·추천</td></tr>
+    <tr><td><b class="teal">사용자 화면</b></td><td>웹(Next.js, Tailwind) · 앱(Flutter — 안드로이드 · 웹)</td></tr>
+    <tr><td><b class="teal">서버 · DB</b></td><td>FastAPI (Python 3.12+) · Supabase (PostgreSQL · 구글·익명 로그인)</td></tr>
+    <tr><td><b class="teal">외부 서비스</b></td><td>Supabase · Vercel · Google 로그인 · 위키미디어 공용 · OpenStreetMap (무료 등급)</td></tr>
+    <tr><td><b class="teal">설계 목적</b></td><td>웹과 앱이 같은 서버·DB를 쓰는 구조를 처음부터 끝까지 따라 만드는 수업용 샘플</td></tr>
+  </table>
+  <div class="small" style="margin-top:12px">※ 챗봇은 저장소 커밋(챗봇 API·화면 추가) 기준으로 추가했습니다. 세부 동작은 ⏳ 실행 후 확인.</div>
+</section>
+
+<!-- 3. 목차 -->
+<section class="slide">
+  <div class="tag">02 · 발표 순서</div>
+  <h1>목차</h1>
+  <div class="cols" style="font-size:19px;line-height:2.1">
+    <div class="card">
+      <b class="teal">01</b> 개요 &nbsp; <b class="teal">02</b> 목차 &nbsp; <b class="teal">03</b> 목적 및 지키는 규칙<br>
+      <b class="teal">04</b> 도입 배경 &nbsp; <b class="teal">05</b> 아키텍처 구조<br>
+      <b class="teal">06</b> 저장소 폴더 구조 &nbsp; <b class="teal">07</b> 사용한 도구와 환경<br>
+      <b class="teal">08</b> 유스케이스 &nbsp; <b class="teal">09</b> 기능 흐름도<br>
+      <b class="teal">10</b> 주요 기능 명세 &nbsp; <b class="teal">11</b> 화면 명세
+    </div>
+    <div class="card">
+      <b class="teal">12</b> 화면 구성 ① 작품별·풍경별 탐색<br>
+      <b class="teal">13</b> 화면 구성 ② 하루 코스·안내·하트/북마크<br>
+      <b class="teal">14</b> 인증 및 데이터 흐름<br>
+      <b class="teal">15</b> 데이터 수집·가공 · DB·API·디자인<br>
+      <b class="teal">16</b> 실행 환경 · 테스트 · 검사 체계<br>
+      <b class="teal">17</b> 배포 · 운영 · 커스터마이징<br>
+      <b class="teal">18</b> 일차별 브랜치 및 문서 체계<br>
+      <b class="teal">19</b> 한계와 다음 단계 · 유의사항 및 마무리
+    </div>
+  </div>
+</section>
+
+<!-- 4. 목적 -->
+<section class="slide">
+  <div class="tag">03 · 목적과 원칙</div>
+  <h1>목적 및 지키는 규칙</h1>
+  <div class="cols">
+    <div class="card" style="background:#fdf0e6;border:none"><h3 style="margin:0 0 10px;color:#c2410c">서비스 목적</h3><ul><li>작품(16편)·풍경(5종)별 촬영지 탐색</li><li>머무는 지역 기준 한 방향 하루 코스 제안</li><li>반려견·무장애·출입 안내 및 하트/북마크</li></ul></div>
+    <div class="card" style="background:#e6f4f1;border:none"><h3 style="margin:0 0 10px;color:#0f766e">교육 · 구조 목적</h3><ul><li>웹·앱·단일 서버·DB 풀스택 구조 학습</li><li>일차별 브랜치(step-1 ~ step-7) 단계별 구현</li><li>데이터·브랜드·문구 3단계로 주제 전환</li></ul></div>
+  </div>
+  <div class="card" style="margin-top:20px;font-size:19px;line-height:2">
+    <b class="teal">규칙 1</b> 화면(web, app)은 DB·AI·외부 API를 직접 부르지 않고 반드시 서버(api) 경유<br>
+    <b class="teal">규칙 2</b> 로그인만 예외 — 화면이 Supabase 구글·익명 로그인 후 토큰을 서버에서 검증<br>
+    <b class="teal">규칙 3</b> 비밀 키는 api/.env에만 보관하며 git 저장소에 올리지 않음<br>
+    <b class="teal">규칙 4</b> 촬영지 출처 표기. 미확인 값은 '확인 필요'로 명시 (추측으로 채우지 않음)
+  </div>
+</section>
+
+<!-- 5. 도입 배경 -->
+<section class="slide">
+  <div class="tag">04 · 도입 배경 (추가)</div>
+  <h1>도입 배경</h1>
+  <table>
+    <tr><th style="width:260px">문제</th><th>이 프로젝트의 답</th></tr>
+    <tr><td>촬영지 정보가 작품·지역마다 흩어져 있음</td><td>작품 16편 · 풍경 5종 기준으로 한곳에 모으고, 회차·촬영지를 연결</td></tr>
+    <tr><td>출처가 불분명한 장소 정보</td><td>사진·출처를 DB와 화면에 함께 표시, 미확인 값은 '확인 필요'로 명시</td></tr>
+    <tr><td>이동 동선을 직접 짜기 어려움</td><td>머무는 지역 기준, 이동 시간을 줄인 날짜별 하루 코스 제안</td></tr>
+    <tr><td>반려견·무장애·출입 정보 부족</td><td>카드에 반려견 동반 가능, 무장애관광지, 출입 안내를 별도 표시</td></tr>
+  </table>
+</section>
+
+<!-- 6. 아키텍처 -->
+<section class="slide">
+  <div class="tag">05 · 시스템 아키텍처</div>
+  <h1>아키텍처 구조</h1>
+  <div class="flow">
+    <div class="box" style="background:#fdf0e6"><b style="color:#c2410c">web (Next.js)</b>Tailwind · localhost:3000</div>
+    <div class="box" style="background:#fdf0e6"><b style="color:#c2410c">app (Flutter)</b>안드로이드 · 웹 · 10.0.2.2:8000</div>
+    <span class="arrow">→</span>
+    <div class="box" style="background:#1e2530;color:#fff"><b>api (FastAPI)</b>routers → services → repo.py<br>토큰 검증 · /docs</div>
+    <span class="arrow" style="color:#0f766e">→</span>
+    <div class="box" style="background:#e6f4f1"><b class="teal">Supabase</b>PostgreSQL DB<br>구글 · 익명 로그인</div>
+  </div>
+  <div class="card" style="margin-top:26px;font-size:18px;line-height:1.9">
+    • 상세 설계 문서: 층 나누기·설계 패턴·자료 흐름·테스트 전략은 <b>docs/architecture.md</b><br>
+    • 보안 경계: DB·외부 API 접근을 서버(api)에 집중 → 프론트엔드에 비밀 키 노출 차단<br>
+    • 익명 로그인 토큰은 웹 서버(Next route)가 httpOnly 쿠키로만 다루고 브라우저 스크립트에 넘기지 않음 (web/src/lib/anonAuth.ts)
+  </div>
+</section>
+
+<!-- 7. 폴더 구조 -->
+<section class="slide">
+  <div class="tag">05 · 코드베이스 구성</div>
+  <h1>저장소 폴더 구조</h1>
+  <table>
+    <tr><th style="width:180px">폴더</th><th style="width:220px">영역</th><th>포함 내용 및 역할</th></tr>
+    <tr><td><b>web/</b></td><td>웹 프론트엔드</td><td>화면(Next.js, Tailwind) · brand.ts · globals.css</td></tr>
+    <tr><td><b>app/</b></td><td>앱 프론트엔드</td><td>화면(Flutter — 안드로이드·웹) · brand.dart · theme.dart</td></tr>
+    <tr><td><b>api/</b></td><td>백엔드 서버</td><td>FastAPI 서버 · sync_spots · transform.py · pytest</td></tr>
+    <tr><td><b>supabase/</b></td><td>데이터베이스</td><td>DB 테이블 정의 SQL (migrations 번호 순차 실행)</td></tr>
+    <tr><td><b>docs/</b></td><td>기술 문서</td><td>설계 · API · 디자인 · 배포 · 운영 · 브랜치 · 체크리스트 · 사진 출처</td></tr>
+    <tr><td><b>dev/</b></td><td>로컬 DB</td><td>(강사용) Docker로 띄우는 로컬 DB 환경</td></tr>
+  </table>
+</section>
+
+<!-- 8. 도구 -->
+<section class="slide">
+  <div class="tag">06 · 기술 스택</div>
+  <h1>사용한 도구와 환경</h1>
+  <table>
+    <tr><th style="width:140px">구분</th><th style="width:330px">도구 / 서비스</th><th style="width:240px">버전 및 비고</th><th>쓰임</th></tr>
+    <tr><td class="teal">웹</td><td>Next.js, Tailwind</td><td>Node.js 22 이상</td><td>웹 UI 구성 및 스타일링</td></tr>
+    <tr><td class="teal">앱</td><td>Flutter</td><td>Flutter 3.35 이상</td><td>안드로이드·웹 앱 실행</td></tr>
+    <tr><td class="teal">서버</td><td>FastAPI, Uvicorn</td><td>Python 3.12 이상</td><td>API 서버, Swagger(/docs)</td></tr>
+    <tr><td class="teal">테스트</td><td>pytest · VS Code Tasks</td><td>requirements-dev.txt</td><td>서버·웹·앱 일괄 검사</td></tr>
+    <tr><td class="teal">DB · 인증</td><td>Supabase</td><td>무료 등급</td><td>PostgreSQL, 구글·익명 로그인</td></tr>
+    <tr><td class="teal">외부 서비스</td><td>Vercel · Google · 위키미디어 · OSM</td><td>무료 등급</td><td>배포, 인증, 사진, 지도</td></tr>
+    <tr><td class="teal">개발 도구</td><td>VS Code, Docker (dev/)</td><td>영문 경로 권장</td><td>통합 실행 작업, 로컬 DB</td></tr>
+  </table>
+</section>
+
+<!-- 9. 유스케이스 -->
+<section class="slide">
+  <div class="tag">07 · 유스케이스 (추가)</div>
+  <h1>유스케이스</h1>
+  <table>
+    <tr><th style="width:90px">번호</th><th style="width:220px">유스케이스</th><th style="width:140px">행위자</th><th>기본 흐름 / 예외</th></tr>
+    <tr><td>UC-01</td><td>작품별 보기</td><td>방문자</td><td>작품을 고르면 회차별 촬영지가 나온다 / 연결 정보 없으면 안내</td></tr>
+    <tr><td>UC-02</td><td>풍경별 보기</td><td>방문자</td><td>바다·산·오름·들·기타 중 골라 촬영지 탐색 / 결과 없음 안내</td></tr>
+    <tr><td>UC-03</td><td>하루 코스 짜기</td><td>방문자</td><td>지역을 고르면 이동 시간을 줄인 날짜별 코스 / 실패 시 '다시 시도'</td></tr>
+    <tr><td>UC-04</td><td>안내 표시 보기</td><td>방문자</td><td>반려견·무장애·출입 안내 카드 확인 / 안내 정보 없으면 표시 안 함</td></tr>
+    <tr><td>UC-05</td><td>챗봇 질문</td><td>로그인 사용자</td><td>이 사이트 관광지 안에서 추천 받기 / 무료 3회 후 본인 키 입력 (⏳ 확인)</td></tr>
+    <tr><td>UC-06</td><td>하트 저장</td><td>로그인 사용자</td><td>상세에서 하트를 누르면 계정에 저장 / 로그인 전이면 안내</td></tr>
+    <tr><td>UC-07</td><td>북마크 저장</td><td>방문자</td><td>현재 기기에만 저장·즉시 조회 (로그인 불필요)</td></tr>
+    <tr><td>UC-08</td><td>데이터 수집·가공</td><td>운영자</td><td>sync_spots 실행 → transform 가공 → DB 반영 / --dry-run 먼저</td></tr>
+  </table>
+</section>
+
+<!-- 10. 기능 명세 -->
+<section class="slide">
+  <div class="tag">08 · 주요 기능 명세</div>
+  <h1>주요 기능 명세</h1>
+  <table style="font-size:16px">
+    <tr><th style="width:80px">번호</th><th style="width:170px">기능명</th><th>상세 동작 및 제공 가치</th></tr>
+    <tr><td>F-01</td><td>작품별 보기</td><td>드라마·영화·예능 작품 16편의 장면을 회차와 함께 보고 촬영지 탐색</td></tr>
+    <tr><td>F-02</td><td>풍경별 보기</td><td>바다·산·오름·들·기타 중 원하는 풍경으로 촬영지 선택 (카테고리 필터)</td></tr>
+    <tr><td>F-03</td><td>하루 코스</td><td>머무는 지역 기준, 앞 장소 이동 시간을 어림해 한 방향 날짜별 코스 제안</td></tr>
+    <tr><td>F-04</td><td>안내 표시</td><td>강아지 동반 가능, 무장애관광지, 출입 안내를 카드에 별도 표기</td></tr>
+    <tr><td>F-05</td><td>하트와 북마크</td><td>로그인 시 하트는 서버 저장, 북마크는 현재 사용 중인 기기에 저장</td></tr>
+    <tr><td>F-06</td><td>챗봇 <span class="pill">추가</span></td><td>이 사이트 관광지 안에서 추천·질문 응답 (POST /chat, 로그인 필요, 무료 3회 후 본인 Gemini 키)</td></tr>
+    <tr><td>F-07</td><td>데이터 수집·가공</td><td>TourAPI 등 원본을 가공 규칙 + CORRECTIONS 표로 정리, 같은 원본은 덮어쓰기</td></tr>
+  </table>
+</section>
+
+<!-- 11. 화면 명세 -->
+<section class="slide">
+  <div class="tag">09 · 화면 명세 (추가)</div>
+  <h1>화면 명세</h1>
+  <table>
+    <tr><th style="width:90px">번호</th><th style="width:200px">화면</th><th style="width:240px">경로 (웹)</th><th>구성 요소 · 동작</th></tr>
+    <tr><td>S-01</td><td>홈</td><td>/ <span class="small">(경로 확인 필요)</span></td><td>작품·풍경 진입, 하루 코스 안내 카드, 챗봇 버튼</td></tr>
+    <tr><td>S-02</td><td>작품별 · 풍경별 탐색</td><td>확인 필요</td><td>작품 16편 목록, 풍경 5종 필터, 회차·촬영지 카드</td></tr>
+    <tr><td>S-03</td><td>하루 코스</td><td>확인 필요</td><td>지역 선택 → 날짜별 동선 표시</td></tr>
+    <tr><td>S-04</td><td>촬영지 상세</td><td>/spots/[id]</td><td>사진 + 출처, 안내 표시, 하트(로그인), 북마크, 지도</td></tr>
+    <tr><td>S-05</td><td>내 목록</td><td>확인 필요</td><td>하트 목록(로그인) · 북마크 목록(기기)</td></tr>
+  </table>
+  <div class="note warn">화면 경로·구성은 실제 구현 후 맞춥니다. 나머지 화면 캡처는 ⏳ 실행 후 삽입.</div>
+</section>
+
+<!-- 12. 화면 구성 ① -->
+<section class="slide">
+  <div class="tag">10 · 화면 구성 ①</div>
+  <h1>작품별 · 풍경별 탐색</h1>
+  <div class="cols">
+    <div>
+      <img class="shot" src="발표자료캡처/spot.png" alt="촬영지 상세 화면">
+      <div class="small" style="margin-top:6px">작품별 보기 → 촬영지 상세 (/spots/1 · PC 폭 1280px)</div>
+    </div>
+    <div>
+      <img class="shot" src="발표자료캡처/explore_sea.png" alt="풍경별 보기 - 바다 필터">
+      <div class="small" style="margin-top:6px">풍경별 보기 → 테마 '바다' 필터 (/explore?theme=바다 · PC 폭 1280px)</div>
+    </div>
+  </div>
+  <div class="note">작품별 탐색: 16편 회차·촬영지 연결 &nbsp;|&nbsp; 풍경별 탐색: 5개 풍경 분류 기반 필터링</div>
+</section>
+
+<!-- 13. 화면 구성 ② -->
+<section class="slide">
+  <div class="tag">11 · 화면 구성 ②</div>
+  <h1>하루 코스 · 안내 · 하트/북마크</h1>
+  <div class="cols">
+    <div>
+      <img src="발표자료캡처/route.png" alt="하루 코스 화면" style="width:100%;border-radius:12px;border:1px solid #e5e7eb">
+      <div class="small" style="margin-top:6px"><b>하루 코스</b> — 지역 선택 → 날짜별 동선 (#route · 1280px)</div>
+    </div>
+    <div>
+      <img src="발표자료캡처/scenery.png" alt="안내 표시 카드 화면" style="width:100%;border-radius:12px;border:1px solid #e5e7eb">
+      <div class="small" style="margin-top:6px"><b>안내 표시</b> — 강아지 동반·무장애 배지 카드 (#scenery · 1280px)</div>
+    </div>
+    <div>
+      <img src="발표자료캡처/my.png" alt="하트와 북마크 화면" style="width:100%;border-radius:12px;border:1px solid #e5e7eb">
+      <div class="small" style="margin-top:6px"><b>하트 · 북마크</b> — 하트는 서버, 북마크는 기기 저장 (#my · 1280px)</div>
+    </div>
+  </div>
+  <div class="note">세부 디자인 토큰·화면 구성 기준은 docs/design.md 참조.</div>
+</section>
+
+<!-- 14. 흐름 + 인증 -->
+<section class="slide">
+  <div class="tag">12 · 기능 흐름 · 인증</div>
+  <h1>기능 흐름도 및 인증 흐름</h1>
+  <div class="card" style="margin-bottom:18px">
+    <b class="teal">① 하루 코스</b>
+    <div class="flow" style="margin-top:10px">
+      <div class="box"><b>지역 선택</b>화면</div><span class="arrow">→</span>
+      <div class="box"><b>GET 요청</b>훅 / 컨트롤러</div><span class="arrow">→</span>
+      <div class="box"><b>서버 라우터</b>인자 검사 → repo</div><span class="arrow">→</span>
+      <div class="box"><b>DB</b>장소 · 이동 시간</div><span class="arrow">→</span>
+      <div class="box"><b>코스 카드</b>날짜별 표시</div>
+    </div>
+  </div>
+  <div class="card">
+    <b class="teal">② 로그인 → 하트 저장</b>
+    <div class="flow" style="margin-top:10px">
+      <div class="box"><b>구글·익명 로그인</b>Supabase Auth</div><span class="arrow">→</span>
+      <div class="box"><b>하트 클릭</b>Bearer 토큰 전송</div><span class="arrow">→</span>
+      <div class="box"><b>서버 auth</b>토큰 주인 확인, 틀리면 401</div><span class="arrow">→</span>
+      <div class="box"><b>DB favorites</b>서버가 확인한 사용자 ID로만 저장</div>
+    </div>
+    <div class="small" style="margin-top:12px">화면이 보낸 사용자 ID는 받지 않음. 북마크는 서버를 거치지 않고 현재 기기에만 저장.</div>
+  </div>
+</section>
+
+<!-- 15. DB · API · 디자인 -->
+<section class="slide">
+  <div class="tag">13 · 데이터베이스 · API · 디자인</div>
+  <h1>DB · API · 디자인 기준</h1>
+  <div class="cols">
+    <div class="card"><b class="teal">DATABASE</b><ul style="font-size:17px;margin-top:8px"><li>supabase/migrations/ SQL 순차 실행</li><li>spots (촬영지): 출처·출처 ID·좌표·사진 출처 포함</li><li>favorites(하트) · trips(저장한 코스) — user_id 조건 필수</li></ul></div>
+    <div class="card"><b class="teal">API SPEC</b><ul style="font-size:17px;margin-top:8px"><li>웹·앱 공용 단일 서버 약속</li><li>localhost:8000/docs 에서 바로 시험</li><li>상세 명세: docs/api.md (주소를 바꾸면 먼저 수정)</li></ul></div>
+    <div class="card"><b class="teal">DESIGN</b><ul style="font-size:17px;margin-top:8px"><li>웹·앱 공통 브랜드 토큰 분리 (색·모서리·글꼴)</li><li>색·글꼴 값은 globals.css · theme.dart 한 곳에서만 정의</li><li>세부 기준: docs/design.md</li></ul></div>
+  </div>
+</section>
+
+<!-- 16. 데이터 수집 -->
+<section class="slide">
+  <div class="tag">13 · 데이터 수집 · 가공</div>
+  <h1>데이터 수집 · 가공 파이프라인</h1>
+  <div class="flow">
+    <div class="box"><b>수집</b>sync_spots<br><span class="small">--sample / --dry-run</span></div><span class="arrow">→</span>
+    <div class="box" style="background:#fdf0e6"><b>가공</b>transform.py<br><span class="small">테마 · 실내외 · 지역 · 소개</span></div><span class="arrow">→</span>
+    <div class="box" style="background:#e6f4f1"><b>예외 보정</b>CORRECTIONS 표 1줄 추가</div><span class="arrow">→</span>
+    <div class="box"><b>DB 반영</b>Supabase 적재</div>
+  </div>
+  <div class="card" style="margin-top:24px;font-size:18px;line-height:1.9">
+    • <b>출처 · 확인 필요:</b> 촬영지 출처 기재, 미확인 값은 '확인 필요'로 명시<br>
+    • <b>샘플 데이터:</b> sample_spots.json 좌표·주소는 대략값 (방문 전 공식 자료 확인)<br>
+    • <b>사진 출처:</b> 위키미디어 공용 공개 라이선스만 사용, docs/photo-credits.md 기록<br>
+    • <b>오분류 보정:</b> api/transform.py 의 CORRECTIONS 표에 1줄 추가로 수정
+  </div>
+</section>
+
+<!-- 17. 실행 · 테스트 -->
+<section class="slide">
+  <div class="tag">14 · 실행 · 품질 검사</div>
+  <h1>실행 환경 및 테스트 · 검사 체계</h1>
+  <table>
+    <tr><th style="width:110px">순서</th><th style="width:170px">영역</th><th>실행 명령 및 확인 사항</th></tr>
+    <tr><td>1</td><td>DB 만들기</td><td>Supabase SQL Editor에 migrations SQL 번호 순서대로 실행</td></tr>
+    <tr><td>2</td><td>서버 (api)</td><td>venv 활성화 → requirements-dev.txt → uvicorn main:app --reload</td></tr>
+    <tr><td>3</td><td>웹 (web)</td><td>npm install → .env.local → npm run dev (localhost:3000)</td></tr>
+    <tr><td>4</td><td>앱 (app)</td><td>서버 실행 후 flutter run -d chrome / 에뮬레이터(10.0.2.2:8000)</td></tr>
+  </table>
+  <div class="cols" style="margin-top:20px">
+    <div class="card" style="font-size:18px">
+      <b class="teal">자동 테스트 결과</b><br>서버 pytest · 웹 vitest · 앱 flutter test<br>
+      <span class="wait">⏳ 실행 후 통과 개수 기입 (확인하지 않은 값은 비워 둠)</span>
+    </div>
+    <div class="card" style="font-size:18px">
+      <b class="teal">실측 점검</b><br>tools/check_live.py 로 켜진 서버를 실제 호출<br>
+      <span class="wait">⏳ 실행 후 결과 기입</span>
+    </div>
+  </div>
+</section>
+
+<!-- 18. 배포 · 운영 -->
+<section class="slide">
+  <div class="tag">15 · 배포 · 운영 · 커스터마이징</div>
+  <h1>배포 · 운영 · 커스터마이징</h1>
+  <table>
+    <tr><th style="width:200px">영역</th><th style="width:380px">수정 대상 파일</th><th>변경 내용</th></tr>
+    <tr><td>① 데이터</td><td>api/constants.py · transform.py · sample_spots.json</td><td>테마·규칙·샘플 데이터</td></tr>
+    <tr><td>② 브랜드</td><td>brand.ts · globals.css · brand.dart · theme.dart</td><td>브랜드 및 색상 테마</td></tr>
+    <tr><td>③ 문구</td><td>brand.ts · brand.dart</td><td>서비스 이름·안내 문구</td></tr>
+  </table>
+  <div class="cols" style="margin-top:20px">
+    <div class="card"><b class="teal">배포 순서 (docs/deploy.md)</b><div class="small" style="margin-top:6px;font-size:16px">Supabase → Vercel(api) → Vercel(web) → 구글 로그인 설정 → 앱 빌드 → /status 점검</div></div>
+    <div class="card"><b style="color:#c2410c">사고 대응 (docs/operations.md)</b><div class="small" style="margin-top:6px;font-size:16px">비밀 키 노출 시 삭제가 아니라 재발급 · 무료 한도 도달 · 외부 서비스 중단 시 대응</div></div>
+  </div>
+</section>
+
+<!-- 19. 브랜치 · 문서 -->
+<section class="slide">
+  <div class="tag">16 · 브랜치 · 문서</div>
+  <h1>일차별 브랜치 및 문서 체계</h1>
+  <div class="note warn" style="margin-top:0">일차별 학습 브랜치 (docs/steps.md): step-1 ~ step-7 단계별로 풀스택 구조를 순서대로 학습</div>
+  <table style="margin-top:20px">
+    <tr><th style="width:360px">문서 경로</th><th>핵심 내용</th></tr>
+    <tr><td><b class="teal">architecture.md · api.md</b></td><td>층 나누기 · 설계 패턴 · 테스트 / 서버 API 명세</td></tr>
+    <tr><td><b class="teal">design.md</b></td><td>디자인 토큰 및 화면 구성 기준</td></tr>
+    <tr><td><b class="teal">deploy.md · operations.md</b></td><td>무료 배포 절차 / 데이터 변경·수정 지점·사고 대응</td></tr>
+    <tr><td><b class="teal">steps.md · CHECKLIST.md</b></td><td>step-1~7 사용법 / 확인 완료 및 잔여 항목</td></tr>
+    <tr><td><b class="teal">photo-credits.md</b></td><td>사진 저작자 및 라이선스 출처</td></tr>
+  </table>
+</section>
+
+<!-- 20. 한계와 다음 단계 -->
+<section class="slide">
+  <div class="tag">17 · 한계와 다음 단계 (추가)</div>
+  <h1>한계와 다음 단계</h1>
+  <div class="cols">
+    <div class="card"><span class="pill">확인한 것</span><ul style="font-size:18px;margin-top:12px"><li>로컬 환경에서 웹 · 앱 · 서버 · DB 연동 ⏳ (실행 후 체크)</li><li>작품·풍경 탐색, 하루 코스, 안내 표시 ⏳</li></ul></div>
+    <div class="card"><span class="pill" style="background:#e6f4f1;color:#0f766e">아직 확인하지 못한 것</span><ul style="font-size:18px;margin-top:12px"><li>실제 배포 (Vercel + Supabase)</li><li>진짜 구글 로그인 흐름</li><li>실제 기기(안드로이드 폰) 실행</li></ul></div>
+  </div>
+  <div class="card" style="margin-top:20px;font-size:18px;line-height:1.9">
+    <b class="teal">다음 단계</b><br>
+    1. Supabase · Vercel 무료 등급 배포 후 안내서를 실제와 맞추기<br>
+    2. 촬영지 출처 검증 — 미확인 값 '확인 필요' 항목 줄이기<br>
+    3. 진짜 구글 로그인으로 하트·저장 흐름 재확인 (웹 · 앱)<br>
+    4. 챗봇 응답 품질 점검 · 하루 코스·안내 화면 캡처 보완 (13쪽)
+  </div>
+</section>
+
+<!-- 21. 유의사항 및 마무리 -->
+<section class="slide">
+  <div class="tag">18 · 유의사항 및 마무리 (추가)</div>
+  <h1>유의사항 및 마무리</h1>
+  <div class="card" style="font-size:19px;line-height:2.1">
+    • 촬영지 정보는 공식 자료로 재확인 후 사용 (미확인 값은 '확인 필요')<br>
+    • 비밀 키(GEMINI_API_KEY 등)는 api/.env 에만 두고 커밋하지 않음<br>
+    • 확인하지 않은 기능은 ✅ 대신 ⏳ 로 표시하고 이유를 함께 적음<br>
+    • 주제를 바꿀 때는 '데이터 → 브랜드 → 문구' 순서로 고치기
+  </div>
+  <div class="note" style="margin-top:22px">제작 방식: 기획 → 설계 → 기능 단위 구현 → 테스트·실행·화면 확인 → 커밋. 기능 하나가 끝날 때마다 단위 테스트 통과 후 커밋·푸시.</div>
+</section>
+
+<!-- 22. 마무리 -->
+<section class="slide dark" style="text-align:center">
+  <h1 style="font-size:56px;margin-top:220px">감사합니다</h1>
+  <div style="width:72px;height:4px;background:#f26b1d;margin:18px auto"></div>
+  <p style="font-size:22px;color:#cbd5e1">질문이나 피드백이 있으시면 말씀해 주세요. (Q&amp;A)</p>
+</section>
+
+</body>
+</html>

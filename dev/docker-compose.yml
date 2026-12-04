@@ -23,6 +23,7 @@ services:
       - ../supabase/migrations/003_visit_info.sql:/docker-entrypoint-initdb.d/03_visit_info.sql:ro
       - ../supabase/migrations/004_pet_barrier_free.sql:/docker-entrypoint-initdb.d/04_pet_barrier_free.sql:ro
       - ../supabase/migrations/005_entry_notice.sql:/docker-entrypoint-initdb.d/05_entry_notice.sql:ro
+      - ../supabase/migrations/006_chat_usage.sql:/docker-entrypoint-initdb.d/055_chat_usage.sql:ro
       # 내 주제 데이터(촬영지 37곳). DB 를 처음 만들 때 한 번만 들어갑니다. 고친 뒤 다시 넣으려면 down -v 후 up
       - ../supabase/seed_scene.sql:/docker-entrypoint-initdb.d/06_seed_scene.sql:ro
     healthcheck:
