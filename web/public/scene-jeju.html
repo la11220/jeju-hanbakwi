@@ -21,6 +21,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<!-- 실제 지도(OpenStreetMap 타일). 인터넷이 없으면 지도만 비고 나머지 화면은 그대로 봅니다. -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 /* 레이아웃: 흰 바탕의 문서형 페이지(노션) + 지도 위 경로와 단계별 타임라인(폴라스텝스).
    히어로 = 글 + 전체 경로 지도 / 탭 = 풍경·동선 / 풍경 = 카드 격자 / 동선 = 지도 + 단계 타임라인 */
@@ -205,7 +208,12 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 /* 동선 */
 .route{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start}
 .mapcard{position:sticky;top:calc(env(safe-area-inset-top,0px) + 72px);background:var(--soft);border-radius:16px;padding:14px}
-.mapcard svg.map{width:100%;height:auto;display:block}
+.mapcard .map{width:100%;height:360px;display:block;border-radius:10px;overflow:hidden}
+/* 마이페이지 지도·목록 전환 · 실제 지도 번호 핀 · 분위기 칩 */
+.lv{display:flex;gap:6px;margin:-4px 0 10px}
+.mymap{height:320px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.pin{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--bg);border:2.5px solid var(--route);font-weight:800;font-size:12px;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.mapfallback{padding:24px 14px;text-align:center;color:var(--muted);font-size:.9rem}
 .areas{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
 .area{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;text-align:left;font-weight:700;font-size:.9rem;display:flex;justify-content:space-between;gap:6px}
 .area span{font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -522,9 +530,9 @@ body[data-view="home"] footer{display:none}
     <div class="route">
       <div class="mapcard">
         <!-- 지도는 마우스로 누르는 그림이고, 키보드·화면 읽기 프로그램은 아래 지역 버튼(라디오 묶음) 하나로 고릅니다. 같은 선택지가 두 번 읽히지 않게 하려고요. -->
-        <svg class="map" id="routeMap" viewBox="0 0 600 360" role="img"></svg>
+        <div class="map" id="routeMap" role="img" aria-label="제주 지도"></div>
         <div class="areas" id="areas" role="radiogroup" aria-label="지역 고르기"></div>
-        <p class="mapnote">아래 지역 버튼(또는 지도 칸)을 고르면 그 지역을 확대해 보여 줘요. 키보드는 Tab 으로 버튼에 온 뒤 ← → 키로 바꿔요. 해안선과 점은 실제 위도·경도를 따른 대략의 위치예요.</p>
+        <p class="mapnote">아래 지역 버튼을 고르면 그 지역의 촬영지를 지도에 확대해 보여 줘요. 키보드는 Tab 으로 버튼에 온 뒤 ← → 키로 바꿔요. 지도는 OpenStreetMap 이라 인터넷이 필요해요.</p>
         <p class="sr-only" id="routeStatus" role="status" aria-live="polite"></p>
       </div>
       <div class="trip">
@@ -532,7 +540,6 @@ body[data-view="home"] footer{display:none}
         <h2 id="routeTitle" tabindex="-1"></h2>
         <p class="sub" id="routeSub"></p>
         <div class="share">
-          <button id="copyCourse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>코스 주소 복사</button>
           <button id="shareCourse" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>공유하기</button>
         </div>
         <div class="guide" id="guide"></div>
@@ -544,11 +551,11 @@ body[data-view="home"] footer{display:none}
 
   <section class="view" id="view-scenery" aria-labelledby="scenery-head" hidden>
     <div class="vhead"><h2 id="scenery-head">풍경</h2>
-      <p class="sub">바다 · 산 · 오름 · 들 · 기타 가운데 보고 싶은 풍경과 작품으로 촬영지를 골라 보세요. 강아지와 함께 갈 수 있는 곳, 무장애관광지는 카드에 따로 표시해 두었어요.</p></div>
+      <p class="sub">바다 · 산 · 오름 · 들 · 기타 가운데 보고 싶은 풍경과 작품으로 촬영지를 골라 보세요.</p></div>
     <p class="source" id="source" role="status" aria-live="polite"></p>
     <div class="filters">
       <div class="bar" id="sceneryBar"><span class="label">풍경</span></div>
-      <div class="bar" id="workBar"><span class="label">작품</span></div>
+      <div class="bar" id="moodBar"><span class="label">분위기</span></div>
     </div>
     <p class="count" id="count"></p>
     <div class="grid" id="grid"></div>
@@ -560,11 +567,19 @@ body[data-view="home"] footer{display:none}
     <div class="mylists">
       <section class="mylist" aria-labelledby="my-liked-title">
         <h3 id="my-liked-title"><svg viewBox="0 0 24 24" aria-hidden="true" fill="var(--heart)"><path d="M12 20s-7-4.3-9-8.8C1.6 8 3.6 4.5 6.9 4.5c2 0 3.4 1.1 4.1 2.4.7-1.3 2.1-2.4 4.1-2.4 3.3 0 5.3 3.5 3.9 6.7C19 15.7 12 20 12 20z"/></svg>하트한 촬영지 <small id="my-liked-count"></small></h3>
+        <div class="lv" data-kind="liked" role="group" aria-label="하트한 촬영지 보기 방식">
+          <button class="chip" data-listview="list" aria-pressed="true">목록</button>
+          <button class="chip" data-listview="map" aria-pressed="false">지도</button></div>
         <ul id="my-liked"></ul>
+        <div class="mymap" id="my-liked-map" hidden></div>
       </section>
       <section class="mylist" aria-labelledby="my-marked-title">
         <h3 id="my-marked-title"><svg viewBox="0 0 24 24" aria-hidden="true" fill="var(--ink)"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>북마크한 촬영지 <small id="my-marked-count"></small></h3>
+        <div class="lv" data-kind="marked" role="group" aria-label="북마크한 촬영지 보기 방식">
+          <button class="chip" data-listview="list" aria-pressed="true">목록</button>
+          <button class="chip" data-listview="map" aria-pressed="false">지도</button></div>
         <ul id="my-marked"></ul>
+        <div class="mymap" id="my-marked-map" hidden></div>
       </section>
     </div>
   </section>
@@ -897,7 +912,7 @@ const credit = s => s.photo.source
 
 const $ = s => document.querySelector(s);
 // likeMode: "server" 면 하트를 서버 찜에도 저장, "local" 이면 이 브라우저에만 (서버에 닿지 못할 때)
-const state = {view:"home", scenery:"바다", work:"전체", area:"seogwipo-east", liked:new Set(), marked:new Set(), likeMode:"local"};
+const state = {view:"home", scenery:"바다", work:"전체", mood:"전체", area:"seogwipo-east", liked:new Set(), marked:new Set(), likeMode:"local", myView:{liked:"list", marked:"list"}};
 // 하트·북마크는 이 브라우저에만 저장합니다. (예전 '찜' 목록은 하트로 옮겨 읽습니다)
 try {
   const read = k => JSON.parse(localStorage.getItem(k) || "[]");
@@ -1139,7 +1154,9 @@ function visitBox(s){
   if (!v || !v.status) return `<details class="visit"><summary>방문 정보 <span class="vbadge none">예시 · 확인 전</span></summary>
     <p class="vnote">${v ? "아직 운영 여부·주소·주차를 확인하지 않은 곳이에요." : "서버에 연결되면 확인한 주소·운영 시간·주차 정보를 보여 드려요."} 방문 전 꼭 확인하세요.</p></details>`;
   const row = (k, val) => `<dt>${k}</dt><dd>${val || "자료 없음"}</dd>`;
-  const src = v.sources.map((u,i) => `<a href="${u}" target="_blank" rel="noopener noreferrer">자료 ${i+1}</a>`).join(" · ");
+  // 방문 정보의 자료 링크: 비짓제주·한국관광공사 주소는 이름으로, 나머지는 '자료 n' 으로 씁니다.
+  const siteName = (u,i) => /visitjeju/.test(u) ? "비짓제주" : /visitkorea|kto\.|tourapi/i.test(u) ? "한국관광공사" : `자료 ${i+1}`;
+  const src = v.sources.map((u,i) => `<a href="${u}" target="_blank" rel="noopener noreferrer" title="${siteName(u,i)} 새 창에서 열기">${siteName(u,i)}</a>`).join(" · ");
   return `<details class="visit"><summary>방문 정보 <span class="vbadge ${v.status}">${VISIT_LABEL[v.status]}${v.checkedOn ? ` · ${v.checkedOn}` : ""}</span></summary>
     <dl>${row("주소", v.address)}${row("운영", v.hours)}${row("휴무", v.closed)}${row("입장료", v.fee)}${row("주차", v.parking)}</dl>
     ${v.note ? `<p class="vnote">${v.note}</p>` : ""}
@@ -1156,13 +1173,13 @@ function tags(s){
     : `<li><span class="tag ${cls}">${icon}${label}</span></li>`;
   const list = one(s.pet, "pet", PAW, "강아지 동반가능") + one(s.able, "able", WHEEL, "무장애관광지");
   if (!list) return "";
-  const notes = [s.pet && s.pet.note ? `강아지 · ${s.pet.note}` : "", s.able && s.able.note ? `무장애 · ${s.able.note}` : ""].filter(Boolean);
+  const notes = [s.pet && s.pet.note ? `강아지 · ${s.pet.note}` : ""].filter(Boolean);
   return `<ul class="tags" aria-label="편의 정보">${list}</ul>${notes.length ? `<p class="tagnote">${notes.join("<br>")}</p>` : ""}`;
 }
 
 // 출입 안내: 근거가 있는 곳에만, 장소 이름 바로 아래에 빨간 글씨로 [안내] 를 보여 줍니다.
-const notice = s => !s.notice ? "" : `<p class="notice" role="note">[${s.notice.text}]${s.notice.source
-  ? `<a href="${s.notice.source}" target="_blank" rel="noopener noreferrer">근거 보기</a>` : ""}</p>`;
+const notice = s => !s.notice ? "" : `<p class="notice" role="note">[${s.notice.text}]${RELATED_SITE[s.name] || s.notice.source
+  ? `<a href="${RELATED_SITE[s.name] || s.notice.source}" target="_blank" rel="noopener noreferrer">관련 사이트</a>` : ""}</p>`;
 
 // 줄거리 보호: 드라마를 아직 안 본 사람도 쓰니, 장면 설명은 접어 두고 눌러야 보이게 합니다.
 const spoil = s => !s.scene ? "" : `<details class="spoil"><summary>어떤 장면인지 보기<small>줄거리 포함</small></summary><p>${s.scene}</p></details>`;
@@ -1189,7 +1206,7 @@ function card(s){
       ? `<img src="${s.photo.url}" alt="${s.name} 풍경 사진" loading="lazy" width="480" height="320" onerror="this.parentElement.classList.add('nophoto')">${credit(s)}`
       : ""}<span class="kind">${kind}</span></div>
     <div class="body">
-      <span class="work">《${WORKS[s.work].name}》${epBadge(s)}</span>
+      <span class="work">${epBadge(s)}</span>
       <h3>${s.name}</h3>
       ${notice(s)}${tags(s)}
       ${spoil(s)}
@@ -1203,17 +1220,89 @@ function card(s){
 
 function empty(msg){
   return `<div class="empty"><svg role="img" aria-label="돋보기를 든 귤복이"><use href="#gyul-sad"/></svg>
-    <h3>아직 이 조합은 없어요</h3><p>${msg}</p><button class="btn" data-reset="1">모든 작품 보기</button></div>`;
+    <h3>아직 이 조합은 없어요</h3><p>${msg}</p><button class="btn" data-reset="1">전체 보기</button></div>`;
+}
+
+// ---------- 분위기 · 지도 ----------
+// 분위기 칩: 촬영지 이름 → 분위기. 장소의 성격으로 짐작한 처음 기준이에요. 확인해서 고쳐 주세요.
+const MOOD_TAGS = ["비 오는 날", "아이 동반", "나홀로 힐링"];
+const MOOD = {
+  "벵뒤굴": ["비 오는 날"],
+  "카페 서연의집": ["비 오는 날", "나홀로 힐링"],
+  "봄날카페": ["비 오는 날"],
+  "에브리바디빈티지": ["비 오는 날"],
+  "5·16도로 숲터널": ["비 오는 날", "나홀로 힐링"],
+  "관음사": ["비 오는 날", "나홀로 힐링"],
+  "서귀포 치유의 숲": ["비 오는 날", "아이 동반", "나홀로 힐링"],
+  "제주민속오일시장": ["비 오는 날", "아이 동반"],
+  "고성오일시장": ["비 오는 날", "아이 동반"],
+  "제주돌문화공원": ["아이 동반"],
+  "월정리 밭담테마공원 바닷가": ["아이 동반"],
+  "광치기해변": ["아이 동반"],
+  "새연교": ["아이 동반"],
+  "한담해안산책로": ["아이 동반", "나홀로 힐링"],
+  "아끈다랑쉬오름": ["나홀로 힐링"],
+  "금오름": ["나홀로 힐링"],
+  "섭지코지": ["나홀로 힐링"],
+  "오조포구": ["나홀로 힐링"],
+  "비양도": ["나홀로 힐링"],
+  "마라도": ["나홀로 힐링"]
+};
+const moodOf = s => MOOD[s.name] || [];
+// 출입 안내의 [관련 사이트] 를 이 주소로 연결하는 촬영지
+const RELATED_SITE = {"벵뒤굴": "https://worldheritage.kr/55"};
+// 지도 위 점: 서버 위도·경도가 있으면 그대로, 없으면 지도 그림 자리에서 거꾸로 계산(toXY 의 역)
+const geoOf = s => s.lat != null && s.lng != null ? {lat: s.lat, lng: s.lng} : {lat: 33.57 - (s.y - 18)/718, lng: 126.555 + (s.x - 300)/600};
+function makeMap(el){
+  const m = L.map(el, {scrollWheelZoom: false});
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {subdomains: "abc", maxZoom: 18, attribution: "© OpenStreetMap"}).addTo(m);
+  return m;
+}
+function fitMap(m, pts){
+  if (!pts.length) m.setView([33.38, 126.55], 10);
+  else if (pts.length === 1) m.setView(pts[0], 13);
+  else m.fitBounds(L.latLngBounds(pts), {padding: [28, 28], maxZoom: 13});
+}
+const numPin = n => L.divIcon({className: "", html: `<span class="pin">${n}</span>`, iconSize: [24, 24], iconAnchor: [12, 12]});
+function mapFallback(el){ el.innerHTML = '<p class="mapfallback">지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>'; }
+let routeMap = null, routeLayer = null;
+// 동선 지도: 고른 지역의 촬영지를 번호 핀과 코스 선으로, 다른 지역은 회색 점으로 보여 줍니다.
+function drawRouteMap(focus){
+  const el = $("#routeMap");
+  if (!window.L) return mapFallback(el);
+  if (!routeMap) { routeMap = makeMap(el); routeLayer = L.layerGroup().addTo(routeMap); }
+  routeLayer.clearLayers();
+  SPOTS.filter(s => s.area !== focus).forEach(s => { const g = geoOf(s); L.circleMarker([g.lat, g.lng], {radius: 4, color: "#8a8a8a", weight: 1, fillOpacity: .6}).addTo(routeLayer); });
+  const list = inArea(focus), pts = list.map(s => { const g = geoOf(s); return [g.lat, g.lng]; });
+  if (pts.length > 1) L.polyline(pts, {color: getComputedStyle(document.documentElement).getPropertyValue("--route").trim() || "#2b6cb0", weight: 3}).addTo(routeLayer);
+  list.forEach((s, i) => L.marker(pts[i], {icon: numPin(i + 1), title: s.name}).bindPopup(s.name).addTo(routeLayer));
+  fitMap(routeMap, pts);
+  routeMap.invalidateSize();
+}
+// 마이페이지 지도: 하트·북마크한 촬영지를 번호 핀으로 보여 줍니다. 다시 그릴 때마다 새로 만듭니다.
+const myMaps = {};
+function drawSpotMap(id, list){
+  const el = document.getElementById(id);
+  if (!window.L) return mapFallback(el);
+  if (myMaps[id]) myMaps[id].remove();
+  const m = myMaps[id] = makeMap(el);
+  const pts = list.map(s => { const g = geoOf(s); return [g.lat, g.lng]; });
+  list.forEach((s, i) => L.marker(pts[i], {icon: numPin(i + 1), title: s.name}).bindPopup(`${i + 1}. ${s.name}`).addTo(m));
+  fitMap(m, pts);
 }
 
 // ---------- 화면별 그리기 ----------
 function renderScenery(){
   document.querySelectorAll("[data-scenery]").forEach(b => b.setAttribute("aria-pressed", b.dataset.scenery===state.scenery));
-  document.querySelectorAll("[data-work]").forEach(b => b.setAttribute("aria-pressed", b.dataset.work===state.work));
-  const list = SPOTS.filter(s => s.scenery===state.scenery && (state.work==="전체" || s.work===state.work));
-  $("#count").textContent = list.length ? `${state.scenery} · ${list.length}곳` : "";
+  document.querySelectorAll("[data-mood]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mood===state.mood));
+  const list = SPOTS.filter(s => s.scenery===state.scenery && (state.work==="전체" || s.work===state.work)
+    && (state.mood==="전체" || moodOf(s).includes(state.mood)));
+  // 작품 화면의 "촬영지 보기"로 들어온 경우에만 작품 이름과 전체 보기 버튼을 둡니다.
+  const only = state.work==="전체" ? "" : ` · 《${WORKS[state.work]?.name}》만 보는 중 <button class="more" data-reset="1">전체 보기</button>`;
+  $("#count").innerHTML = list.length ? `${state.scenery} · ${list.length}곳${only}` : only;
+  const what = [state.mood==="전체" ? "" : state.mood, state.work==="전체" ? "" : `《${WORKS[state.work]?.name}》`].filter(Boolean).join(" · ");
   $("#grid").innerHTML = list.length ? list.map(card).join("")
-    : empty(`《${WORKS[state.work]?.name}》에는 '${state.scenery}' 촬영지가 아직 등록되지 않았어요.`);
+    : empty(`'${state.scenery}'${what ? ` · ${what}` : ""} 촬영지가 아직 없어요.`);
 }
 
 // 정보 기준일 — 회차·코스·시간 안내를 마지막으로 살펴본 날
@@ -1233,7 +1322,7 @@ function legLine(g, list, i){
 
 function renderRoute(focusArea){
   const a = AREAS[state.area], list = inArea(state.area), g = GUIDE[state.area];
-  drawMap($("#routeMap"), state.area);
+  drawRouteMap(state.area);
   $("#routeMap").setAttribute("aria-label",
     `제주 지도. ${a.name} 코스: ${list.map((s,i) => `${i+1}. ${s.name}`).join(", ")}`);
   // 라디오 묶음: 선택된 버튼만 Tab 으로 들어오고(roving tabindex), ← → 로 옮겨 다닙니다.
@@ -1281,19 +1370,6 @@ function selectArea(k, fromKeyboard){
   $("#routeStatus").textContent = `${AREAS[k].name} 코스를 골랐어요. 촬영지 ${inArea(k).length}곳.`;
 }
 
-// 코스 주소 복사: 클립보드 기능이 막힌 곳(오래된 브라우저, http)에서는 숨은 입력칸으로 한 번 더 시도합니다.
-async function copyCourse(){
-  const url = location.href;
-  let ok = false;
-  try { await navigator.clipboard.writeText(url); ok = true; } catch (e) {
-    try {
-      const t = document.createElement("textarea");
-      t.value = url; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
-      document.body.appendChild(t); t.select(); ok = document.execCommand("copy"); t.remove();
-    } catch (e2) {}
-  }
-  toast(ok ? `${AREAS[state.area].name} 코스 주소를 복사했어요.` : "복사하지 못했어요. 주소창의 주소를 직접 복사해 주세요.");
-}
 async function shareCourse(){
   try { await navigator.share({title:`장면 따라 제주 · ${$("#routeTitle").textContent}`, url:location.href}); }
   catch (e) { /* 사용자가 공유 창을 닫은 경우 — 아무것도 하지 않아요 */ }
@@ -1326,11 +1402,17 @@ function myRow(s){
 function renderMy(){
   [["liked","하트"],["marked","북마크"]].forEach(([kind,label]) => {
     const list = SPOTS.filter(s => state[kind].has(s.id));
+    // 지도는 촬영지가 있을 때만 보여 주고, 없으면 목록(빈 안내)을 그대로 둡니다.
+    const mapOn = state.myView[kind]==="map" && list.length > 0;
     $(`#my-${kind}-count`).textContent = `${list.length}곳`;
+    document.querySelectorAll(`[data-kind="${kind}"] [data-listview]`).forEach(b => b.setAttribute("aria-pressed", b.dataset.listview===(mapOn ? "map" : "list")));
+    $(`#my-${kind}`).hidden = mapOn;
+    $(`#my-${kind}-map`).hidden = !mapOn;
     $(`#my-${kind}`).innerHTML = list.length ? list.map(myRow).join("")
       : `<li class="mempty"><svg role="img" aria-label="돋보기를 든 귤복이"><use href="#gyul-sad"/></svg>
           <p>아직 ${label}를 누른 촬영지가 없어요.<br>촬영지 카드의 ${label} 버튼을 눌러 보세요.</p>
           <button class="btn" data-view="scenery">촬영지 둘러보기</button></li>`;
+    if (mapOn) drawSpotMap(`my-${kind}-map`, list);
   });
 }
 
@@ -1463,7 +1545,8 @@ document.addEventListener("click", e => {
   if (!t) return;
   if (t.dataset.view) setView(t.dataset.view);
   else if (t.dataset.scenery) { state.scenery = t.dataset.scenery; renderScenery(); }
-  else if (t.dataset.work) { state.work = t.dataset.work; renderScenery(); }
+  else if (t.dataset.mood) { state.mood = t.dataset.mood; renderScenery(); }
+  else if (t.dataset.listview) { state.myView[t.closest("[data-kind]").dataset.kind] = t.dataset.listview; renderMy(); }
   else if (t.dataset.workGo) {
     // 그 작품의 촬영지가 있는 첫 풍경으로 맞춰 '결과 없음'이 먼저 뜨지 않게 합니다.
     state.work = t.dataset.workGo;
@@ -1471,10 +1554,9 @@ document.addEventListener("click", e => {
       state.scenery = Object.keys(SCENERY).find(k => SPOTS.some(s => s.work===state.work && s.scenery===k));
     setView("scenery");
   }
-  else if (t.dataset.reset) { state.work = "전체"; renderScenery(); }
+  else if (t.dataset.reset) { state.work = "전체"; state.mood = "전체"; renderScenery(); }
   else if (t.dataset.course) { state.area = t.dataset.course; setView("route"); }
   else if (t.dataset.area && t.closest("#routeMap,#areas")) selectArea(t.dataset.area, false);
-  else if (t.id==="copyCourse") copyCourse();
   else if (t.id==="shareCourse") shareCourse();
   else if (t.dataset.heart) toggleMark("liked", +t.dataset.heart);
   else if (t.dataset.mark) toggleMark("marked", +t.dataset.mark);
@@ -1506,8 +1588,8 @@ function renderSummary(){
 // 처음 그리기
 Object.entries(SCENERY).forEach(([k,c]) => $("#sceneryBar").insertAdjacentHTML("beforeend",
   `<button class="chip" data-scenery="${k}" style="--c:var(--${c});--cs:var(--${c}-soft)">${k}</button>`));
-["전체", ...Object.keys(WORKS)].forEach(k => $("#workBar").insertAdjacentHTML("beforeend",
-  `<button class="chip" data-work="${k}">${k==="전체" ? "전체" : WORKS[k].name}</button>`));
+["전체", ...MOOD_TAGS].forEach(k => $("#moodBar").insertAdjacentHTML("beforeend",
+  `<button class="chip" data-mood="${k}">${k}</button>`));
 renderSeason();
 setMyNote();
 renderSummary();
@@ -1537,7 +1619,7 @@ function mergeServer(list){
     const pos = it.lat!=null && it.lng!=null ? toXY(it.lat, it.lng) : local ? {x:local.x, y:local.y} : {x:300, y:160};
     return {id: local ? local.id : nextId++, sid: Number(it.id) || null, name:esc(it.name), work:it.work, ep: it.ep ? esc(it.ep) : null,
       scenery:it.scenery, area:it.area, town:esc(it.town), order: local ? local.order : 100 + pos.x, x:pos.x, y:pos.y,
-      scene:esc(it.scene), tip:esc(it.tip),
+      lat: it.lat ?? null, lng: it.lng ?? null, scene:esc(it.scene), tip:esc(it.tip),
       photo: it.photo ? {url:esc(it.photo.url), credit:esc(it.photo.credit), source: it.photo.source ? esc(it.photo.source) : null} : null,
       visit: it.visit ? escVisit(it.visit) : null, pet: escBadge(it.pet), able: escBadge(it.able), notice: escNotice(it.notice)};
   });
@@ -1558,7 +1640,7 @@ async function loadFromServer(){
     setSource("server", `서버 DB 에서 촬영지 ${SPOTS.length}곳을 불러왔어요.`);
     syncLikes();   // 촬영지의 서버 번호를 안 뒤에 하트를 서버 찜과 맞춥니다
   } catch (e) {
-    setSource("offline", "서버에 연결하지 못해서, 화면에 들어 있는 데이터로 보여 드려요.");
+    setSource("offline", "");
   }
 }
 loadFromServer();
