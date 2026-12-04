@@ -144,6 +144,17 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .ipanel .lead{margin:0;line-height:1.6}
 .ipanel ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
 .ipanel li{display:flex;flex-direction:column;gap:2px}
+.ipanel .ptopic{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.ipanel .ptopic h4{font-size:1.05rem;margin:0 0 4px}
+.ipanel .ptopic .lead{margin:0}
+/* 동선: 단계마다 왜 이 번호인지 */
+.whystep{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.whystep b{color:var(--ink)}
+/* 풍경 카드: 방문 정보는 펼치지 않고 자료 주소로 바로 연결 */
+.visit-link{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:.88rem;font-weight:700;color:var(--ink);text-decoration:none}
+.visit-link:hover{border-color:var(--ink)}
+.visit-link small{font-weight:500;color:var(--muted)}
+.visit-link.none{font-weight:500;color:var(--muted)}
 .ipanel li b{font-size:.95rem}
 .ipanel li span{color:var(--muted);font-size:.9rem;line-height:1.55}
 .ipanel.now li span{color:var(--ink)}
@@ -1199,6 +1210,16 @@ function mapLinks(s){
     <a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener noreferrer" aria-label="${s.name} 네이버 지도에서 찾기 (새 창)">${pin}네이버 지도</a></div>`;
 }
 
+// 풍경 카드의 방문 정보: 펼치지 않고, 비짓제주 → 한국관광공사 순으로 고른 자료 주소로 바로 연결합니다.
+function visitLink(s){
+  const v = s.visit || {}, srcs = v.sources || [];
+  const src = srcs.find(u => /visitjeju/.test(u)) || srcs.find(u => /visitkorea|kto\.|tourapi/i.test(u)) || srcs[0];
+  const badge = !v.status ? "예시 · 확인 전" : `${VISIT_LABEL[v.status]}${v.checkedOn ? ` · ${v.checkedOn}` : ""}`;
+  if (!src) return `<p class="visit-link none">방문 정보 <small>${badge} · 연결할 자료가 아직 없어요</small></p>`;
+  const site = /visitjeju/.test(src) ? "비짓제주" : "한국관광공사";
+  return `<a class="visit-link" href="${src}" target="_blank" rel="noopener noreferrer">방문 정보 · ${site}에서 보기 ↗ <small>${badge}</small></a>`;
+}
+
 function card(s){
   const kind = SCENERY[s.scenery] ? s.scenery : "기타";
   const c = SCENERY[kind];
@@ -1212,7 +1233,7 @@ function card(s){
       ${notice(s)}${tags(s)}
       ${spoil(s)}
       ${tipBox(s)}
-      ${visitBox(s)}
+      ${visitLink(s)}
       ${mapLinks(s)}
       <button class="more" data-course="${s.area}">${AREAS[s.area].name} 코스에서 보기 →</button>
       <div class="foot"><span class="place">${AREAS[s.area].name} · ${s.town}</span>${acts(s)}</div>
@@ -1292,6 +1313,51 @@ function drawSpotMap(id, list){
   fitMap(m, pts);
 }
 
+// 동선 각 단계가 몇 번째인지의 이유. 촬영지 이름으로 찾고, 표에 없는 곳은 기본 문장을 씁니다.
+const STEP_WHY = {
+  // 제주시 서쪽 (1일째 → 2일째)
+  "신창 풍차해안도로": "가장 서쪽 출발점이에요. 오전 순광(해가 정면에서 비추는 시간)에 맞춰 9시에 먼저 가요.",
+  "비양도": "한림항 배 시간에 맞춘 두 번째예요. 배에서 내려 섬을 걸어서 돌고 바로 돌아와요.",
+  "금오름": "배에서 돌아와 점심 뒤 내륙으로 올라가는 길목이에요. 정상까지 걸어서 15분 안팎이에요.",
+  "소길별하": "금오름에서 가까운 내륙 길목이라 오후 중간에 넣었어요. 운영 시간이 자주 바뀌니 확인이 필요해요.",
+  "봄날카페": "애월 바닷가로 내려와 쉬어 가기 좋아서 해 질 녘 전에 넣었어요.",
+  "한담해안산책로": "노을 무렵 해안을 걸으며 1일째를 마무리하는 곳이에요. 봄날카페에서 걸어서 가까워요.",
+  "도두봉": "공항 바로 옆이라 2일째 출발점으로 가장 가까워요. 아침 일찍 올라가기 좋아요.",
+  "제주민속오일시장": "장날(끝자리 2·7)에 맞춰 도두봉에서 시내 쪽으로 가는 길목이에요. 장날이 아니면 건너뛸 수 있어요.",
+  "오라동 메밀밭": "시장에서 한라산 기슭 쪽으로 올라가는 길목이에요.",
+  "천왕사": "메밀밭에서 가까운 산 기슭 절이라, 관음사 쪽으로 올라가기 전에 들러요.",
+  "관음사": "천왕사에서 이어 한라산 탐방로 입구로 올라가는 순서예요. 오후 늦기 전에 걸어요.",
+  "칼다리폭포 (아라동 역사문화탐방로)": "관음사 계곡 숲길을 이어 걷는 곳이에요. 중간 출입구로 들어가요.",
+  "에브리바디빈티지": "숲에서 내려와 시내 원도심으로 들어가는 길목이에요. 가게 영업 시간에 맞춰 넣었어요.",
+  "제주목관아": "18시에 닫기 전 마지막 장소예요. 원도심 안이라 시내에서 바로 끝내기 좋아요.",
+  // 제주시 동쪽 (해안을 따라 동쪽으로)
+  "제주돌문화공원": "시내에서 가는 길목이라 문 여는 아침에 가장 먼저 봐요. 월요일에는 쉬어요.",
+  "벵뒤굴": "돌문화공원 바로 옆 선흘리라 이어서 들러요. 축전 기간에 예약한 날에만 들어갈 수 있어요.",
+  "창꼼": "벵뒤굴에서 북촌 바닷가로 내려오는 순서예요. 여기서부터 해안을 따라 동쪽으로 가요.",
+  "세기알해변": "창꼼에서 해안을 따라 동쪽으로 가며 처음 만나는 바다예요. 물빛이 진해지는 한낮에 봐요.",
+  "김녕해변": "세기알해변에서 이어지는 바다예요. 해가 높은 시간에 물빛이 가장 맑아요.",
+  "월정리 밭담테마공원 바닷가": "김녕에서 더 동쪽으로 가는 바닷가예요. 해안 순서를 끊기지 않게 이어 가요.",
+  "아끈다랑쉬오름": "해안을 돌고 내륙으로 들어가 오후에 잠깐 오르는 곳이에요. 정상까지 가볍게 걸을 수 있어요.",
+  "종달 마을길": "해 질 녘에 돌담 결이 살아나서 마지막에 두었어요. 여기서 코스가 끝나요.",
+  // 서귀포시 동쪽 (위미 → 숲터널 → 성산)
+  "카페 서연의집": "서귀포 시내에서 출발해 가장 먼저 들르는 위미 바닷가예요.",
+  "5·16도로 숲터널": "위미에서 신례리로 올라가 숲터널을 지나는 길목이에요. 차로 천천히 지나가요.",
+  "고성오일시장": "오일장은 점심 무렵 들르기 좋아요. 날짜 끝자리 4·9일에만 장이 서요.",
+  "섭지코지": "남쪽 곶이라 여기서 방향을 바꿔 북쪽으로 올라오기 시작해요.",
+  "광치기해변": "섭지코지에서 북쪽으로 올라오며 처음 만나는 바다예요. 썰물 때 이끼 바위가 드러나요.",
+  "성산일출봉": "광치기해변에서 바로 이어지는 곳이에요. 해가 기울기 전에 올라가요.",
+  "성산포항": "일출봉에서 가까운 항구예요. 오전 활어 위판 시간을 피해 오후에 봐요.",
+  "오조포구": "성산 일대의 마지막 장소예요. 노을 진 일출봉을 보며 해 질 녘에 끝내요.",
+  // 서귀포시 서쪽 (1일째 → 2일째)
+  "신도포구": "오전 바다가 잔잔해 첫 번째로 두었어요. 돌고래를 만날 확률이 높다고 알려져 있어요.",
+  "용머리해안": "물때에 따라 오후에 막히는 날이 많아 오전에 들러요.",
+  "송악산 둘레길": "운진항으로 가는 길목이라 세 번째로 두었어요. 가파도 배를 타기 전에 들러요.",
+  "가파도": "운진항에서 배로 가는 섬이에요. 배 시간에 맞춰 오후에 다녀와요.",
+  "새연교": "서귀포 시내로 돌아와 야경으로 1일째를 마무리해요.",
+  "마라도": "배를 타야 해서 하루에 몰지 않고 2일째 오전에 따로 두었어요.",
+  "서귀포 치유의 숲": "2일째 마지막 곳이에요. 마라도에서 돌아와 시내 쪽으로 가는 길에 들러요. 사전 예약이 필요해요."
+};
+
 // ---------- 화면별 그리기 ----------
 function renderScenery(){
   document.querySelectorAll("[data-scenery]").forEach(b => b.setAttribute("aria-pressed", b.dataset.scenery===state.scenery));
@@ -1343,7 +1409,8 @@ function renderRoute(focusArea){
   if (state.view==="route" && location.hash !== hash) history.replaceState(null, "", hash);
   $("#guide").innerHTML = `<div class="best"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>추천 시간대 · ${g.best}</div>
     <div><h4>왜 이 ${list.length}곳인가요?</h4><p>${g.why}</p></div>
-    <div><h4>왜 이 순서인가요?</h4><p>${g.order}</p></div>`;
+    <div><h4>왜 이 순서인가요?</h4><p>${g.order}</p>
+      <ol class="whystep">${list.map((s,i) => `<li><b>${i+1}. ${s.name}</b> ${STEP_WHY[s.name] || "앞 장소에서 이어 가기 가까운 순서예요."}</li>`).join("")}</ol></div>`;
   // 다른 촬영지를 모두 코스에 넣은 지역은 목록을 빼고 설명만 둡니다.
   $("#guideAfter").innerHTML = `${g.others.length ? `<div><h4>같은 지역의 다른 촬영지</h4>
       <ul>${g.others.map(([n,w]) => `<li>${n}<small>${w}</small></li>`).join("")}</ul></div>` : ""}
@@ -1453,6 +1520,7 @@ const ABOUT = [
   {key:"now", tab:"지금 제주", title:"지금 제주", lead:"", points:[
     ["옷차림", "바람이 강해 같은 기온이라도 육지보다 춥게 느껴져요. 얇은 겉옷 하나를 챙기면 좋아요."],
     ["날씨", "섬 북쪽(제주시)과 남쪽(서귀포)의 날씨가 다른 날이 많아요. 비가 오면 반대편으로 가 보세요."]]},
+  {key:"jeju", tab:"제주는요", title:"제주는요", lead:"한라산·오름·해녀·삼다도·세계유산·감귤로 보는 제주 이야기예요.", points:[]},
   {key:"halla", tab:"한라산", title:"한라산", lead:"섬 한가운데 솟은 1,947m 화산이에요. 남한에서 가장 높은 산이에요.", points:[
     ["정상 코스", "백록담까지는 성판악·관음사 코스로 가요. 미리 탐방 예약을 해야 해요."],
     ["가볍게 오르기", "어리목·영실 코스는 윗세오름까지 가는 길로, 예약 없이 오를 수 있어요."],
@@ -1485,17 +1553,25 @@ const ABOUT = [
     ["오일장", "닷새마다 서는 장이에요. 제주시 민속오일장은 날짜 끝자리가 2·7인 날 열려요."],
     ["제주말", "'혼저 옵서예'는 어서 오세요, '맨도롱 또똣'은 따뜻하다는 뜻이에요."]]}
 ];
+// 탭은 지금 제주 · 제주는요 · 제주 팁 세 개입니다. '제주는요' 칸에는 아래 여섯 주제를 차례로 넣어 보여 줍니다.
+const SUB_KEYS = ["halla", "oreum", "haenyeo", "samda", "heritage", "gyul"];
+const TABS = ABOUT.filter(a => !SUB_KEYS.includes(a.key));
 let aboutKey = "now";
 function renderAbout(){
   const tabs = $("#aboutTabs");
-  tabs.innerHTML = ABOUT.map(a => `<button role="tab" id="atab-${a.key}" aria-controls="aboutPanel"
+  tabs.innerHTML = TABS.map(a => `<button role="tab" id="atab-${a.key}" aria-controls="aboutPanel"
     aria-selected="${a.key===aboutKey}" tabindex="${a.key===aboutKey ? 0 : -1}"${a.key==="tip" ? ` class="tip"` : ""} data-about="${a.key}">${a.tab}</button>`).join("");
   const a = ABOUT.find(x => x.key===aboutKey);
   const p = $("#aboutPanel");
   p.className = `ipanel${a.key==="now" ? " now" : ""}`;
   p.setAttribute("aria-labelledby", `atab-${a.key}`);
-  p.innerHTML = `<h3>${a.title}</h3><p class="lead">${a.lead}</p>
-    <ul>${a.points.map(([b,t]) => `<li><b>${b}</b><span>${t}</span></li>`).join("")}</ul>`;
+  const list = t => `<ul>${t.points.map(([b,x]) => `<li><b>${b}</b><span>${x}</span></li>`).join("")}</ul>`;
+  p.innerHTML = a.key === "jeju"
+    ? `<h3>${a.title}</h3><p class="lead">${a.lead}</p>` + SUB_KEYS.map(k => {
+        const t = ABOUT.find(x => x.key===k);
+        return `<section class="ptopic"><h4>${t.tab}</h4><p class="lead">${t.lead}</p>${list(t)}</section>`;
+      }).join("")
+    : `<h3>${a.title}</h3><p class="lead">${a.lead}</p>${list(a)}`;
 }
 function pickAbout(key, focus){
   aboutKey = key;
@@ -1508,11 +1584,11 @@ $("#aboutTabs").addEventListener("click", e => {
 });
 // 탭 목록의 키보드 사용: ← → 로 옆 탭, Home/End 로 처음·끝 탭
 $("#aboutTabs").addEventListener("keydown", e => {
-  const i = ABOUT.findIndex(x => x.key===aboutKey), n = ABOUT.length;
+  const i = TABS.findIndex(x => x.key===aboutKey), n = TABS.length;
   const j = {ArrowRight:(i+1)%n, ArrowLeft:(i-1+n)%n, Home:0, End:n-1}[e.key];
   if (j===undefined) return;
   e.preventDefault();
-  pickAbout(ABOUT[j].key, true);
+  pickAbout(TABS[j].key, true);
 });
 
 // ---------- 화면 바꾸기 (하단 탭바) ----------
