@@ -25,6 +25,7 @@
 - **하루 코스** — 머무는 지역을 고르면 앞 장소에서 오는 이동 시간을 어림해 날짜별로 나눠 보여 줍니다.
 - **안내 표시** — 강아지와 함께 갈 수 있는 곳, 무장애관광지, 출입 안내를 카드에 따로 표시합니다.
 - **찜과 북마크** — 로그인하면 하트는 서버에 저장되고, 북마크는 이 기기에 저장됩니다.
+- **챗봇** — 화면 오른쪽 아래 버튼으로 엽니다. 무료로 3번 쓸 수 있고, 그다음부터는 본인 Gemini 키를 넣어 씁니다.
 
 ## 문서
 
@@ -63,18 +64,19 @@ cd api
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements-dev.txt
-copy .env.example .env
+copy .env.example .env            # 그다음 .env 를 열어 값을 채웁니다
 uvicorn main:app --reload
 ```
 
 `http://localhost:8000/docs` 에서 주소를 직접 눌러 볼 수 있습니다. 테스트는 `pytest`.
+`.env` 의 `SUPABASE_SERVICE_ROLE_KEY` · `GEMINI_API_KEY` 는 비밀 값이라 `api/.env` 에만 둡니다.
 
 ### 3. 웹 (web)
 
 ```powershell
 cd web
 npm install
-copy .env.local.example .env.local
+copy .env.example .env.local      # 그다음 .env.local 을 열어 값을 채웁니다
 npm run dev
 ```
 
@@ -91,8 +93,21 @@ copy env.example.json env.json
 flutter run -d chrome --dart-define-from-file=env.json
 ```
 
-- 에뮬레이터는 `flutter emulators --launch <이름>` 으로 켠 뒤 `flutter run --dart-define-from-file=env.json` 을 실행합니다.
-- `API_URL` 이 `http://10.0.2.2:8000` 이면 에뮬레이터가 PC 의 서버를 찾아갑니다.
+- 에뮬레이터는 아래 순서로 켭니다. 에뮬레이터를 먼저 켜 둡니다.
+
+```powershell
+flutter emulators                      # 만들어 둔 에뮬레이터 이름 보기
+flutter emulators --launch <이름>      # 켜기
+flutter devices                        # emulator-5554 같은 줄이 보이면 켜진 것
+flutter run --dart-define-from-file=env.json
+```
+
+- `env.json` 의 `API_URL` 이 `http://10.0.2.2:8000` 이면 에뮬레이터가 PC 의 서버를 찾아갑니다. 크롬으로 실행할 때는 `localhost` 를 씁니다.
+- 에뮬레이터 창이 떴다가 바로 꺼지면 저장된 상태 대신 새로 부팅합니다. 안드로이드 SDK 의 `emulator` 폴더에서 실행합니다.
+
+```powershell
+emulator -avd <이름> -no-snapshot -gpu swiftshader_indirect
+```
 
 ## VS Code 에서 작업하기
 
@@ -101,29 +116,39 @@ flutter run -d chrome --dart-define-from-file=env.json
 
 | 작업 | 하는 일 |
 |---|---|
+| 1. 서버 실행 (api · localhost:8000) | 서버만 띄움 |
+| 2. 웹 실행 (web · localhost:3000) | 웹만 띄움 |
 | 서버 + 웹 함께 실행 | 터미널 두 개에 서버(8000)와 웹(3000)을 띄움 |
-| 검사: 서버 테스트 / 웹 / 앱 | 고친 뒤 깨진 곳이 없는지 확인 |
+| 검사: 서버 테스트 (pytest) | 고친 뒤 서버 테스트가 모두 통과하는지 확인 |
+| 검사: 웹 (lint · 타입 · 테스트) | 고친 뒤 웹 검사가 통과하는지 확인 |
 
 3. 로컬에서 확인하는 주소: 웹 `http://localhost:3000` · 서버 `http://localhost:8000/docs`
 
 ## 데이터 가져오기
 
-```powershell
-cd api
-python -m tools.sync_spots --sample        # 샘플 촬영지 (키 없이 가능)
-python -m tools.sync_spots --dry-run       # TourAPI 에서 받아 결과만 보기 (TOUR_API_KEY 필요)
-```
+촬영지 데이터를 어떻게 넣는지, 그리고 테마 목록은 [`api/constants.py`](api/constants.py) 에 있습니다.
 
-원본에 **테마 태그 · 실내/실외 · 지역 · 한 줄 소개**를 붙이는 규칙은 [`api/transform.py`](api/transform.py) 에 있습니다. 데이터를 틀리게 분류한 곳은 [`transform.py`](api/transform.py) 의 `CORRECTIONS` 표에 한 줄 더합니다.
+> 이 저장소에는 아직 샘플 데이터 파일(`api/data/sample_spots.json`)과 가져오기 도구가 없습니다. 추가하면 이 자리에 실행 명령을 적습니다.
+> 촬영지 정보는 출처를 적고, 확인하지 못한 값은 **'확인 필요'** 로 표시합니다. 방문 전에는 반드시 공식 자료로 다시 확인하세요.
+> 사진을 쓰면 저작자와 라이선스를 [docs/photo-credits.md](docs/photo-credits.md) 에 적습니다.
 
-> 샘플 데이터(`api/data/sample_spots.json`)의 글은 수업용으로 직접 쓴 것이며 좌표와 주소는 대략값입니다. 방문 전에는 반드시 공식 자료로 다시 확인하세요.
-> 샘플 사진(`api/static/photos/`)은 위키미디어 공용의 공개 라이선스 사진이며, 사진별 저작자와 라이선스는 [docs/photo-credits.md](docs/photo-credits.md) 에 있습니다.
+## 구글 · 익명 로그인 켜기
+
+화면별 자세한 순서는 [docs/deploy.md](docs/deploy.md) 에 있습니다.
+
+1. Google Cloud Console 의 "Google 인증 플랫폼"에서 동의 화면을 만들고 OAuth 클라이언트(웹 애플리케이션)를 만듭니다. 승인된 리디렉션 URI 에 `https://<프로젝트>.supabase.co/auth/v1/callback` 을 넣습니다.
+2. Supabase > Authentication > Sign In / Providers 에서 Google 을 켜고 클라이언트 ID 와 비밀을 넣습니다. 익명 로그인(Anonymous)도 켭니다.
+3. Supabase > Authentication > URL Configuration 의 Redirect URLs 에 추가합니다.
+   - 웹: `http://localhost:3000` (배포 후에는 배포 주소도)
+   - 앱: `com.goldmagnet.jejuhanbakwi://login-callback`
+4. `web/.env.local` 과 `app/env.json` 에 Supabase URL 과 공개 키(anon)를 넣습니다. 비밀 키는 넣지 않습니다.
+5. 익명 로그인 토큰은 웹 서버(Next 의 route)가 httpOnly 쿠키로만 다룹니다. 브라우저 스크립트에 넘기지 않습니다 ([`web/src/lib/anonAuth.ts`](web/src/lib/anonAuth.ts)).
 
 ## 내 주제로 바꾸기 — 세 가지만
 
 | 바꾸는 것 | 고치는 파일 |
 |---|---|
-| ① 데이터 | `api/constants.py`(테마 목록) · `api/transform.py`(태그 규칙) · `api/data/sample_spots.json` |
+| ① 데이터 | `api/constants.py`(테마 목록) · 촬영지 데이터 가져오기 도구 (아직 없음) |
 | ② 브랜드 | `web/src/lib/brand.ts` · `web/src/app/globals.css`(색) · `app/lib/brand.dart` · `app/lib/theme.dart` |
 | ③ 문구 | 서비스 이름과 안내 문구 (`brand.ts` · `brand.dart` 한 곳에서만 고칩니다) |
 
@@ -131,4 +156,4 @@ python -m tools.sync_spots --dry-run       # TourAPI 에서 받아 결과만 보
 
 ## 쓰는 외부 서비스 (모두 무료 등급)
 
-Supabase · Vercel · Google 로그인 · 위키미디어 공용 사진 · OpenStreetMap
+Supabase (DB · 구글·익명 로그인) · Google Gemini (챗봇) · Vercel · 위키미디어 공용 사진 · OpenStreetMap
