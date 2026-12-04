@@ -1561,6 +1561,7 @@ const ABOUT = [
 const SUB_KEYS = ["halla", "oreum", "haenyeo", "samda", "heritage", "gyul"];
 const TABS = ABOUT.filter(a => !SUB_KEYS.includes(a.key));
 let aboutKey = "now";
+let subKey = "halla"; // 제주는요 안에서 고른 주제
 function renderAbout(){
   const tabs = $("#aboutTabs");
   tabs.innerHTML = TABS.map(a => `<button role="tab" id="atab-${a.key}" aria-controls="aboutPanel"
@@ -1570,13 +1571,24 @@ function renderAbout(){
   p.className = `ipanel${a.key==="now" ? " now" : ""}`;
   p.setAttribute("aria-labelledby", `atab-${a.key}`);
   const list = t => `<ul>${t.points.map(([b,x]) => `<li><b>${b}</b><span>${x}</span></li>`).join("")}</ul>`;
-  p.innerHTML = a.key === "jeju"
-    ? `<h3>${a.title}</h3><p class="lead">${a.lead}</p>` + SUB_KEYS.map(k => {
-        const t = ABOUT.find(x => x.key===k);
-        return `<section class="ptopic"><h4>${t.tab}</h4><p class="lead">${t.lead}</p>${list(t)}</section>`;
-      }).join("")
-    : `<h3>${a.title}</h3><p class="lead">${a.lead}</p>${list(a)}`;
+  if (a.key === "jeju") {
+    // '제주는요'는 아래 여섯 주제를 탭바로 고르고, 고른 주제의 내용만 아래에 보여 줍니다.
+    const sub = ABOUT.find(x => x.key===subKey);
+    p.innerHTML = `<h3>${a.title}</h3><p class="lead">${a.lead}</p>`
+      + `<div class="itabs subtabs" role="tablist" aria-label="제주는요 주제">`
+      + SUB_KEYS.map(k => {
+          const t = ABOUT.find(x => x.key===k);
+          return `<button role="tab" aria-selected="${k===subKey}" data-sub="${k}">${t.tab}</button>`;
+        }).join("")
+      + `</div><div class="ptopic"><h4>${sub.title}</h4><p class="lead">${sub.lead}</p>${list(sub)}</div>`;
+  } else {
+    p.innerHTML = `<h3>${a.title}</h3><p class="lead">${a.lead}</p>${list(a)}`;
+  }
 }
+$("#aboutPanel").addEventListener("click", e => {
+  const b = e.target.closest("[data-sub]");
+  if (b) { subKey = b.dataset.sub; renderAbout(); }
+});
 function pickAbout(key, focus){
   aboutKey = key;
   renderAbout();
