@@ -56,7 +56,7 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | 폰 폭에서 표가 깨지지 않음 | — | ⏳ 목록은 카드 모양, 로그인 뒤 확인 필요 | ⏳ |
 | 구글 로그인 주소 만들기 (PKCE) | ✅ vitest 4건 | ✅ `/auth/google/start` → 구글(Supabase) 주소로 307, `code_challenge` 포함 | ⏳ 실제 구글 로그인 뒤 `/admin` 진입 |
 | 고객에게 줄 "관리자 사용법" 한 장 | — | — | ⏳ 아직 안 만듦 |
-| `supabase/migrations/008_admin.sql` 실행 | — | — | ⏳ 실제 DB에서 아직 실행 안 함 |
+| `supabase/migrations/008_admin.sql` 실행 | — | — | ✅ 2026-12-07 실제 DB 실행 확인: `spots.hidden` 칸 1행, `profiles` 수 = `auth.users` 수, 트리거 `on_auth_user_created` 1행 |
 
 ## 웹 화면 (Next.js)
 
