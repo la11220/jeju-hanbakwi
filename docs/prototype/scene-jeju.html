@@ -107,6 +107,16 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .view{padding-top:24px}
 .vhead{margin-bottom:20px}
 .vhead h2{font-size:1.6rem}
+.vtop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.vsearch{position:relative;width:6cm;max-width:60%;height:2cm;flex:none;display:flex;align-items:center;gap:8px;padding:0 16px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg)}
+.vsearch:focus-within{border-color:var(--tangerine)}
+.vsearch svg{width:18px;height:18px;flex:none;color:var(--muted)}
+.vsearch input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:.92rem;color:var(--ink);outline:0}
+.vresults{position:absolute;top:calc(100% + 6px);right:0;width:100%;min-width:200px;max-height:260px;overflow-y:auto;margin:0;padding:6px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:20}
+.vresults button{width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;font:inherit;font-size:.88rem;color:var(--ink);cursor:pointer}
+.vresults button:hover,.vresults button:focus-visible{background:var(--soft)}
+.vresults small{color:var(--muted);margin-left:6px}
+.vresults .none{padding:8px 10px;font-size:.88rem;color:var(--muted)}
 .vhead .sub{color:var(--muted);margin:4px 0 0;font-size:.92rem}
 .source{margin:0 0 14px;font-size:.8rem;color:var(--muted)}
 .source[data-state="offline"],.source[data-state="empty"]{color:var(--ink)}
@@ -382,9 +392,11 @@ footer .wrap{padding-block:20px 32px;color:var(--muted);font-size:.85rem;display
 body[data-view="home"] footer{display:none}
 /* 알림: 탭바 바로 위에 뜨고, 평소에는 투명하게 숨깁니다(아래로 밀어 숨기면 탭바 위로 비쳐 보임) */
 /* 챗봇: 오른쪽 아래 버튼 + 누르면 열리는 창(/chat-frame 을 iframe 으로). 하단 탭바(약 56px) 위에 둡니다 */
-.chatfab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:15;width:31px;height:31px;border-radius:50%;
+.chatfab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:15;width:37px;height:37px;border-radius:12px;
   border:1.5px solid var(--tangerine);background:var(--bg);padding:0;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}
-.chatfab svg{width:24px;height:24px}
+/* 말풍선 꼬리: 돌려 놓은 네모의 아래·오른쪽 두 변만 테두리로 둡니다 */
+.chatfab::after{content:"";position:absolute;right:9px;bottom:-6px;width:9px;height:9px;background:var(--bg);border:solid var(--tangerine);border-width:0 1.5px 1.5px 0;transform:rotate(45deg) skew(8deg,8deg);border-bottom-right-radius:2px}
+.chatfab svg{width:29px;height:29px}
 .chatframe{position:fixed;right:16px;bottom:calc(136px + env(safe-area-inset-bottom,0px));z-index:15;width:min(380px,calc(100vw - 32px));
   height:min(70vh,540px);border:1px solid var(--line);border-radius:14px;background:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .chatframe[hidden]{display:none}
@@ -569,13 +581,13 @@ body[data-view="home"] footer{display:none}
   </section>
 
   <section class="view" id="view-works" aria-labelledby="works-title" hidden>
-    <div class="vhead"><h2 id="works-title">작품</h2>
+    <div class="vhead"><div class="vtop"><h2 id="works-title">작품</h2><form class="vsearch" role="search" data-vs="works" onsubmit="return false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="q-works" placeholder="작품 검색" aria-label="작품 검색" autocomplete="off"><ul class="vresults" hidden></ul></form></div>
       <p class="sub">어떤 이야기인지 알고 가면 같은 풍경도 다르게 보여요.</p></div>
     <div id="works"></div>
   </section>
 
   <section class="view" id="view-route" aria-labelledby="route-head" hidden>
-    <div class="vhead"><h2 id="route-head">동선</h2>
+    <div class="vhead"><div class="vtop"><h2 id="route-head">동선</h2><form class="vsearch" role="search" data-vs="route" onsubmit="return false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="q-route" placeholder="촬영지 검색" aria-label="촬영지 검색" autocomplete="off"><ul class="vresults" hidden></ul></form></div>
       <p class="sub">머무는 지역을 고르면 한 방향으로 도는 코스를 보여 줘요. 촬영지가 많은 지역은 날을 나눠요.</p></div>
     <div class="route">
       <div class="mapcard">
@@ -602,7 +614,7 @@ body[data-view="home"] footer{display:none}
   </section>
 
   <section class="view" id="view-scenery" aria-labelledby="scenery-head" hidden>
-    <div class="vhead"><h2 id="scenery-head">풍경</h2>
+    <div class="vhead"><div class="vtop"><h2 id="scenery-head">풍경</h2><form class="vsearch" role="search" data-vs="scenery" onsubmit="return false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="q-scenery" placeholder="촬영지·작품 검색" aria-label="촬영지·작품 검색" autocomplete="off"><ul class="vresults" hidden></ul></form></div>
       <p class="sub">바다 · 산 · 오름 · 들 · 기타 가운데 보고 싶은 풍경과 작품으로 촬영지를 골라 보세요.</p></div>
     <p class="source" id="source" role="status" aria-live="polite"></p>
     <div class="filters">
@@ -1456,14 +1468,16 @@ const STEP_WHY = {
 function renderScenery(){
   document.querySelectorAll("[data-scenery]").forEach(b => b.setAttribute("aria-pressed", b.dataset.scenery===state.scenery));
   document.querySelectorAll("[data-mood]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mood===state.mood));
-  const list = SPOTS.filter(s => s.scenery===state.scenery && (state.work==="전체" || s.work===state.work)
+  // 검색어가 있으면 풍경·분위기 선택과 상관없이 전체 촬영지에서 찾습니다.
+  const list = query.scenery ? SPOTS.filter(s => norm(s.name+WORKS[s.work].name+AREAS[s.area].name).includes(query.scenery))
+    : SPOTS.filter(s => s.scenery===state.scenery && (state.work==="전체" || s.work===state.work)
     && (state.mood==="전체" || moodOf(s).includes(state.mood)));
   // 작품 화면의 "촬영지 보기"로 들어온 경우에만 작품 이름과 전체 보기 버튼을 둡니다.
   const only = state.work==="전체" ? "" : ` · 《${WORKS[state.work]?.name}》만 보는 중 <button class="more" data-reset="1">전체 보기</button>`;
-  $("#count").innerHTML = list.length ? `${state.scenery} · ${list.length}곳${only}` : only;
+  $("#count").innerHTML = query.scenery ? `검색 결과 · ${list.length}곳` : list.length ? `${state.scenery} · ${list.length}곳${only}` : only;
   const what = [state.mood==="전체" ? "" : state.mood, state.work==="전체" ? "" : `《${WORKS[state.work]?.name}》`].filter(Boolean).join(" · ");
   $("#grid").innerHTML = list.length ? list.map(card).join("")
-    : empty(`'${state.scenery}'${what ? ` · ${what}` : ""} 촬영지가 아직 없어요.`);
+    : query.scenery ? empty("검색 결과가 없어요.") : empty(`'${state.scenery}'${what ? ` · ${what}` : ""} 촬영지가 아직 없어요.`);
 }
 
 // 정보 기준일 — 회차·코스·시간 안내를 마지막으로 살펴본 날
@@ -1539,11 +1553,34 @@ async function shareCourse(){
   catch (e) { /* 사용자가 공유 창을 닫은 경우 — 아무것도 하지 않아요 */ }
 }
 
+// 검색창: 작품·풍경은 목록을 걸러 내고, 동선은 결과를 눌러 그 촬영지가 든 지역 코스로 갑니다.
+const query = {works:"", scenery:""};
+const norm = t => (t||"").toLowerCase().replace(/\s+/g,"");
+function renderRouteSearch(form){
+  const q = norm(form.querySelector("input").value), ul = form.querySelector(".vresults");
+  if (!q) { ul.hidden = true; ul.innerHTML = ""; return; }
+  const hits = SPOTS.filter(s => norm(s.name+WORKS[s.work].name+AREAS[s.area].name).includes(q)).slice(0, 12);
+  ul.innerHTML = hits.length ? hits.map(s => `<li><button type="button" data-vs-area="${s.area}">${s.name}<small>${AREAS[s.area].name}</small></button></li>`).join("")
+    : `<li class="none">검색 결과가 없어요.</li>`;
+  ul.hidden = false;
+}
+document.addEventListener("input", e => {
+  const form = e.target.closest && e.target.closest(".vsearch"); if (!form) return;
+  const k = form.dataset.vs;
+  if (k === "route") renderRouteSearch(form);
+  else { query[k] = norm(e.target.value); (k === "works" ? renderWorks : renderScenery)(); }
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-vs-area]");
+  if (b) { const f = b.closest(".vsearch"); f.querySelector("input").value = ""; renderRouteSearch(f); selectArea(b.dataset.vsArea); return; }
+  if (!e.target.closest(".vsearch")) document.querySelectorAll(".vresults").forEach(u => u.hidden = true);
+});
+
 function renderWorks(){
   // 묶음별로 제목을 달고, 묶음 색(--c)을 section 에 두어 같은 묶음의 카드를 한 색으로 맞춥니다.
   // 촬영지가 아직 없는 작품은 버튼 대신 안내를 둡니다(결과 없음 화면으로 가지 않게).
   $("#works").innerHTML = Object.entries(KINDS).map(([kind,g]) => {
-    const cards = Object.entries(WORKS).filter(([,w]) => w.kind===kind).map(([k,w]) => {
+    const cards = Object.entries(WORKS).filter(([,w]) => w.kind===kind && (!query.works || norm(w.name+w.meta+w.intro+w.cast).includes(query.works))).map(([k,w]) => {
       const n = SPOTS.filter(s => s.work===k).length;
       return `<article class="wcard">
         <span class="meta">${w.meta}</span><h3>《${w.name}》</h3>
@@ -1551,7 +1588,7 @@ function renderWorks(){
         ${n ? `<button class="go" data-work-go="${k}">[제주 촬영지 ${n}곳 보기 →]</button>` : `<span class="go" aria-disabled="true">[제주 촬영지 확인 중]</span>`}</article>`;
     }).join("");
     return cards ? `<section class="wgroup" style="--c:var(--${g.c});--cs:var(--${g.c}-soft)" aria-label="${g.name}"><h3 class="wgroup-title">${g.name}</h3><p class="sub">${g.note}</p><div class="wgrid">${cards}</div></section>` : "";
-  }).join("");
+  }).join("") || `<p class="sub">검색 결과가 없어요.</p>`;
 }
 
 // 마이페이지: 하트 목록과 북마크 목록을 따로. 사진 대신 풍경 선 그림을 써서 출처 표시 없이 작게 보여 줍니다.
