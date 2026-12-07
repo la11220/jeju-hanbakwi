@@ -43,3 +43,16 @@ def check_image(content_type: str | None, size: int) -> None:
 def image_path(user_id: str, content_type: str) -> str:
     """저장 위치: 사용자 번호 폴더 아래 무작위 이름. 이 폴더 주소만 후기에 붙일 수 있게 해서 남의 사진을 못 씁니다."""
     return f"{user_id}/{uuid.uuid4().hex}.{IMAGE_TYPES[content_type]}"
+
+
+def image_paths(urls: list[str], user_id: str) -> list[str]:
+    """후기의 사진 주소 → 버킷 안 위치. 이 사용자 폴더의 사진만 돌려줘서, 혹시라도 남의 파일을 지우지 않게 합니다."""
+    marker = f"/{BUCKET}/"
+    paths = []
+    for url in urls:
+        if marker not in url:
+            continue
+        path = url.split(marker, 1)[1].split("?", 1)[0]
+        if path.startswith(f"{user_id}/") and ".." not in path:
+            paths.append(path)
+    return paths

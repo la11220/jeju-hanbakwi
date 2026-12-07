@@ -39,8 +39,15 @@ def add_review(spot_id: int, body: ReviewIn, user: User = Depends(get_active_use
 
 @router.delete("/reviews/{review_id}", status_code=204)
 def delete_review(review_id: int, user: User = Depends(get_current_user), repo=Depends(get_repo)):
-    if not repo.delete_review(user.id, review_id):
+    deleted = repo.delete_review(user.id, review_id)
+    if not deleted:
         raise HTTPException(status_code=404, detail="후기를 찾을 수 없습니다.")
+    paths = rules.image_paths(deleted.get("image_urls") or [], user.id)
+    if paths:
+        try:
+            repo.remove_review_images(paths)
+        except Exception:  # noqa: BLE001 — 후기는 이미 지워졌으니, 사진 정리가 실패해도 사용자에게 오류를 내지 않습니다
+            pass
     return Response(status_code=204)
 
 

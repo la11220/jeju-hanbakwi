@@ -107,3 +107,26 @@ def test_uploaded_image_can_be_attached_to_review(client):
     # 다른 사람은 이 사진 주소를 자기 후기에 붙일 수 없음
     other = client.post("/spots/1/reviews", json={"body": "남의 사진", "image_urls": [url]}, headers={"Authorization": "Bearer token-b"})
     assert other.status_code == 422
+
+
+def test_deleting_review_also_removes_its_photos(client, repo):
+    h = {"Authorization": "Bearer token-a"}
+    url = client.post("/reviews/images", files={"file": ("a.jpg", b"jpg", "image/jpeg")}, headers=h).json()["url"]
+    rid = client.post("/spots/1/reviews", json={"body": "사진", "image_urls": [url]}, headers=h).json()["id"]
+    assert client.delete(f"/reviews/{rid}", headers=h).status_code == 204
+    assert repo.removed == repo.uploaded  # 올린 그 파일이 지워짐
+
+
+def test_photo_cleanup_failure_still_deletes_review(client, repo):
+    h = {"Authorization": "Bearer token-a"}
+    url = client.post("/reviews/images", files={"file": ("a.jpg", b"jpg", "image/jpeg")}, headers=h).json()["url"]
+    rid = client.post("/spots/1/reviews", json={"body": "사진", "image_urls": [url]}, headers=h).json()["id"]
+    repo.fail_remove = True
+    assert client.delete(f"/reviews/{rid}", headers=h).status_code == 204
+    assert client.get("/spots/1/reviews").json() == []
+
+
+def test_image_paths_only_from_own_folder():
+    base = f"{BASE}/storage/v1/object/public/review-images/"
+    urls = [base + "user-a/x.jpg", base + "user-b/y.jpg", "https://evil.example/review-images/user-a/z.jpg?x=1", base + "user-a/../user-b/w.jpg"]
+    assert rules.image_paths(urls, "user-a") == ["user-a/x.jpg", "user-a/z.jpg"]

@@ -9,7 +9,7 @@
   list_spot_briefs() → 챗봇에 넘길 전체 관광지의 짧은 정보(번호·이름·지역·분류·한 줄·주제)
   consume_free_chat(user_id, limit) → 새 사용 횟수 또는 -1(한도) / refund_free_chat / get_free_chat_used  (챗봇 무료 횟수)
   list_favorites(user_id) → 찜한 관광지 목록(최근에 찜한 순) / add_favorite / remove_favorite
-  list_reviews / add_review / delete_review / upload_review_image  (후기, 007·009)
+  list_reviews / add_review / delete_review(지운 줄 또는 None) / upload_review_image / remove_review_images  (후기, 007·009)
 """
 
 import re
@@ -181,10 +181,15 @@ class SupabaseRepo:
         result = self.db.table("reviews").insert({**fields, "user_id": user_id, "spot_id": spot_id}).execute()
         return dict(result.data[0], mine=True)
 
-    def delete_review(self, user_id: str, review_id: int) -> bool:
+    def delete_review(self, user_id: str, review_id: int):
+        """내 후기를 지우고 지운 줄을 돌려줍니다(사진 정리에 씀). 내 것이 아니거나 없으면 None."""
         result = self.db.table("reviews").delete().eq("id", review_id).eq("user_id", user_id).execute()
-        return bool(result.data)
+        return result.data[0] if result.data else None
 
+
+    def remove_review_images(self, paths: list[str]) -> None:
+        """저장소에서 사진 파일을 지웁니다. paths 는 버킷 안의 위치(사용자번호/이름)."""
+        self.db.storage.from_("review-images").remove(paths)
 
     def upload_review_image(self, path: str, data: bytes, content_type: str) -> str:
         """사진을 공개 저장소 버킷에 올리고 공개 주소를 돌려줍니다."""

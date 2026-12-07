@@ -167,9 +167,15 @@ class FakeRepo:
         return dict(row, mine=True)
 
     def delete_review(self, user_id, review_id):
-        before = len(self.reviews)
-        self.reviews = [r for r in self.reviews if not (r["id"] == review_id and r["user_id"] == user_id)]
-        return len(self.reviews) != before
+        hit = next((r for r in self.reviews if r["id"] == review_id and r["user_id"] == user_id), None)
+        if hit:
+            self.reviews.remove(hit)
+        return hit
+
+    def remove_review_images(self, paths):
+        if getattr(self, "fail_remove", False):
+            raise RuntimeError("저장소 끊김")
+        self.removed = getattr(self, "removed", []) + list(paths)
 
     def upload_review_image(self, path, data, content_type):
         self.uploaded = getattr(self, "uploaded", []) + [path]

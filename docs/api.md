@@ -305,7 +305,7 @@
 
 - `GET /spots/12/reviews` → `[ 후기, ... ]` (최근 순, 최대 50건, 없는 촬영지면 404)
 - `POST /spots/12/reviews` 요청 `{ "body": "...", "image_urls": [...], "video_url": null }` → `201` 저장된 후기. 로그인 필요, 형식이 틀리면 `422`.
-- `DELETE /reviews/7` → `204`. 내 후기가 아니면 `404`(남의 후기는 지울 수 없음).
+- `DELETE /reviews/7` → `204`. 내 후기가 아니면 `404`(남의 후기는 지울 수 없음). 후기에 붙은 사진 파일도 저장소에서 함께 지웁니다(사진 정리가 실패해도 후기 삭제는 `204`).
 - `POST /reviews/images` (multipart, 필드 `file`) → `201` `{ "url": "..." }`. 로그인 필요. jpg·png·webp, 5MB 이하(아니면 `422`). 사진은 공개 버킷 `review-images` 의 `사용자번호/무작위이름` 에 저장됩니다(`009_review_images.sql`).
 
 ## 관리자 주소
