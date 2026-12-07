@@ -18,12 +18,14 @@ type Props = {
 
 export function SpotCard({ spot, className = "" }: Props) {
   return (
-    <article className={`overflow-hidden rounded-card border border-line bg-surface ${className}`}>
+    <article
+      className={`overflow-hidden rounded-card border border-line bg-surface shadow-sm transition-shadow hover:shadow-md ${className}`}
+    >
       <Link href={`/spots/${spot.id}`} className="block">
         <SpotImage imageUrl={spot.image_url} title={spot.title} tags={spot.theme_tags} className="aspect-4/3 w-full" />
         <div className="space-y-1.5 p-4">
           <div className="flex items-center gap-2 text-xs text-muted">
-            <span>{spot.category}</span>
+            <span className="font-medium text-secondary">{spot.category}</span>
             <span aria-hidden="true">·</span>
             <span>{spot.area}</span>
             <span className="ml-auto">
