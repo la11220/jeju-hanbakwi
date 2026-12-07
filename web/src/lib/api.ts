@@ -1,6 +1,6 @@
 // 이 파일이 하는 일: 서버(FastAPI)와 통하는 유일한 문입니다.
 // 화면은 fetch 를 직접 부르지 않고 여기 함수만 씁니다. 주소·응답 모양은 docs/api.md 를 따릅니다.
-import type { ChatReply, ChatTurn, ChatUsage, Spot, SpotList, Weather } from "./types";
+import type { ChatReply, ChatTurn, ChatUsage, Review, Spot, SpotList, Weather } from "./types";
 
 // 배포에서는 Vercel 환경변수 NEXT_PUBLIC_API_URL 에 서버 주소를 넣습니다. 비어 있으면 내 PC 의 서버를 부릅니다.
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
@@ -76,6 +76,44 @@ export async function addFavorite(token: string, spotId: number): Promise<void> 
 
 export async function removeFavorite(token: string, spotId: number): Promise<void> {
   await authed(`/me/favorites/${spotId}`, token, { method: "DELETE" });
+}
+
+// ---------- 후기 (읽기는 누구나, 쓰기·지우기는 로그인 토큰) ----------
+/** 촬영지 후기 목록(최근 순). token 이 있으면 내 글에 mine 표시가 붙습니다. */
+export async function fetchReviews(spotId: number, token?: string): Promise<Review[]> {
+  const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/spots/${spotId}/reviews`, { headers, cache: "no-store" });
+  } catch {
+    throw new ApiError(0, "서버에 연결하지 못했어요.");
+  }
+  if (!res.ok) throw new ApiError(res.status, `서버가 오류를 돌려줬어요. (${res.status})`);
+  return (await res.json()) as Review[];
+}
+
+/** 후기 쓰기. 규칙에 어긋나면 서버가 준 설명(422)을 그대로 오류 글로 보냅니다. */
+export async function addReview(token: string, spotId: number, body: { body: string; video_url?: string | null }): Promise<Review> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/spots/${spotId}/reviews`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ body: body.body, image_urls: [], video_url: body.video_url ?? null }),
+      cache: "no-store",
+    });
+  } catch {
+    throw new ApiError(0, "서버에 연결하지 못했어요.");
+  }
+  if (!res.ok) {
+    const data = (await res.json().catch(() => null)) as { detail?: string } | null;
+    throw new ApiError(res.status, typeof data?.detail === "string" ? data.detail : `서버가 오류를 돌려줬어요. (${res.status})`);
+  }
+  return (await res.json()) as Review;
+}
+
+export async function removeReview(token: string, reviewId: number): Promise<void> {
+  await authed(`/reviews/${reviewId}`, token, { method: "DELETE" });
 }
 
 // ---------- 챗봇 ----------

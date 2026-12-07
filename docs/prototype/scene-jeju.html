@@ -117,6 +117,29 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .vresults button:hover,.vresults button:focus-visible{background:var(--soft)}
 .vresults small{color:var(--muted);margin-left:6px}
 .vresults .none{padding:8px 10px;font-size:.88rem;color:var(--muted)}
+/* 자세히·후기 팝업 */
+.spotdlg{width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 40px);padding:0;border:0;border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 16px 40px rgba(0,0,0,.3)}
+.spotdlg::backdrop{background:rgba(0,0,0,.45)}
+.sd-head{display:flex;justify-content:space-between;gap:12px;padding:18px 20px 10px;border-bottom:1px solid var(--line)}
+.sd-head h2{font-size:1.3rem;margin:4px 0 2px}
+.sd-close{border:0;background:none;font-size:1.1rem;color:var(--muted);padding:4px 8px;cursor:pointer;align-self:flex-start}
+.sd-body{padding:14px 20px 20px;overflow-y:auto;max-height:calc(100vh - 140px)}
+.sd-scene{margin:0 0 10px;font-size:.92rem;line-height:1.6}
+.reviews{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.reviews h3{font-size:1.05rem;margin:0 0 10px}
+.reviews h3 small{color:var(--muted);font-weight:400}
+.rv-list{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
+.rv-item{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:.9rem;line-height:1.5}
+.rv-item p{margin:0 0 4px;white-space:pre-wrap;word-break:break-word}
+.rv-item a{font-size:.84rem;color:var(--route)}
+.rv-meta{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--muted)}
+.rv-empty{color:var(--muted);font-size:.9rem;padding:8px 0}
+.rv-form textarea,.rv-form input{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:.9rem;background:var(--bg);color:var(--ink)}
+.rv-form textarea{resize:vertical;min-height:72px}
+.rv-row{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.rv-row input{flex:1;min-width:160px}
+.rv-count{font-size:.78rem;color:var(--muted)}
+.rv-msg{font-size:.84rem;color:var(--muted);min-height:1.2em;margin:6px 0 0}
 .vhead .sub{color:var(--muted);margin:4px 0 0;font-size:.92rem}
 .source{margin:0 0 14px;font-size:.8rem;color:var(--muted)}
 .source[data-state="offline"],.source[data-state="empty"]{color:var(--ink)}
@@ -1321,6 +1344,7 @@ function card(s){
       ${spoil(s)}
       ${tipBox(s)}
       ${mapLinks(s)}
+      <button class="more" type="button" data-detail="${s.id}">자세히 보기 · 후기 →</button>
       <button class="more" data-course="${s.area}">${AREAS[s.area].name} 코스에서 보기 →</button>
       <div class="foot"><span class="place">${AREAS[s.area].name} · ${s.town}</span>${acts(s)}</div>
     </div></article>`;
@@ -1538,6 +1562,7 @@ function renderRoute(focusArea){
         ${spoil(s)}
         ${tipBox(s)}
         ${mapLinks(s)}
+        <button class="more" type="button" data-detail="${s.id}">자세히 보기 · 후기 →</button>
         ${s.photo ? `<figure class="shot"><img src="${s.photo.url}" alt="${s.name} 풍경 사진" loading="lazy" width="480" height="320" onerror="this.parentElement.hidden=true"><figcaption>${credit(s)}</figcaption></figure>` : ""}</div></li>`; }).join("");
 }
 
@@ -1574,6 +1599,93 @@ document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-vs-area]");
   if (b) { const f = b.closest(".vsearch"); f.querySelector("input").value = ""; renderRouteSearch(f); selectArea(b.dataset.vsArea); return; }
   if (!e.target.closest(".vsearch")) document.querySelectorAll(".vresults").forEach(u => u.hidden = true);
+});
+
+// ---------- 자세히 보기 · 후기 (팝업) ----------
+// 촬영지 하나를 팝업으로 열고, 그 아래에 후기를 읽고 씁니다. 후기는 서버(/scene-reviews)에 저장됩니다.
+function openSpot(id){
+  const s = SPOTS.find(x => x.id === id); if (!s) return;
+  const sid = s.sid;
+  const kind = SCENERY[s.scenery] ? s.scenery : "기타";
+  const dlg = $("#spotDlg");
+  dlg.dataset.sid = sid || "";
+  dlg.innerHTML = `<div class="sd-head"><div><span class="meta">《${WORKS[s.work].name}》${s.ep ? ` · ${s.ep}` : ""} · ${kind}</span>
+      <h2 id="spotDlgTitle">${s.name}</h2><p class="sub">${AREAS[s.area].name} · ${s.town}</p></div>
+      <button class="sd-close" type="button" data-sd-close aria-label="닫기">✕</button></div>
+    <div class="sd-body">
+      ${s.scene ? `<p class="sd-scene">${s.scene}</p>` : ""}
+      ${notice(s)}${bookBox(s)}${tags(s)}${tipBox(s)}${mapLinks(s)}
+      <section class="reviews" aria-labelledby="rv-title"><h3 id="rv-title">후기 <small id="rvCount2"></small></h3>
+        <ul class="rv-list" id="rvList"><li class="rv-empty">${sid ? "불러오는 중…" : "서버에 연결되면 후기를 읽고 남길 수 있어요."}</li></ul>
+        ${sid ? `<form class="rv-form" id="rvForm">
+          <label for="rvBody" class="sr-only">후기 내용</label>
+          <textarea id="rvBody" maxlength="500" rows="3" placeholder="다녀온 느낌을 500자 안에 적어 주세요."></textarea>
+          <div class="rv-row"><input id="rvVideo" type="url" placeholder="영상 링크 (유튜브·비메오, 선택)" aria-label="영상 링크">
+            <span class="rv-count" id="rvLen">0/500</span><button class="btn" type="submit">후기 남기기</button></div>
+          <p class="rv-msg" id="rvMsg" role="status"></p>
+        </form>` : ""}</section>
+    </div>`;
+  if (!dlg.open) dlg.showModal();
+  if (sid) loadReviews(sid);
+}
+
+async function loadReviews(sid){
+  const list = $("#rvList");
+  try {
+    const res = await fetch(`/scene-reviews?spot_id=${sid}`, {cache:"no-store"});
+    if (!res.ok) throw new Error(String(res.status));
+    const reviews = (await res.json()).reviews || [];
+    if ($("#spotDlg").dataset.sid !== String(sid)) return;   // 그사이 다른 촬영지를 열었으면 무시
+    $("#rvCount2").textContent = reviews.length ? `${reviews.length}개` : "";
+    list.innerHTML = reviews.length ? reviews.map(rvItem).join("") : `<li class="rv-empty">아직 후기가 없어요. 첫 후기를 남겨 보세요.</li>`;
+  } catch (e) {
+    list.innerHTML = `<li class="rv-empty">후기를 불러오지 못했어요. 서버가 켜져 있는지 확인해 주세요.</li>`;
+  }
+}
+
+function rvItem(r){
+  const day = String(r.created_at || "").slice(0, 10);
+  return `<li class="rv-item"><p>${esc(r.body)}</p>${r.video_url ? `<a href="${esc(r.video_url)}" target="_blank" rel="noopener noreferrer">영상 보기 ↗</a>` : ""}
+    <div class="rv-meta"><span>${esc(day)}</span>${r.mine ? `<button class="more" type="button" data-rv-del="${r.id}">내 후기 삭제</button>` : ""}</div></li>`;
+}
+
+function rvMsg(text){ $("#rvMsg").textContent = text; }
+
+document.addEventListener("click", async e => {
+  const open = e.target.closest && e.target.closest("[data-detail]");
+  if (open) { openSpot(Number(open.dataset.detail)); return; }
+  if (e.target.closest && e.target.closest("[data-sd-close]")) { $("#spotDlg").close(); return; }
+  const del = e.target.closest && e.target.closest("[data-rv-del]");
+  if (del) {
+    if (!confirm("이 후기를 지울까요? 지운 뒤에는 되돌릴 수 없어요.")) return;
+    const res = await fetch(`/scene-reviews?review_id=${del.dataset.rvDel}`, {method:"DELETE"});
+    if (!res.ok) { rvMsg("후기를 지우지 못했어요."); return; }
+    loadReviews(Number($("#spotDlg").dataset.sid));
+  }
+});
+
+document.addEventListener("input", e => {
+  if (e.target.id === "rvBody") $("#rvLen").textContent = `${e.target.value.length}/500`;
+});
+
+document.addEventListener("submit", async e => {
+  if (e.target.id !== "rvForm") return;
+  e.preventDefault();
+  const sid = Number($("#spotDlg").dataset.sid);
+  const body = $("#rvBody").value.trim();
+  const video = $("#rvVideo").value.trim();
+  if (!body) { rvMsg("후기 내용을 적어 주세요."); return; }
+  rvMsg("저장하는 중이에요…");
+  const res = await fetch("/scene-reviews", {method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({spot_id: sid, body, video_url: video || null})});
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    rvMsg(data.error || "후기를 남기지 못했어요. 잠시 뒤 다시 해 주세요.");
+    return;
+  }
+  $("#rvBody").value = ""; $("#rvVideo").value = ""; $("#rvLen").textContent = "0/500";
+  rvMsg("후기를 남겼어요.");
+  loadReviews(sid);
 });
 
 function renderWorks(){
@@ -1954,5 +2066,6 @@ chatFab.addEventListener("click", () => {
 // 창 안의 닫기 버튼. 같은 주소에서 온 알림만 받습니다.
 window.addEventListener("message", e => { if (e.origin===location.origin && e.data && e.data.type==="chat-close") closeChat(); });
 </script>
+<dialog id="spotDlg" class="spotdlg" aria-labelledby="spotDlgTitle"></dialog>
 </body>
 </html>

@@ -279,3 +279,31 @@
 - `GET /me/trips` → `[ { "id": 3, "title": "부모님과 제주", "itinerary": [ ... ], "created_at": "2026-12-01T03:00:00+00:00" } ]`
 - `POST /me/trips` 요청 `{ "title": "부모님과 제주", "itinerary": [ ... ] }` → `201` 저장된 일정
 - `DELETE /me/trips/3` → `204` (내 일정이 아니면 404)
+
+## 후기 (촬영지 후기)
+
+촬영지마다 사람들이 쓴 후기입니다. 글·사진·영상 링크를 함께 올릴 수 있어요. 누구나 읽고, 쓰기·지우기는 로그인(익명 포함)한 사람만 합니다.
+
+### 후기 자료 모양
+
+```json
+{
+  "id": 7,
+  "spot_id": 12,
+  "body": "노을이 정말 예뻤어요.",
+  "image_urls": ["https://.../storage/v1/object/public/review-images/USER/abc.jpg"],
+  "video_url": "https://youtu.be/xxxx",
+  "created_at": "2026-12-07T03:00:00+00:00",
+  "mine": true
+}
+```
+
+- `body` 1~500자. `image_urls` 는 최대 3장이며 이 저장소 주소만 받습니다(지금은 사진 올리기가 없어 항상 빈 목록). `video_url` 은 `https://` 로 시작하는 유튜브(youtube.com·youtu.be)·비메오 주소만 받습니다(영상 파일 직접 올리기는 아직 없음).
+- `mine` 은 지금 요청한 사람이 쓴 후기인지. 읽기만 할 때(로그인 없음)는 `false`.
+
+### 후기 주소
+
+- `GET /spots/12/reviews` → `[ 후기, ... ]` (최근 순, 최대 50건, 없는 촬영지면 404)
+- `POST /spots/12/reviews` 요청 `{ "body": "...", "image_urls": [...], "video_url": null }` → `201` 저장된 후기. 로그인 필요, 형식이 틀리면 `422`.
+- `DELETE /reviews/7` → `204`. 내 후기가 아니면 `404`(남의 후기는 지울 수 없음).
+- 사진 올리기(`POST /reviews/images`)는 아직 없습니다. 패키지(`python-multipart`) 설치 승인 뒤에 붙입니다. 그때까지 `image_urls` 는 빈 목록으로 둡니다.

@@ -100,3 +100,14 @@ export type Weather = {
   kma_ok: boolean; // false 면 특보를 읽지 못한 것 ("없음"과 다름)
   areas: { area: string; days: WeatherDay[] }[];
 };
+
+/** 촬영지 후기 한 건 (docs/api.md 의 후기). mine 은 지금 요청한 사람이 쓴 글인지 */
+export type Review = {
+  id: number;
+  spot_id: number;
+  body: string;
+  image_urls: string[];
+  video_url: string | null;
+  created_at: string;
+  mine: boolean;
+};

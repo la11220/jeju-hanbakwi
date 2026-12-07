@@ -136,3 +136,21 @@ class Weather(BaseModel):
     kma_alerts: list[KmaAlert] = []          # 기상청이 발표한 제주 특보
     kma_ok: bool = False                     # 특보를 읽었는지 (False 면 "없음"이 아니라 "불러오지 못함")
     areas: list[WeatherArea]
+
+
+class ReviewIn(BaseModel):
+    """후기 한 건 쓰기 (docs/api.md 의 후기). 사진 주소는 services/reviews.py 에서 한 번 더 확인합니다."""
+    body: str = Field(min_length=1, max_length=500)
+    image_urls: list[str] = Field(default=[], max_length=3)
+    video_url: str | None = None
+
+
+class Review(BaseModel):
+    id: int
+    spot_id: int
+    body: str
+    image_urls: list[str] = []
+    video_url: str | None = None
+    created_at: str
+    mine: bool = False
+

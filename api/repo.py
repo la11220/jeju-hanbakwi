@@ -9,6 +9,7 @@
   list_spot_briefs() → 챗봇에 넘길 전체 관광지의 짧은 정보(번호·이름·지역·분류·한 줄·주제)
   consume_free_chat(user_id, limit) → 새 사용 횟수 또는 -1(한도) / refund_free_chat / get_free_chat_used  (챗봇 무료 횟수)
   list_favorites(user_id) → 찜한 관광지 목록(최근에 찜한 순) / add_favorite / remove_favorite
+  list_reviews / add_review / delete_review  (후기, 007_reviews.sql)
 """
 
 from functools import lru_cache
@@ -93,6 +94,28 @@ class SupabaseRepo:
 
     def remove_favorite(self, user_id: str, spot_id: int) -> None:
         self.db.table("favorites").delete().eq("user_id", user_id).eq("spot_id", spot_id).execute()
+
+
+    # ---------- 후기 (007_reviews.sql) ----------
+    # 읽기는 누구나. 쓰기·지우기는 user_id 조건을 붙여 본인 것만 건드립니다.
+    def list_reviews(self, spot_id: int, viewer_id: str | None, limit: int = 50):
+        result = (
+            self.db.table("reviews")
+            .select("id, spot_id, body, image_urls, video_url, created_at, user_id")
+            .eq("spot_id", spot_id)
+            .order("created_at", desc=True)
+            .limit(limit)
+            .execute()
+        )
+        return [dict(row, mine=row["user_id"] == viewer_id) for row in result.data]
+
+    def add_review(self, user_id: str, spot_id: int, fields: dict):
+        result = self.db.table("reviews").insert({**fields, "user_id": user_id, "spot_id": spot_id}).execute()
+        return dict(result.data[0], mine=True)
+
+    def delete_review(self, user_id: str, review_id: int) -> bool:
+        result = self.db.table("reviews").delete().eq("id", review_id).eq("user_id", user_id).execute()
+        return bool(result.data)
 
 
 def get_repo() -> SupabaseRepo:

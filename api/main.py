@@ -14,7 +14,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import settings
-from routers import chat, me, spots, system, weather
+from routers import chat, reviews, me, spots, system, weather
 
 app = FastAPI(title="제주 한 바퀴 API", version="1.1.0")
 
@@ -34,3 +34,4 @@ app.include_router(spots.router)    # /meta, /spots
 app.include_router(me.router)       # /me, /me/favorites (로그인 필요)
 app.include_router(chat.router)     # /chat (챗봇)
 app.include_router(weather.router)  # /weather (날씨 7일 + 강풍 참고)
+app.include_router(reviews.router)  # /spots/{id}/reviews, /reviews (후기)

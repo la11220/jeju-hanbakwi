@@ -62,6 +62,8 @@ class FakeRepo:
         self.spots = [dict(spot) for spot in SPOTS]
         self.favorites = []  # [(user_id, spot_id)] 찜한 순서대로
         self.chat_used = {}  # {user_id: 쓴 무료 횟수}
+        self.reviews = []    # 후기 (글 순서대로)
+        self.next_review_id = 1
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
@@ -96,6 +98,22 @@ class FakeRepo:
     def add_favorite(self, user_id, spot_id):
         if (user_id, spot_id) not in self.favorites:
             self.favorites.append((user_id, spot_id))
+
+    # ---------- 후기 ----------
+    def list_reviews(self, spot_id, viewer_id, limit=50):
+        rows = [r for r in reversed(self.reviews) if r["spot_id"] == spot_id][:limit]
+        return [dict(r, mine=r["user_id"] == viewer_id) for r in rows]
+
+    def add_review(self, user_id, spot_id, fields):
+        row = {"id": self.next_review_id, "spot_id": spot_id, "user_id": user_id, "created_at": "2026-12-07T03:00:00+00:00", **fields}
+        self.next_review_id += 1
+        self.reviews.append(row)
+        return dict(row, mine=True)
+
+    def delete_review(self, user_id, review_id):
+        before = len(self.reviews)
+        self.reviews = [r for r in self.reviews if not (r["id"] == review_id and r["user_id"] == user_id)]
+        return len(self.reviews) != before
 
     def remove_favorite(self, user_id, spot_id):
         self.favorites = [f for f in self.favorites if f != (user_id, spot_id)]
