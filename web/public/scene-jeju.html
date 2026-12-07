@@ -248,8 +248,9 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .wx-alert b{margin-right:4px}
 .wx-alert.warn{border-left-color:#b42318;color:#b42318;font-weight:700}
 /* 동선: 단계마다 왜 이 번호인지 */
-.whystep{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
-.whystep b{color:var(--ink)}
+.whystep{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.whystep li{border-left:3px solid var(--route, var(--tangerine));background:var(--bg);border-radius:0 8px 8px 0;padding:8px 12px;font-size:.95rem;line-height:1.65;color:var(--ink);word-break:keep-all}
+.whystep b{display:block;color:var(--ink);font-weight:800;margin-bottom:2px}
 /* 풍경 카드: 방문 정보는 펼치지 않고 자료 주소로 바로 연결 */
 .visit-link{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:.88rem;font-weight:700;color:var(--ink);text-decoration:none}
 .visit-link:hover{border-color:var(--ink)}
@@ -425,8 +426,9 @@ a.tag:hover{text-decoration:underline}
 .guide{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:24px;display:flex;flex-direction:column;gap:12px}
 .guide .best{display:flex;gap:10px;align-items:center;background:var(--tangerine-soft);border-radius:8px;padding:8px 12px;font-weight:700;font-size:.92rem}
 .guide .best svg{width:18px;height:18px;flex:none;stroke:var(--route)}
-.guide h4{margin:0 0 2px;font-size:.8rem;letter-spacing:.04em;color:var(--muted)}
-.guide p{margin:0;font-size:.92rem}
+/* 동선 설명 읽기: 제목을 본문 색으로 키우고, 본문은 줄 간격을 넓히고 너무 길지 않게 */
+.guide h4{margin:0 0 6px;font-size:1rem;font-weight:800;color:var(--ink);letter-spacing:0}
+.guide p{margin:0;font-size:1rem;line-height:1.75;color:var(--ink);max-width:62ch;word-break:keep-all}
 .guide ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .guide li{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 10px;font-size:.85rem}
 .guide li small{color:var(--muted);margin-left:4px}
@@ -814,15 +816,9 @@ const WORKS = {
   "재혼": {name:"재혼 황후", kind:"series", meta:"디즈니+ 오리지널 시리즈",
     cast:"신민아 · 주지훈 · 이세영",
     intro:"동대제국의 완벽한 황후 나비에가 황제 소비에슈에게 이혼을 통보받은 뒤의 이야기를 그린 드라마예요. 제주의 숲·계곡·목장이 동대제국과 서왕국의 배경으로 나와요."},
-  "낙원": {name:"낙원의 밤", kind:"film", meta:"넷플릭스 영화 · 2021 · 박훈정 감독",
-    cast:"엄태구 · 전여빈 · 차승원",
-    intro:"조직의 표적이 된 태구가 제주로 몸을 피하고, 삶의 끝자락에 선 재연을 만나며 벌어지는 느와르. 쓸쓸한 분위기가 이야기의 중심이에요."},
   "아신전": {name:"킹덤: 아신전", kind:"film", meta:"넷플릭스 스페셜 에피소드 · 2021 · 김은희 극본",
     cast:"전지현 · 박병은 · 김시아",
     intro:"《킹덤》의 비밀이 시작된 조선 북방 국경 마을, 그곳 여인 아신의 과거를 따라가는 《킹덤》의 스핀오프예요."},
-  "수리남": {name:"수리남", kind:"series", meta:"넷플릭스 시리즈 · 2022 · 6부작 · 윤종빈 감독",
-    cast:"하정우 · 황정민 · 박해수 · 조우진 · 유연석",
-    intro:"평범한 사업가가 국정원 작전에 휘말려 남미 수리남의 한인 마약왕을 쫓게 되는 실화 바탕의 범죄 스릴러예요."},
   "우영우": {name:"이상한 변호사 우영우", kind:"stream", meta:"ENA 드라마 · 2022 · 16부작",
     cast:"박은빈 · 강태오 · 강기영",
     intro:"자폐 스펙트럼을 가진 신입 변호사 우영우가 대형 로펌에서 사건을 맡으며 성장하는 이야기예요."},
@@ -855,9 +851,7 @@ const POSTERS = {
   "블루스":{f:"blues.jpg", site:"Netflix", url:"https://www.netflix.com/title/81568842"},
   "삼달리":{f:"samdal.jpg", site:"Netflix", url:"https://www.netflix.com/title/81697983"},
   "재혼":{f:"remarried.webp", site:"Disney+", url:"https://www.disneyplus.com/browse/entity-b02d61cd-3aab-4412-b33d-3512712a91f0"},
-  "낙원":{f:"paradise.jpg", site:"Netflix", url:"https://www.netflix.com/title/81342504"},
   "아신전":{f:"ashin.jpg", site:"Netflix", url:"https://www.netflix.com/title/81312457"},
-  "수리남":{f:"suriname.jpg", site:"Netflix", url:"https://www.netflix.com/title/81343748"},
   "우영우":{f:"woo.jpg", site:"Netflix", url:"https://www.netflix.com/title/81518991"},
   "환혼":{f:"alchemy.jpg", site:"Netflix", url:"https://www.netflix.com/title/81517188"},
   "봄날":{f:"spring.jpg", site:"SBS", url:"https://programs.sbs.co.kr/drama/bomnal"},
@@ -1049,17 +1043,17 @@ let SPOTS = [
     scene:"사랑의 불시착 · 윤세리와 리정혁이 처음 만나는 숲 장면을 찍은 또 다른 곳이에요. 비짓제주는 촬영 지점을 칼다리폭포 부근으로 소개해요.",
     tip:"한국관광공사 안내에 따르면 세리가 부딪힌 큰 나무가 아직 그 자리에 있어요. 계곡 숲길을 따라 나무와 바위가 겹치게 찍어 보세요."},
   {id:40, name:"효돈천 (물고랑소)", work:"재혼", ep:"1·3화", scenery:"기타", area:"seogwipo-east", town:"서귀포시 효돈동 일대", order:1, x:372, y:262,
-    scene:"재혼 황후 1·3화, 나비에와 소비에슈의 어린 시절을 회상하는 장면의 맑은 계곡이에요(하례리 물고랑소)."},
+    scene:"재혼 황후 1·3화, 나비에와 소비에슈의 어린 시절을 회상하는 장면의 맑은 계곡이에요(하례리 물고랑소)." , tip:"계곡 물빛이 맑아 아침 햇살이 들 때 찍으면 물속 돌까지 선명하게 나와요. 물이 적은 시기엔 바위 위 구도가 좋아요."},
   {id:41, name:"물영아리오름", work:"재혼", ep:"1·3화", scenery:"오름", area:"seogwipo-east", town:"서귀포시 남원읍 일대", order:4, x:350, y:214,
-    scene:"재혼 황후 1·3화 제주 풍경 장면에 나온 오름이에요."},
+    scene:"재혼 황후 1·3화 제주 풍경 장면에 나온 오름이에요." , tip:"오름 정상까지 오르지 않아도 주차장 쪽에서 능선 전체를 담을 수 있어요. 맑은 날 오전이 능선 선이 가장 또렷해요."},
   {id:42, name:"천미천", work:"재혼", ep:"4화", scenery:"기타", area:"seogwipo-west", town:"서귀포시 일대", order:9, x:272, y:264,
-    scene:"재혼 황후 4화 보물찾기 에피소드의 계곡·자연 하천 배경이에요. 나비에와 하인리가 야외 보물찾기를 한 곳이에요."},
+    scene:"재혼 황후 4화 보물찾기 에피소드의 계곡·자연 하천 배경이에요. 나비에와 하인리가 야외 보물찾기를 한 곳이에요." , tip:"하천 바위와 물 흐름을 낮은 셔터로 담으면 부드러운 느낌이 나요. 물이 불어난 날은 안전을 먼저 확인하세요."},
   {id:43, name:"쌍룡굴 (한림공원)", work:"재혼", ep:"5~6화", scenery:"기타", area:"jeju-west", town:"한림읍 한림공원 일대", order:12, x:160, y:132,
-    scene:"재혼 황후 5~6화, 구금되었던 하인리와 나비에가 서왕국으로 탈출하는 비밀통로 장면의 용암동굴이에요."},
+    scene:"재혼 황후 5~6화, 구금되었던 하인리와 나비에가 서왕국으로 탈출하는 비밀통로 장면의 용암동굴이에요." , tip:"동굴 안은 어두워 삼각대나 밝은 조명을 쓰면 좋아요. 입구 쪽 빛이 들어오는 자리에서 실루엣을 담아 보세요."},
   {id:44, name:"상효원", work:"재혼", ep:"5~6화", scenery:"기타", area:"seogwipo-west", town:"서귀포시 일대", order:8, x:292, y:250,
-    scene:"재혼 황후 5~6화, 숲속 추격전 장면의 배경이에요."},
+    scene:"재혼 황후 5~6화, 숲속 추격전 장면의 배경이에요." , tip:"숲길은 빛이 나뭇잎 사이로 들어올 때 찍으면 분위기가 살아요. 역광 대신 측광으로 인물을 담으면 얼굴이 밝게 나와요."},
   {id:45, name:"렛츠런팜제주목장", work:"재혼", ep:"7~8화", scenery:"들", area:"jeju-west", town:"애월읍 평화로 2144", order:3.5, x:200, y:150,
-    scene:"재혼 황후 7~8화, 황실 마필이 이동하는 목장 배경이에요. 재혼 서사가 전개되는 대화 장면도 여기서 나와요. 한국마사회가 운영하는 종마 목장(씨수말 목장)으로, 3~10월 주말에는 트랙터 마차 투어가 있고 여름에는 해바라기 꽃밭과 한라산 전망대를 볼 수 있어요. 운영시간: 공원 시설 11:30~17:00 (주간경마 금·토·일 입장 9:30, 야간경마 기간은 별도 공지). 문의: 고객센터 1566-3333 (화~일 09~18시, 월·공휴일 휴무)."},
+    scene:"재혼 황후 7~8화, 황실 마필이 이동하는 목장 배경이에요. 재혼 서사가 전개되는 대화 장면도 여기서 나와요. 한국마사회가 운영하는 종마 목장(씨수말 목장)으로, 3~10월 주말에는 트랙터 마차 투어가 있고 여름에는 해바라기 꽃밭과 한라산 전망대를 볼 수 있어요. 운영시간: 공원 시설 11:30~17:00 (주간경마 금·토·일 입장 9:30, 야간경마 기간은 별도 공지). 문의: 고객센터 1566-3333 (화~일 09~18시, 월·공휴일 휴무)." , tip:"넓은 목초지와 한라산 방향 하늘을 함께 담으면 시원한 구도가 나와요. 말이 가까이 오면 거리를 두고 찍어 주세요."},
 ];
 
 // 사진: 위키미디어 공용의 공개 라이선스 사진. [위키미디어 파일 이름, 저작자, 라이선스]
@@ -2206,6 +2200,13 @@ const EXTRA_PHOTOS = {
   "가시리": {url:"img/extra-gasi.webp", credit:"비짓제주(제주관광공사) · 가시리 유채꽃길", source:"https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000000975"}
 };
 
+// 서버 DB 에 사진 팁이 없는 곳의 촬영 팁. 이름으로 찾습니다.
+const EXTRA_TIPS = {
+  "생이기정": "절벽 위 길에서 바다를 내려다보는 구도가 좋아요. 바람이 세니 삼각대보다 손으로 잡고 찍기 편한 높이에서 담으세요.",
+  "금능포구": "포구에서 비양도가 함께 보이게 찍으면 바다와 섬이 한 장에 담겨요. 해 질 무렵 잔잔한 물결이 사진 톤을 부드럽게 만들어요.",
+  "영락리 해안도로": "해안도로를 따라 길게 뻗은 선을 살려 안전하게 설 수 있는 자리를 골라 보세요. 주행 중 촬영은 피하고 차를 세운 뒤 찍으세요."
+};
+
 function mergeServer(list){
   let nextId = Math.max(...SPOTS.map(s => s.id)) + 1;
   return list.filter(it => WORKS[it.work] && AREAS[it.area] && !HIDDEN_NAMES.includes(it.name)).map(it => {
@@ -2213,7 +2214,7 @@ function mergeServer(list){
     const pos = it.lat!=null && it.lng!=null ? toXY(it.lat, it.lng) : local ? {x:local.x, y:local.y} : {x:300, y:160};
     return {id: local ? local.id : nextId++, sid: Number(it.id) || null, name:esc(it.name), work:it.work, ep: it.ep ? esc(it.ep) : null,
       scenery:it.scenery, area:it.area, town:esc(it.town), order: local ? local.order : 100 + pos.x, x:pos.x, y:pos.y,
-      lat: it.lat ?? null, lng: it.lng ?? null, scene:esc(it.scene), tip:esc(it.tip),
+      lat: it.lat ?? null, lng: it.lng ?? null, scene:esc(it.scene), tip:esc(it.tip || EXTRA_TIPS[it.name] || ""),
       // 서버 DB 에 사진 칸이 비어 있으면, 화면에 들어 있는 공식 사진(비짓제주 등)과 출처를 씁니다.
       photo: it.photo ? {url:esc(it.photo.url), credit:esc(it.photo.credit), source: it.photo.source ? esc(it.photo.source) : null} : ((local && local.photo) || EXTRA_PHOTOS[it.name] || null),
       visit: it.visit ? escVisit(it.visit) : null, pet: escBadge(it.pet), able: escBadge(it.able), notice: escNotice(it.notice),
