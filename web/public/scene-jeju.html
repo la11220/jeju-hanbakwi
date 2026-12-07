@@ -378,8 +378,8 @@ body[data-view="home"] footer{display:none}
 /* 알림: 탭바 바로 위에 뜨고, 평소에는 투명하게 숨깁니다(아래로 밀어 숨기면 탭바 위로 비쳐 보임) */
 /* 챗봇: 오른쪽 아래 버튼 + 누르면 열리는 창(/chat-frame 을 iframe 으로). 하단 탭바(약 56px) 위에 둡니다 */
 .chatfab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:15;width:52px;height:52px;border-radius:50%;
-  border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25)}
-.chatfab svg{width:24px;height:24px}
+  border:2px solid var(--tangerine);background:var(--bg);padding:0;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.chatfab svg{width:40px;height:40px}
 .chatframe{position:fixed;right:16px;bottom:calc(136px + env(safe-area-inset-bottom,0px));z-index:15;width:min(380px,calc(100vw - 32px));
   height:min(70vh,540px);border:1px solid var(--line);border-radius:14px;background:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .chatframe[hidden]{display:none}
@@ -646,7 +646,21 @@ body[data-view="home"] footer{display:none}
 
 <!-- 챗봇: 처음 눌렀을 때 /chat-frame 을 불러옵니다 (Next 의 챗봇 화면을 그대로 씀) -->
 <button class="chatfab" id="chatFab" type="button" aria-label="챗봇 열기" aria-expanded="false">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+  <!-- 귤복이 얼굴(지도 없이, 동그란 안경을 쓴 모습) -->
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    <path d="M50 20V10" stroke="#3d6b42" stroke-width="5" stroke-linecap="round"/>
+    <path d="M52 13C60 2 78 4 81 9C77 19 61 21 52 13Z" fill="#3f8a52" stroke="#24482f" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="50" cy="58" r="36" fill="#f4a283" stroke="#5a2f26" stroke-width="2.5"/>
+    <circle cx="50" cy="61" r="27" fill="#f9e3c8"/>
+    <ellipse cx="29" cy="70" rx="5.5" ry="3.5" fill="#f08c7a" opacity=".75"/>
+    <ellipse cx="71" cy="70" rx="5.5" ry="3.5" fill="#f08c7a" opacity=".75"/>
+    <circle cx="39" cy="57" r="9.5" fill="#fff" fill-opacity=".45" stroke="#3b2a22" stroke-width="2.4"/>
+    <circle cx="61" cy="57" r="9.5" fill="#fff" fill-opacity=".45" stroke="#3b2a22" stroke-width="2.4"/>
+    <path d="M48.5 57h3" stroke="#3b2a22" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="39" cy="57" r="3.4" fill="#2b1d17"/><circle cx="61" cy="57" r="3.4" fill="#2b1d17"/>
+    <circle cx="40.2" cy="55.8" r="1.1" fill="#fff"/><circle cx="62.2" cy="55.8" r="1.1" fill="#fff"/>
+    <path d="M44 71Q50 77 56 71" fill="none" stroke="#3b2a22" stroke-width="2.3" stroke-linecap="round"/>
+  </svg>
 </button>
 <iframe class="chatframe" id="chatFrame" title="제주 길잡이 챗봇" hidden></iframe>
 
