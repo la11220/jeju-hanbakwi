@@ -72,6 +72,12 @@ class SupabaseRepo:
         result = self.db.table("chat_usage").select("free_used").eq("user_id", user_id).limit(1).execute()
         return int(result.data[0]["free_used"]) if result.data else 0
 
+    # ---------- 사용자 (008_admin.sql 의 profiles) ----------
+    def is_suspended(self, user_id: str) -> bool:
+        """이용 정지된 사용자인지. 표에 줄이 없으면(아주 옛 계정) 정지되지 않은 것으로 봅니다."""
+        result = self.db.table("profiles").select("suspended").eq("id", user_id).limit(1).execute()
+        return bool(result.data and result.data[0]["suspended"])
+
     # ---------- 찜 ----------
     # 모든 질의에 user_id 조건을 붙입니다. 서버는 비밀 키로 접속해 RLS 를 건너뛰므로,
     # "내 것만" 보이게 하는 책임은 이 조건에 있습니다.

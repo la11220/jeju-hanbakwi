@@ -11,7 +11,20 @@ FastAPI 의 Depends(...) 에 넣는 함수입니다. 주소는 "무엇이 필요
 앞으로 주소들이 함께 쓸 것이 생기면 여기에 함수를 더합니다.
 """
 
+from fastapi import Depends, HTTPException
+
+from auth import get_current_user
+from repo import get_repo
+from schemas import User
 from services.weather import get_weather
+
+
+def get_active_user(user: User = Depends(get_current_user), repo=Depends(get_repo)) -> User:
+    """로그인하고 이용 정지되지 않은 사용자만 통과. 정지되었으면 403.
+    찜·후기처럼 저장하는 주소에 붙입니다. (읽기는 막지 않습니다)"""
+    if repo.is_suspended(user.id):
+        raise HTTPException(status_code=403, detail="이용이 정지된 계정입니다.")
+    return user
 
 
 def get_weather_service():

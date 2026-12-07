@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 
 from auth import get_current_user, get_optional_user
 from config import settings
+from deps import get_active_user
 from repo import get_repo
 from schemas import Review, ReviewIn, User
 from services import reviews as rules
@@ -26,7 +27,7 @@ def list_reviews(spot_id: int, user: User | None = Depends(get_optional_user), r
 
 
 @router.post("/spots/{spot_id}/reviews", response_model=Review, status_code=201)
-def add_review(spot_id: int, body: ReviewIn, user: User = Depends(get_current_user), repo=Depends(get_repo)):
+def add_review(spot_id: int, body: ReviewIn, user: User = Depends(get_active_user), repo=Depends(get_repo)):
     if repo.get_spot(spot_id) is None:
         raise HTTPException(status_code=404, detail="관광지를 찾을 수 없습니다.")
     try:

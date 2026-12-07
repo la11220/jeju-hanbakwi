@@ -64,6 +64,7 @@ class FakeRepo:
         self.chat_used = {}  # {user_id: 쓴 무료 횟수}
         self.reviews = []    # 후기 (글 순서대로)
         self.next_review_id = 1
+        self.suspended = set()  # 이용 정지된 사용자 ID
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
@@ -89,6 +90,9 @@ class FakeRepo:
 
     def get_free_chat_used(self, user_id):
         return self.chat_used.get(user_id, 0)
+
+    def is_suspended(self, user_id):
+        return user_id in self.suspended
 
     # ---------- 찜 (repo.SupabaseRepo 와 같은 모양) ----------
     def list_favorites(self, user_id):

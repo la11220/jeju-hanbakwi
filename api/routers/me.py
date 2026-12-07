@@ -8,6 +8,7 @@ get_current_user 가 토큰을 확인해 준 user.id 만 씁니다.
 from fastapi import APIRouter, Depends, HTTPException, Response
 
 from auth import get_current_user
+from deps import get_active_user
 from repo import get_repo
 from schemas import FavoriteIn, Me, Spot, User
 
@@ -25,7 +26,7 @@ def list_favorites(user: User = Depends(get_current_user), repo=Depends(get_repo
 
 
 @router.post("/favorites", status_code=201)
-def add_favorite(body: FavoriteIn, user: User = Depends(get_current_user), repo=Depends(get_repo)):
+def add_favorite(body: FavoriteIn, user: User = Depends(get_active_user), repo=Depends(get_repo)):
     if repo.get_spot(body.spot_id) is None:
         raise HTTPException(status_code=404, detail="관광지를 찾을 수 없습니다.")
     repo.add_favorite(user.id, body.spot_id)
