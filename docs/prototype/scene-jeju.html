@@ -152,7 +152,12 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .wx h2{font-size:1.3rem;margin-bottom:12px}
 .wx-msg{font-weight:600;margin:0 0 12px}
 .wx-now-row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-.wx-now{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.wx-now{border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.wx-days{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:8px}
+.wx-day{display:flex;align-items:center;gap:10px}
+.wx-lab{font-weight:700;font-size:.8rem;color:var(--muted)}
+.wx-week{margin-top:12px}
+.wx-week summary{cursor:pointer;font-weight:700;padding:6px 0}
 .wx-ico{font-size:2.2rem;line-height:1}
 .wx-sub,.wx-note{color:var(--muted);font-size:.86rem;margin:4px 0 0}
 .wx-tbl{margin-top:12px;overflow-x:auto;border:1px solid var(--line);border-radius:12px}
@@ -1842,9 +1847,10 @@ const wxIcon = (icon, label) => `<span class="wx-ico" role="img" aria-label="${e
 
 function renderWeather(w){
   const areas = w.areas || [];
+  // 위쪽에는 오늘·내일만 아이콘으로 보여 주고, 7일 표는 아래에서 접어 둡니다.
   const now = areas.filter(a => a.days && a.days[0]).map(({area, days}) => {
-    const t = days[0];
-    return `<div class="wx-now">${wxIcon(t.icon, t.label)}<div><b>${esc(area)}</b> · ${esc(t.label)}<p class="wx-sub">${wxTemp(t)}${t.rain_prob != null ? ` · 강수 ${t.rain_prob}%` : ""}</p></div></div>`;
+    const one = (t, lab) => !t ? "" : `<div class="wx-day"><span class="wx-lab">${lab}</span>${wxIcon(t.icon, t.label)}<div>${esc(t.label)}<p class="wx-sub">${wxTemp(t)}${t.rain_prob != null ? ` · 강수 ${t.rain_prob}%` : ""}</p></div></div>`;
+    return `<div class="wx-now"><b>${esc(area)}</b><div class="wx-days">${one(days[0], "오늘")}${one(days[1], "내일")}</div></div>`;
   }).join("");
   const tables = areas.map(({area, days}) => {
     const rows = days.map(d => `<tr><td>${wxDate(d.date)}</td><td>${WX_ICON[d.icon] || "☁️"} ${esc(d.label)}</td><td>${wxTemp(d)}</td><td>${d.rain_prob == null ? "-" : d.rain_prob + "%"}</td><td>${wxWind(d.wind_max)}</td><td>${wxWind(d.gust_max)}</td></tr>`).join("");
@@ -1855,7 +1861,7 @@ function renderWeather(w){
   const advHtml = adv
     ? `${adv}<p class="wx-note">※ 예보 값으로 계산한 참고 표시예요. 기상청이 발표한 공식 특보는 기상청에서 확인하세요.</p>`
     : `<p class="wx-alert"><b>[기상특보]</b> 7일 안에 강풍 주의 기준을 넘는 날은 없어요.</p>`;
-  $("#wxBody").innerHTML = `<p class="wx-msg">${esc(w.message)}</p><div class="wx-now-row">${now}</div>${advHtml}${tables}`;
+  $("#wxBody").innerHTML = `<p class="wx-msg">${esc(w.message)}</p><div class="wx-now-row">${now}</div>${advHtml}${tables ? `<details class="wx-week"><summary>7일 날씨 보기</summary>${tables}</details>` : ""}`;
 }
 
 async function loadWeather(){
