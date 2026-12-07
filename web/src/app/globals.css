@@ -27,6 +27,28 @@ body {
   font-family: var(--font-sans);
 }
 
+/*
+  지도 배경 전용 레이어: 화면 하단 20%에 고정하고 가장 뒤(-1)에 둡니다.
+  body 에는 이미지를 넣지 않습니다(바탕색만). 그래서 위에 놓인 하단 탭바(z-40)는
+  이 레이어 위에 그려지고, 지도가 탭바 뒤로 가지 않습니다.
+  흰 오버레이(::before)가 그림을 옅게 해 글자 대비를 확보합니다.
+  pointer-events: none 이라 아래 내용의 클릭을 막지 않습니다.
+*/
+.map-backdrop {
+  position: fixed;
+  inset: auto 0 0 0;
+  height: 20dvh;
+  z-index: -1;
+  pointer-events: none;
+  background: url("/img/jeju-map-bg.webp") center bottom / cover no-repeat;
+}
+.map-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(255 255 255 / 0.7);
+}
+
 /* 키보드로 이동할 때 포커스가 항상 보이게 합니다(접근성). */
 :focus-visible {
   outline: 3px solid var(--color-secondary);
