@@ -205,3 +205,22 @@ class SpotPatch(BaseModel):
     image_credit: str | None = Field(default=None, max_length=200)
     image_source_url: str | None = Field(default=None, max_length=500)
     hidden: bool | None = None       # true 숨기기, false 다시 보이기
+
+
+# ---------- 관리자 사용자 (routers/admin.py) ----------
+
+class AdminUser(BaseModel):
+    id: str
+    email: str | None = None
+    suspended: bool = False
+    created_at: str | None = None
+    favorite_count: int = 0
+
+
+class AdminUserPage(BaseModel):
+    items: list[AdminUser]
+    next_cursor: int | None = None   # 다음 묶음의 커서(가입 순서 번호). 끝이면 null
+
+
+class AdminUserPatch(BaseModel):
+    suspended: bool

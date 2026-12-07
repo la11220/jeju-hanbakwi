@@ -65,6 +65,7 @@ class FakeRepo:
         self.reviews = []    # 후기 (글 순서대로)
         self.next_review_id = 1
         self.suspended = set()  # 이용 정지된 사용자 ID
+        self.users = []         # 관리자 사용자 목록용 [{"no", "id", "email", "created_at"}] (가입 순서)
 
     def _visible(self):
         return [s for s in self.spots if not s.get("hidden", False)]
@@ -121,6 +122,29 @@ class FakeRepo:
 
     def is_suspended(self, user_id):
         return user_id in self.suspended
+
+    # ---------- 관리자 사용자 (repo.SupabaseRepo 와 같은 모양) ----------
+    def list_users(self, q=None, after_no=None, size=20):
+        rows = [dict(u, suspended=u["id"] in self.suspended) for u in self.users]
+        if q:
+            rows = [u for u in rows if u["email"] and q.lower() in u["email"].lower()]
+        if after_no is not None:
+            rows = [u for u in rows if u["no"] < after_no]
+        return sorted(rows, key=lambda u: u["no"], reverse=True)[: size + 1]
+
+    def set_suspended(self, user_id, suspended):
+        user = next((u for u in self.users if u["id"] == user_id), None)
+        if user is None:
+            return None
+        (self.suspended.add if suspended else self.suspended.discard)(user_id)
+        return dict(user, suspended=suspended)
+
+    def count_favorites(self, user_ids):
+        counts = {}
+        for uid, _ in self.favorites:
+            if uid in user_ids:
+                counts[uid] = counts.get(uid, 0) + 1
+        return counts
 
     # ---------- 찜 (repo.SupabaseRepo 와 같은 모양) ----------
     def list_favorites(self, user_id):

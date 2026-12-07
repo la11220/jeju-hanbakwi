@@ -327,3 +327,9 @@
 ### 이용 정지
 
 - 정지된 사용자는 찜 추가(`POST /me/favorites`)와 후기 쓰기(`POST /spots/{id}/reviews`)가 `403` 입니다. 읽기와 지우기는 그대로 됩니다.
+
+### 관리자 사용자
+
+- `GET /admin/users?q=&cursor=&size=20` → `{ "items": [ AdminUser, ... ], "next_cursor": 2 }`. 최근에 가입한 순. `q` 는 이메일 일부. `AdminUser` 는 `id`, `email`, `suspended`, `created_at`, `favorite_count`(찜 개수).
+- `PATCH /admin/users/{id}` 요청 `{ "suspended": true }` → 고친 뒤의 AdminUser. 정지하면 찜·후기 저장이 `403` 이 되고, `false` 로 풀면 다시 됩니다. 없는 사용자면 `404`, 자기 자신을 정지하려 하면 `400`, `suspended` 칸이 없으면 `422`.
+- 사용자를 지우는 주소는 없습니다.

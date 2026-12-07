@@ -52,9 +52,9 @@ def clean_for_save(changes: dict) -> dict:
     return changes
 
 
-def cut_page(rows: list[dict], size: int) -> tuple[list[dict], int | None]:
-    """size+1 개를 받아 와서, size 개만 돌려주고 다음 묶음의 커서(마지막 번호)를 정합니다."""
+def cut_page(rows: list[dict], size: int, key: str = "id") -> tuple[list[dict], int | None]:
+    """size+1 개를 받아 와서, size 개만 돌려주고 다음 묶음의 커서(key 칸의 마지막 값)를 정합니다."""
     if len(rows) > size:
         items = rows[:size]
-        return items, items[-1]["id"]
+        return items, items[-1][key]
     return rows, None

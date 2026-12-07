@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from auth import get_admin_user
 from repo import get_repo
-from schemas import AdminMe, AdminSpot, AdminSpotPage, SpotCreate, SpotPatch, User
+from schemas import AdminMe, AdminSpot, AdminSpotPage, AdminUser, AdminUserPage, AdminUserPatch, SpotCreate, SpotPatch, User
 from services.admin_spots import check_values, clean_for_save, cut_page
 
 router = APIRouter(prefix="/admin", tags=["관리자"], dependencies=[Depends(get_admin_user)])
@@ -20,6 +20,41 @@ router = APIRouter(prefix="/admin", tags=["관리자"], dependencies=[Depends(ge
 def admin_me(admin: User = Depends(get_admin_user)):
     """화면이 관리자 메뉴를 보여도 되는지 확인할 때 씁니다. 관리자가 아니면 403."""
     return {"id": admin.id, "email": admin.email}
+
+
+# ---------------------------------------------------------------- 사용자 (지우기는 없음: 정지만)
+
+def _with_counts(rows: list[dict], repo) -> list[dict]:
+    counts = repo.count_favorites([row["id"] for row in rows])
+    return [dict(row, favorite_count=counts.get(row["id"], 0)) for row in rows]
+
+
+@router.get("/users", response_model=AdminUserPage)
+def list_users(
+    q: str | None = Query(default=None, max_length=50, description="이메일 일부"),
+    cursor: int | None = Query(default=None, ge=0, description="이전 응답의 next_cursor"),
+    size: int = Query(default=20, ge=1, le=50),
+    repo=Depends(get_repo),
+):
+    rows = repo.list_users(q=q, after_no=cursor, size=size)
+    items, next_cursor = cut_page(rows, size, key="no")
+    return {"items": _with_counts(items, repo), "next_cursor": next_cursor}
+
+
+@router.patch("/users/{user_id}", response_model=AdminUser)
+def set_suspended(
+    user_id: uuid.UUID,
+    body: AdminUserPatch,
+    admin: User = Depends(get_admin_user),
+    repo=Depends(get_repo),
+):
+    # 관리자가 자기 자신을 정지하면 풀어 줄 사람이 없을 수 있어 막습니다.
+    if body.suspended and str(user_id) == admin.id:
+        raise HTTPException(status_code=400, detail="자기 자신은 정지할 수 없습니다.")
+    row = repo.set_suspended(str(user_id), body.suspended)
+    if row is None:
+        raise HTTPException(status_code=404, detail="사용자를 찾을 수 없습니다.")
+    return _with_counts([row], repo)[0]
 
 
 # ---------------------------------------------------------------- 여행지 (지우기는 없음: 숨기기만)

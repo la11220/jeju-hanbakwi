@@ -21,6 +21,11 @@ from config import settings
 
 
 @lru_cache
+def clean_email_word(q: str) -> str:
+    """이메일 검색어에는 @ . _ - 까지만 더 허용합니다."""
+    return re.sub(r"[^0-9A-Za-z@._\-]", "", q).strip()[:50]
+
+
 def clean_search_word(q: str) -> str:
     """검색어에서 필터 문법에 쓰이는 기호를 지웁니다. (검색어로 필터를 조작하지 못하게)"""
     return re.sub(r"[^0-9A-Za-z가-힣ㄱ-ㅎ·\- ]", "", q).strip()[:30]
@@ -104,6 +109,31 @@ class SupabaseRepo:
         return int(result.data[0]["free_used"]) if result.data else 0
 
     # ---------- 사용자 (008_admin.sql 의 profiles) ----------
+    def list_users(self, q=None, after_no=None, size=20):
+        """가입 순서 번호(no) 큰 순(최근 가입 먼저). size+1 개를 가져옵니다."""
+        query = self.db.table("profiles").select("no, id, email, suspended, created_at")
+        word = clean_email_word(q) if q else ""
+        if word:
+            query = query.ilike("email", f"%{word}%")
+        if after_no is not None:
+            query = query.lt("no", after_no)
+        return query.order("no", desc=True).limit(size + 1).execute().data
+
+    def set_suspended(self, user_id: str, suspended: bool):
+        """이용 정지(또는 해제). 고친 뒤의 한 줄. 없는 사용자면 None."""
+        result = self.db.table("profiles").update({"suspended": suspended}).eq("id", user_id).execute()
+        return result.data[0] if result.data else None
+
+    def count_favorites(self, user_ids: list[str]) -> dict:
+        """사용자마다 찜한 개수. {사용자 ID: 개수}"""
+        if not user_ids:
+            return {}
+        rows = self.db.table("favorites").select("user_id").in_("user_id", user_ids).execute().data
+        counts: dict = {}
+        for row in rows:
+            counts[row["user_id"]] = counts.get(row["user_id"], 0) + 1
+        return counts
+
     def is_suspended(self, user_id: str) -> bool:
         """이용 정지된 사용자인지. 표에 줄이 없으면(아주 옛 계정) 정지되지 않은 것으로 봅니다."""
         result = self.db.table("profiles").select("suspended").eq("id", user_id).limit(1).execute()
