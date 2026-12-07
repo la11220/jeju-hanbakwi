@@ -115,8 +115,8 @@ void main() {
   });
 
   testWidgets('동선: 촬영지가 안내와 같으면 이동 줄과 날 나누기, 출입 안내·표시도 보인다', (tester) async {
-    // 서귀포시 서쪽 7곳 = 웹 시안의 2일 코스
-    const names = ['신도포구', '용머리해안', '송악산 둘레길', '가파도', '새연교', '마라도', '서귀포 치유의 숲'];
+    // 서귀포시 서쪽 6곳 = 웹 시안의 2일 코스
+    const names = ['신도포구', '용머리해안', '송악산 둘레길', '가파도', '새연교', '서귀포 치유의 숲'];
     final spots = [
       for (var i = 0; i < names.length; i++)
         Spot.fromJson({
@@ -126,7 +126,7 @@ void main() {
     ];
     await pumpApp(tester, api: FakeApi(spots: spots));
     await goTab(tester, '동선');
-    await tester.tap(find.widgetWithText(ChoiceChip, '서귀포시 서쪽 7곳'));
+    await tester.tap(find.widgetWithText(ChoiceChip, '서귀포시 서쪽 6곳'));
     await tester.pumpAndSettle();
     expect(find.text('서귀포시 서쪽 2일 코스'), findsOneWidget);
     expect(find.textContaining('1일째 · STEP 1 · 09:00'), findsOneWidget);
@@ -135,7 +135,7 @@ void main() {
     expect(find.text('강아지 동반가능'), findsOneWidget);
     expect(find.text('무장애 · 경사로가 가팔라요.'), findsOneWidget);
     await tester.scrollUntilVisible(find.textContaining('2일째 · STEP 6'), 500);
-    expect(find.textContaining('서귀포 시내 → 마라도'), findsOneWidget); // 새 날은 그날 출발지에서
+    expect(find.textContaining('서귀포 시내 → 서귀포 치유의 숲'), findsOneWidget); // 새 날은 그날 출발지에서
   });
 
   testWidgets('하트 → 마이페이지 목록과 탭 숫자, 코스에서 보기로 동선 이동', (tester) async {

@@ -133,10 +133,10 @@ void main() {
     });
 
     test('코스 안내의 단계 수는 지도 자리를 정해 둔 그 지역 촬영지 수와 같다(웹 시안과 같은 데이터)', () {
-      // 지도 자리를 정해 둔 37곳 = 웹 시안의 촬영지. 단계 수가 다르면 화면에서 이동 시간이 숨겨집니다.
-      expect(placeOnMap.length, 37);
+      // 지도 자리를 정해 둔 34곳 = 웹 시안의 촬영지(섭지코지·마라도·성산포항은 2026-12-07 뺌). 단계 수가 다르면 화면에서 이동 시간이 숨겨집니다.
+      expect(placeOnMap.length, 34);
       expect({for (final e in guides.entries) e.key: e.value.legs.length},
-          {'jeju-west': 14, 'jeju-east': 8, 'seogwipo-west': 7, 'seogwipo-east': 8});
+          {'jeju-west': 14, 'jeju-east': 8, 'seogwipo-west': 6, 'seogwipo-east': 6});
       expect(dayCount(guides['jeju-west']!, List.filled(14, list.first)), 2);
     });
 
