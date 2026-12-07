@@ -158,3 +158,50 @@ class Review(BaseModel):
     created_at: str
     mine: bool = False
 
+
+
+# ---------- 관리자 여행지 (routers/admin.py) ----------
+
+class AdminSpot(Spot):
+    """관리자 화면용. 숨긴 곳인지(hidden)를 더 보여 줍니다. 일반 화면의 Spot 에는 나가지 않습니다."""
+    hidden: bool = False
+
+
+class AdminSpotPage(BaseModel):
+    items: list[AdminSpot]
+    next_cursor: int | None = None   # 다음 묶음을 부를 때 cursor 로 넘길 번호. 끝이면 null
+
+
+class SpotCreate(BaseModel):
+    """여행지 추가. 제목·분류·지역은 필수. 나머지는 비워도 됩니다."""
+    title: str = Field(min_length=1, max_length=60)
+    category: str
+    area: str
+    address: str = Field(default="", max_length=200)
+    one_liner: str = Field(default="", max_length=200)
+    overview: str = Field(default="", max_length=3000)
+    theme_tags: list[str] = Field(default=[], max_length=5)
+    indoor: bool = False
+    lat: float | None = None
+    lng: float | None = None
+    image_url: str | None = Field(default=None, max_length=500)
+    image_credit: str | None = Field(default=None, max_length=200)
+    image_source_url: str | None = Field(default=None, max_length=500)
+
+
+class SpotPatch(BaseModel):
+    """여행지 수정. 보낸 칸만 고칩니다(routers 에서 exclude_unset 으로 거름)."""
+    title: str | None = Field(default=None, min_length=1, max_length=60)
+    category: str | None = None
+    area: str | None = None
+    address: str | None = Field(default=None, max_length=200)
+    one_liner: str | None = Field(default=None, max_length=200)
+    overview: str | None = Field(default=None, max_length=3000)
+    theme_tags: list[str] | None = Field(default=None, max_length=5)
+    indoor: bool | None = None
+    lat: float | None = None
+    lng: float | None = None
+    image_url: str | None = Field(default=None, max_length=500)
+    image_credit: str | None = Field(default=None, max_length=200)
+    image_source_url: str | None = Field(default=None, max_length=500)
+    hidden: bool | None = None       # true 숨기기, false 다시 보이기

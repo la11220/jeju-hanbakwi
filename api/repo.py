@@ -12,6 +12,7 @@
   list_reviews / add_review / delete_review  (후기, 007_reviews.sql)
 """
 
+import re
 from functools import lru_cache
 
 from supabase import Client, create_client
@@ -20,6 +21,11 @@ from config import settings
 
 
 @lru_cache
+def clean_search_word(q: str) -> str:
+    """검색어에서 필터 문법에 쓰이는 기호를 지웁니다. (검색어로 필터를 조작하지 못하게)"""
+    return re.sub(r"[^0-9A-Za-z가-힣ㄱ-ㅎ·\- ]", "", q).strip()[:30]
+
+
 def get_client() -> Client:
     """Supabase 연결은 한 번만 만들어 계속 씁니다."""
     if not settings.supabase_url or not settings.supabase_service_role_key:
@@ -33,14 +39,38 @@ class SupabaseRepo:
 
     # ---------- 관광지 ----------
     def list_spots(self, page=1, size=20):
-        """관광지를 id 순서로 쪽을 나눠 돌려줍니다. → (목록, 전체 개수)"""
-        query = self.db.table("spots").select("*", count="exact")
+        """보이는 관광지를 id 순서로 쪽을 나눠 돌려줍니다. 숨긴 곳은 뺍니다. → (목록, 전체 개수)"""
+        query = self.db.table("spots").select("*", count="exact").eq("hidden", False)
         start = (page - 1) * size
         result = query.order("id").range(start, start + size - 1).execute()
         return result.data, result.count or 0
 
-    def get_spot(self, spot_id: int):
-        result = self.db.table("spots").select("*").eq("id", spot_id).limit(1).execute()
+    def get_spot(self, spot_id: int, include_hidden=False):
+        query = self.db.table("spots").select("*").eq("id", spot_id)
+        if not include_hidden:
+            query = query.eq("hidden", False)   # 숨긴 곳은 일반 상세에서 없는 것으로 칩니다
+        result = query.limit(1).execute()
+        return result.data[0] if result.data else None
+
+    def admin_list_spots(self, q=None, hidden=None, after_id=None, size=20):
+        """관리자 목록: 숨긴 곳도 포함. 검색(q)·숨김 여부(hidden)로 거르고, 번호(id) 작은 순 커서 방식.
+        size+1 개를 가져옵니다(다음 묶음이 있는지 알기 위해). → 행 목록"""
+        query = self.db.table("spots").select("*")
+        word = clean_search_word(q) if q else ""
+        if word:
+            query = query.or_(f"title.ilike.*{word}*,one_liner.ilike.*{word}*")
+        if hidden is not None:
+            query = query.eq("hidden", hidden)
+        if after_id is not None:
+            query = query.gt("id", after_id)
+        return query.order("id").limit(size + 1).execute().data
+
+    def add_spot(self, row: dict):
+        return self.db.table("spots").insert(row).execute().data[0]
+
+    def update_spot(self, spot_id: int, changes: dict):
+        """고친 뒤의 한 줄. 없는 번호면 None."""
+        result = self.db.table("spots").update(changes).eq("id", spot_id).execute()
         return result.data[0] if result.data else None
 
     def list_spot_briefs(self):
@@ -50,6 +80,7 @@ class SupabaseRepo:
             result = (
                 self.db.table("spots")
                 .select("id, title, category, area, one_liner, theme_tags")
+                .eq("hidden", False)
                 .order("id")
                 .range(start, start + step - 1)
                 .execute()
@@ -90,7 +121,8 @@ class SupabaseRepo:
             .order("created_at", desc=True)
             .execute()
         )
-        return [row["spots"] for row in result.data if row.get("spots")]
+        # 찜한 뒤에 숨겨진 곳은 목록에서 뺍니다 (찜 기록은 그대로 둡니다)
+        return [row["spots"] for row in result.data if row.get("spots") and not row["spots"]["hidden"]]
 
     def add_favorite(self, user_id: str, spot_id: int) -> None:
         """이미 찜했으면 그대로 둡니다. (같은 곳을 두 번 눌러도 한 줄)"""

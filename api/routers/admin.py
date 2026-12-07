@@ -4,10 +4,14 @@
 지우는 주소는 만들지 않습니다. 여행지는 숨기고, 사용자는 정지합니다. 둘 다 되돌릴 수 있습니다.
 """
 
-from fastapi import APIRouter, Depends
+import uuid
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from auth import get_admin_user
-from schemas import AdminMe, User
+from repo import get_repo
+from schemas import AdminMe, AdminSpot, AdminSpotPage, SpotCreate, SpotPatch, User
+from services.admin_spots import check_values, clean_for_save, cut_page
 
 router = APIRouter(prefix="/admin", tags=["관리자"], dependencies=[Depends(get_admin_user)])
 
@@ -16,3 +20,39 @@ router = APIRouter(prefix="/admin", tags=["관리자"], dependencies=[Depends(ge
 def admin_me(admin: User = Depends(get_admin_user)):
     """화면이 관리자 메뉴를 보여도 되는지 확인할 때 씁니다. 관리자가 아니면 403."""
     return {"id": admin.id, "email": admin.email}
+
+
+# ---------------------------------------------------------------- 여행지 (지우기는 없음: 숨기기만)
+
+@router.get("/spots", response_model=AdminSpotPage)
+def list_spots(
+    q: str | None = Query(default=None, max_length=50, description="이름 또는 한 줄 소개에 든 글자"),
+    hidden: bool | None = Query(default=None, description="true = 숨긴 곳만, false = 보이는 곳만"),
+    cursor: int | None = Query(default=None, ge=0, description="이전 응답의 next_cursor"),
+    size: int = Query(default=20, ge=1, le=50),
+    repo=Depends(get_repo),
+):
+    rows = repo.admin_list_spots(q=q, hidden=hidden, after_id=cursor, size=size)
+    items, next_cursor = cut_page(rows, size)
+    return {"items": items, "next_cursor": next_cursor}
+
+
+@router.post("/spots", response_model=AdminSpot, status_code=201)
+def add_spot(body: SpotCreate, repo=Depends(get_repo)):
+    values = body.model_dump()
+    check_values(values)
+    # 관리자가 손으로 넣은 곳은 source 를 admin 으로 적어 받아 온 데이터와 구분합니다.
+    row = {**values, "source": "admin", "source_id": uuid.uuid4().hex, "hidden": False}
+    return repo.add_spot(row)
+
+
+@router.patch("/spots/{spot_id}", response_model=AdminSpot)
+def update_spot(spot_id: int, body: SpotPatch, repo=Depends(get_repo)):
+    changes = body.model_dump(exclude_unset=True)   # 보낸 칸만
+    if not changes:
+        raise HTTPException(status_code=400, detail="고칠 내용이 없습니다.")
+    check_values(changes)
+    row = repo.update_spot(spot_id, clean_for_save(changes))
+    if row is None:
+        raise HTTPException(status_code=404, detail="관광지를 찾을 수 없습니다.")
+    return row

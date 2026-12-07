@@ -66,16 +66,44 @@ class FakeRepo:
         self.next_review_id = 1
         self.suspended = set()  # 이용 정지된 사용자 ID
 
-    def list_spots(self, page=1, size=20):
-        start = (page - 1) * size
-        return self.spots[start : start + size], len(self.spots)
+    def _visible(self):
+        return [s for s in self.spots if not s.get("hidden", False)]
 
-    def get_spot(self, spot_id):
-        return next((s for s in self.spots if s["id"] == spot_id), None)
+    def list_spots(self, page=1, size=20):
+        visible = self._visible()
+        start = (page - 1) * size
+        return visible[start : start + size], len(visible)
+
+    def get_spot(self, spot_id, include_hidden=False):
+        pool = self.spots if include_hidden else self._visible()
+        return next((s for s in pool if s["id"] == spot_id), None)
 
     def list_spot_briefs(self):
         keys = ("id", "title", "category", "area", "one_liner", "theme_tags")
-        return [{k: s[k] for k in keys} for s in self.spots]
+        return [{k: s[k] for k in keys} for s in self._visible()]
+
+    # ---------- 관리자 여행지 (repo.SupabaseRepo 와 같은 모양) ----------
+    def admin_list_spots(self, q=None, hidden=None, after_id=None, size=20):
+        rows = self.spots
+        if q:
+            rows = [s for s in rows if q in s["title"] or q in s["one_liner"]]
+        if hidden is not None:
+            rows = [s for s in rows if s.get("hidden", False) == hidden]
+        if after_id is not None:
+            rows = [s for s in rows if s["id"] > after_id]
+        return [dict(s) for s in sorted(rows, key=lambda s: s["id"])][: size + 1]
+
+    def add_spot(self, row):
+        new = {"id": max(s["id"] for s in self.spots) + 1, "hidden": False, **row}
+        self.spots.append(new)
+        return dict(new)
+
+    def update_spot(self, spot_id, changes):
+        spot = next((s for s in self.spots if s["id"] == spot_id), None)
+        if spot is None:
+            return None
+        spot.update(changes)
+        return dict(spot)
 
     # ---------- 챗봇 무료 횟수 (repo.SupabaseRepo 와 같은 모양) ----------
     def consume_free_chat(self, user_id, limit):
@@ -97,7 +125,7 @@ class FakeRepo:
     # ---------- 찜 (repo.SupabaseRepo 와 같은 모양) ----------
     def list_favorites(self, user_id):
         ids = [spot_id for uid, spot_id in reversed(self.favorites) if uid == user_id]   # 최근에 찜한 순
-        return [self.get_spot(spot_id) for spot_id in ids]
+        return [spot for spot_id in ids if (spot := self.get_spot(spot_id))]   # 숨긴 곳은 뺍니다
 
     def add_favorite(self, user_id, spot_id):
         if (user_id, spot_id) not in self.favorites:

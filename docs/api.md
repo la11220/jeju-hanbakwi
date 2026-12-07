@@ -315,3 +315,15 @@
 ### 관리자 확인
 
 - `GET /admin/me` → `200` `{ "id": "...", "email": "..." }`. 관리자가 아니면 `403`. 화면이 관리자 메뉴를 보여도 되는지 여기로 확인합니다.
+
+### 관리자 여행지
+
+- `GET /admin/spots?q=&hidden=&cursor=&size=20` → `{ "items": [ AdminSpot, ... ], "next_cursor": 12 }`. 숨긴 곳도 함께 옵니다. `q` 는 이름·한 줄 소개에서 찾고, `hidden=true` 면 숨긴 곳만, `hidden=false` 면 보이는 곳만. 끝이면 `next_cursor` 는 `null`.
+- AdminSpot 은 Spot 에 `hidden`(숨김 여부)이 더해진 모양입니다.
+- `POST /admin/spots` → `201` AdminSpot. 필수는 `title`(1~60자), `category`, `area`. 선택은 `address`, `one_liner`, `overview`, `theme_tags`(5개까지), `indoor`, `lat`·`lng`(둘 다 또는 둘 다 없음), `image_url`, `image_credit`, `image_source_url`. 제주 바깥 좌표·빈 제목·정해 둔 목록 밖의 값은 `422` 와 안내 문장(`detail`).
+- `PATCH /admin/spots/{id}` → 고친 뒤의 AdminSpot. 보낸 칸만 고칩니다. `{ "hidden": true }` 로 숨기고 `{ "hidden": false }` 로 다시 보입니다. 출처 칸은 `""` 로 보내면 지워집니다. 없는 번호면 `404`, 보낸 칸이 없으면 `400`, 필수 칸을 `null` 로 보내면 `422`.
+- 지우기 주소는 없습니다. 숨긴 여행지는 `/spots`, `/spots/{id}`, 찜 목록, 챗봇 추천에서 빠집니다.
+
+### 이용 정지
+
+- 정지된 사용자는 찜 추가(`POST /me/favorites`)와 후기 쓰기(`POST /spots/{id}/reviews`)가 `403` 입니다. 읽기와 지우기는 그대로 됩니다.
