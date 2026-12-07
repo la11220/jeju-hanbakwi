@@ -165,6 +165,11 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .wx-tbl caption{text-align:left;font-weight:700;padding:8px 12px;border-bottom:1px solid var(--line)}
 .wx-tbl th,.wx-tbl td{padding:8px 10px;border-top:1px solid var(--line);text-align:left}
 .wx-tbl th{color:var(--muted);font-weight:500}
+.wx-kma{margin-top:8px;background:var(--line);border-radius:8px;padding:6px 10px;font-size:.84rem;line-height:1.45;max-height:calc(2.9em + 12px);overflow-y:auto}
+.wx-kma p{margin:0}
+.wx-kma-head{position:sticky;top:-6px;background:var(--line)}
+.wx-kma a{font-weight:700;margin-left:4px}
+.wx-kma-line.warn{color:#b42318;font-weight:700}
 .wx-alert{margin:8px 0 0;padding:2px 0 2px 10px;border-left:3px solid var(--line);font-size:.88rem}
 .wx-alert b{margin-right:4px}
 .wx-alert.warn{border-left-color:#b42318;color:#b42318;font-weight:700}
@@ -377,9 +382,9 @@ footer .wrap{padding-block:20px 32px;color:var(--muted);font-size:.85rem;display
 body[data-view="home"] footer{display:none}
 /* 알림: 탭바 바로 위에 뜨고, 평소에는 투명하게 숨깁니다(아래로 밀어 숨기면 탭바 위로 비쳐 보임) */
 /* 챗봇: 오른쪽 아래 버튼 + 누르면 열리는 창(/chat-frame 을 iframe 으로). 하단 탭바(약 56px) 위에 둡니다 */
-.chatfab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:15;width:52px;height:52px;border-radius:50%;
-  border:2px solid var(--tangerine);background:var(--bg);padding:0;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25)}
-.chatfab svg{width:40px;height:40px}
+.chatfab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:15;width:31px;height:31px;border-radius:50%;
+  border:1.5px solid var(--tangerine);background:var(--bg);padding:0;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.chatfab svg{width:24px;height:24px}
 .chatframe{position:fixed;right:16px;bottom:calc(136px + env(safe-area-inset-bottom,0px));z-index:15;width:min(380px,calc(100vw - 32px));
   height:min(70vh,540px);border:1px solid var(--line);border-radius:14px;background:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .chatframe[hidden]{display:none}
@@ -1870,12 +1875,21 @@ function renderWeather(w){
     const rows = days.map(d => `<tr><td>${wxDate(d.date)}</td><td>${WX_ICON[d.icon] || "☁️"} ${esc(d.label)}</td><td>${wxTemp(d)}</td><td>${d.rain_prob == null ? "-" : d.rain_prob + "%"}</td><td>${wxWind(d.wind_max)}</td><td>${wxWind(d.gust_max)}</td></tr>`).join("");
     return `<div class="wx-tbl"><table><caption>${esc(area)} 7일 날씨</caption><thead><tr><th>날짜</th><th>날씨</th><th>기온</th><th>강수</th><th>최대 풍속</th><th>최대 돌풍</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }).join("");
-  // 기상특보는 오늘 날씨 바로 아래에 얇은 줄로 둡니다. 특보가 없으면 없다는 줄을 보여 줍니다.
-  const adv = (w.advisories || []).map(a => `<p class="wx-alert${a.level === "warning" ? " warn" : ""}"><b>[기상특보]</b> ${esc(a.area)} ${wxDate(a.date)} · ${esc(a.text)}</p>`).join("");
+  // 기상특보: 기상청이 발표한 제주 특보를 오늘 날씨 바로 아래 밝은 회색 상자(2줄 높이)에 둡니다. 많으면 상자 안에서 스크롤해요.
+  // kma_ok 가 false 면 "없음"이 아니라 "불러오지 못함"이라고 알립니다.
+  const KMA_URL = "https://www.weather.go.kr/w/wnuri-fct/weather/warning.do";
+  const kmaLink = `<a href="${KMA_URL}" target="_blank" rel="noopener noreferrer">기상청 ↗</a>`;
+  const alerts = w.kma_alerts || [];
+  const kmaLines = !w.kma_ok ? `<p class="wx-kma-line">기상청 특보를 불러오지 못했어요. ${kmaLink}에서 확인하세요.</p>`
+    : alerts.length ? alerts.map(a => `<p class="wx-kma-line${a.level === "경보" ? " warn" : ""}">${esc(a.text)}</p>`).join("")
+    : `<p class="wx-kma-line">지금 제주 지역에 발효 중인 특보가 없어요.</p>`;
+  const kmaHtml = `<div class="wx-kma" role="region" aria-label="기상청 기상특보 (제주)" tabindex="0"><p class="wx-kma-head"><b>[기상특보]</b> 기상청 발표 · 제주${w.kma_ok ? ` ${alerts.length}건 ${kmaLink}` : ""}</p>${kmaLines}</div>`;
+  // 예보 값으로 계산한 강풍 참고 표시는 공식 특보와 섞이지 않게 [강풍 참고] 줄로 따로 둡니다.
+  const adv = (w.advisories || []).map(a => `<p class="wx-alert${a.level === "warning" ? " warn" : ""}"><b>[강풍 참고]</b> ${esc(a.area)} ${wxDate(a.date)} · ${esc(a.text)}</p>`).join("");
   const advHtml = adv
-    ? `${adv}<p class="wx-note">※ 예보 값으로 계산한 참고 표시예요. 기상청이 발표한 공식 특보는 기상청에서 확인하세요.</p>`
-    : `<p class="wx-alert"><b>[기상특보]</b> 7일 안에 강풍 주의 기준을 넘는 날은 없어요.</p>`;
-  $("#wxBody").innerHTML = `<p class="wx-msg">${esc(w.message)}</p><div class="wx-now-row">${now}</div>${advHtml}${tables ? `<details class="wx-week"><summary>7일 날씨 보기</summary>${tables}</details>` : ""}`;
+    ? `${adv}<p class="wx-note">※ 예보 값으로 계산한 참고 표시예요. 공식 특보는 위 [기상특보]와 기상청에서 확인하세요.</p>`
+    : "";
+  $("#wxBody").innerHTML = `<p class="wx-msg">${esc(w.message)}</p><div class="wx-now-row">${now}</div>${kmaHtml}${advHtml}${tables ? `<details class="wx-week"><summary>7일 날씨 보기</summary>${tables}</details>` : ""}`;
 }
 
 async function loadWeather(){

@@ -113,6 +113,17 @@ class WeatherAdvisory(BaseModel):
     text: str
 
 
+class KmaAlert(BaseModel):
+    """기상청이 발표한 제주 관련 특보 한 건 (날씨누리 '기상특보' 표의 한 줄)"""
+    kind: str                      # 강풍 · 풍랑 · 호우 · 대설 ...
+    level: str                     # 주의보 · 경보 · 예비
+    area: str
+    issued_at: str
+    effective_at: str
+    release_note: str | None = None
+    text: str                      # 화면에 그대로 보이는 한 줄
+
+
 class WeatherArea(BaseModel):
     area: str
     days: list[WeatherDay]
@@ -122,4 +133,6 @@ class Weather(BaseModel):
     rainy_today: bool
     message: str
     advisories: list[WeatherAdvisory] = []   # 강풍 참고 표시 (공식 특보 아님)
+    kma_alerts: list[KmaAlert] = []          # 기상청이 발표한 제주 특보
+    kma_ok: bool = False                     # 특보를 읽었는지 (False 면 "없음"이 아니라 "불러오지 못함")
     areas: list[WeatherArea]

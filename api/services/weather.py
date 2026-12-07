@@ -4,6 +4,8 @@ import time
 
 import httpx
 
+from services import kma_alerts
+
 # 날씨를 볼 두 곳 (위도, 경도)
 PLACES = {"제주시": (33.4996, 126.5312), "서귀포시": (33.2541, 126.5600)}
 
@@ -120,6 +122,11 @@ def build_weather(areas: list[dict]) -> dict:
 
 
 def get_weather() -> dict:
+    """7일 날씨·강풍 참고 표시에 기상청 제주 특보를 덧붙입니다. 특보는 따로(더 짧게) 모아 두고, 못 읽어도 날씨는 그대로."""
+    return {**_get_forecast(), **kma_alerts.get_alerts()}
+
+
+def _get_forecast() -> dict:
     """제주시·서귀포시 오늘부터 7일 날씨와 강풍 참고 표시."""
     if _cache["value"] and time.time() - _cache["at"] < CACHE_SECONDS:
         return _cache["value"]

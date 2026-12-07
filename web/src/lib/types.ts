@@ -80,10 +80,23 @@ export type WeatherAdvisory = {
   text: string;
 };
 
+/** 기상청이 발표한 제주 관련 특보 한 건 (docs/api.md). text 는 화면에 그대로 보이는 한 줄 */
+export type KmaAlert = {
+  kind: string; // "강풍" · "풍랑" ...
+  level: string; // "주의보" · "경보" · "예비"
+  area: string;
+  issued_at: string;
+  effective_at: string;
+  release_note: string | null;
+  text: string;
+};
+
 /** GET /weather 응답 (docs/api.md) */
 export type Weather = {
   rainy_today: boolean;
   message: string;
   advisories: WeatherAdvisory[];
+  kma_alerts: KmaAlert[];
+  kma_ok: boolean; // false 면 특보를 읽지 못한 것 ("없음"과 다름)
   areas: { area: string; days: WeatherDay[] }[];
 };
