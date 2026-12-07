@@ -108,7 +108,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .vhead{margin-bottom:20px}
 .vhead h2{font-size:1.6rem}
 .vtop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.vsearch{position:relative;width:6cm;max-width:60%;height:2cm;flex:none;display:flex;align-items:center;gap:8px;padding:0 16px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg)}
+.vsearch{position:relative;width:6cm;max-width:60%;height:1cm;flex:none;display:flex;align-items:center;gap:8px;padding:0 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg)}
 .vsearch:focus-within{border-color:var(--tangerine)}
 .vsearch svg{width:18px;height:18px;flex:none;color:var(--muted)}
 .vsearch input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:.92rem;color:var(--ink);outline:0}
@@ -392,11 +392,11 @@ footer .wrap{padding-block:20px 32px;color:var(--muted);font-size:.85rem;display
 body[data-view="home"] footer{display:none}
 /* 알림: 탭바 바로 위에 뜨고, 평소에는 투명하게 숨깁니다(아래로 밀어 숨기면 탭바 위로 비쳐 보임) */
 /* 챗봇: 오른쪽 아래 버튼 + 누르면 열리는 창(/chat-frame 을 iframe 으로). 하단 탭바(약 56px) 위에 둡니다 */
-.chatfab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:15;width:37px;height:37px;border-radius:12px;
+.chatfab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:15;width:41px;height:41px;border-radius:13px;
   border:1.5px solid var(--tangerine);background:var(--bg);padding:0;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 /* 말풍선 꼬리: 돌려 놓은 네모의 아래·오른쪽 두 변만 테두리로 둡니다 */
-.chatfab::after{content:"";position:absolute;right:9px;bottom:-6px;width:9px;height:9px;background:var(--bg);border:solid var(--tangerine);border-width:0 1.5px 1.5px 0;transform:rotate(45deg) skew(8deg,8deg);border-bottom-right-radius:2px}
-.chatfab svg{width:29px;height:29px}
+.chatfab::after{content:"";position:absolute;left:9px;bottom:-6px;width:9px;height:9px;background:var(--bg);border:solid var(--tangerine);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);border-bottom-right-radius:2px}
+.chatfab svg{width:32px;height:32px}
 .chatframe{position:fixed;right:16px;bottom:calc(136px + env(safe-area-inset-bottom,0px));z-index:15;width:min(380px,calc(100vw - 32px));
   height:min(70vh,540px);border:1px solid var(--line);border-radius:14px;background:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .chatframe[hidden]{display:none}
