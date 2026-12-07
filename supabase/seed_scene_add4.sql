@@ -1,17 +1,13 @@
--- seed_scene_add4.sql — 폭싹 속았수다 추천지 중 4곳 추가 (F46~F49)
+-- seed_scene_add4.sql — 폭싹 속았수다 추천지 중 3곳 추가 (F47~F49)
 -- 출처: 비짓제주 「폭싹 속았수다 촬영지」 안내 https://m.visitjeju.net/kr/themtour/view?contentsid=CNTS_300000000013461
 -- 좌표: 신도포구·생이기정은 공식 페이지에 적힌 값(위도, 경도 순으로 읽음)을 씁니다. 나머지는 null 입니다.
 -- F46 은 처음에 '도구리알'로 적었다가 공식 페이지(CNTS_000000000020929)에 맞춰 '신도포구'로 바꿨습니다.
 -- seed_scene.sql 다음에 실행합니다.
+-- 2026-12-07: F46(신도포구)은 F08과 같은 곳이라 아래 목록에서 뺐습니다(DB에서도 삭제).
 
 insert into public.spots
   (source, source_id, title, category, area, address, lat, lng, image_url, image_credit, image_source_url, overview, one_liner, theme_tags, indoor)
 values
-  ('scene', 'F46', '신도포구', '바다', '서귀포시 서쪽', '제주특별자치도 서귀포시 대정읍 신도리', 33.27674612549914, 126.16972043319092,
-   'https://api.cdn.visitjeju.net/photomng/imgpath/201804/30/2ed51e9a-ef2a-4322-96cb-bb7f9f85ef65.webp',
-   '비짓제주(제주관광공사)', 'https://m.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000020929',
-   '10화, 은명과 현숙이 싸우던 해안이 있는 곳이에요. 돌로 만든 그릇이라는 뜻의 자연 웅덩이 도구리알에 바닷물이 고여 있고, 올레 12코스가 지나가요.',
-   '《폭싹 속았수다》 10화', array['폭싹 속았수다', '바다'], false),
   ('scene', 'F47', '생이기정', '바다', '제주시 서쪽', '제주특별자치도 제주시 한경면 용수리 산 60', 33.315594, 126.16737,
    'https://api.cdn.visitjeju.net/photomng/imgpath/202112/02/7c695226-343c-4f98-8843-836406daaa83.webp',
    '비짓제주(제주관광공사)', 'https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000022681',

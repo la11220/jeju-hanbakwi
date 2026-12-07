@@ -1253,6 +1253,10 @@ function saveMarks(){
     localStorage.removeItem("saved");
   } catch (e) {}
 }
+// 서버에 닿지 못할 때 뺀 하트(sid 목록). 다시 연결되면 서버에서도 지워야 되살아나지 않습니다.
+const PENDING_KEY = "pendingUnlike";
+function pendingUnlikes(){ try { return JSON.parse(localStorage.getItem(PENDING_KEY) || "[]"); } catch (e) { return []; } }
+function setPendingUnlikes(list){ try { localStorage.setItem(PENDING_KEY, JSON.stringify(list)); } catch (e) {} }
 // 마이페이지 탭 위의 숫자: 지금 화면에 있는 촬영지 가운데 하트나 북마크한 곳의 수
 function updateMyBadge(){
   const n = SPOTS.filter(s => state.liked.has(s.id) || state.marked.has(s.id)).length;
@@ -1278,6 +1282,12 @@ async function toggleMark(kind, id){
     if (state.view==="my") renderMy();
   };
   apply(on);   // 먼저 바꿔 보여 주고(빠르게 느껴지게), 서버 저장이 실패하면 되돌립니다.
+  if (kind==="liked" && spot.sid && state.likeMode==="local") {
+    // 서버에 닿지 못한 상태에서 뺀 하트는 기억해 두었다가 다시 연결되면 서버에서도 뺍니다.
+    const list = pendingUnlikes().filter(x => x !== spot.sid);
+    if (!on) list.push(spot.sid);
+    setPendingUnlikes(list);
+  }
   if (kind==="liked" && state.likeMode==="server" && spot.sid) {
     if (!(await likeRequest(on ? "POST" : "DELETE", spot.sid))) {
       apply(!on);
@@ -1311,6 +1321,14 @@ async function syncLikes(){
     const ids = (await res.json()).ids || [];
     const bySid = new Map(SPOTS.filter(s => s.sid).map(s => [s.sid, s.id]));
     const server = new Set(ids.map(sid => bySid.get(sid)).filter(id => id !== undefined));
+    // 오프라인에서 뺀 하트를 서버에서도 뺍니다(성공하면 기억 목록에서 지움)
+    const rest = [];
+    for (const sid of pendingUnlikes()) {
+      const id = bySid.get(sid);
+      if (id !== undefined) server.delete(id);   // 이 브라우저에서는 이미 뺀 상태
+      if (!(await likeRequest("DELETE", sid))) rest.push(sid);
+    }
+    setPendingUnlikes(rest);
     for (const id of [...state.liked].filter(id => !server.has(id))) {
       const sid = SPOTS.find(s => s.id===id)?.sid;
       if (sid && await likeRequest("POST", sid)) server.add(id);

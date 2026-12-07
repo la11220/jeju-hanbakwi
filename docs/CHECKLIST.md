@@ -269,7 +269,7 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 |---|---|
 | 서버: 로그인 확인 `auth.py`(토큰 → Supabase `/auth/v1/user`), `GET /me`, `GET·POST /me/favorites`, `DELETE /me/favorites/{id}` | ✅ pytest 11건(새 6건: 401 두 가지, 내 정보, 추가·중복·목록 순서·삭제, 없는 관광지 404·0 은 422, 다른 사용자 찜 안 보임·못 지움) / ✅ 로컬 도커 DB 실측: 토큰 없음·틀림 401, 추가 201·중복 201·없는 곳 404, 최근 순 목록, 삭제 204 |
 | 로컬 도커 가짜 Supabase 에 익명 가입·토큰 새로 받기 흉내(`dev/nginx.conf`) | ✅ `POST /auth/v1/signup` 이 `local-dev-token` 을 돌려줌 |
-| 웹: `/scene-likes`(익명 세션을 httpOnly 쿠키로 → FastAPI 찜), 시안의 하트가 서버 찜에 저장 | ✅ lint 0건 · tsc 0건 · 테스트 22건(`anonAuth.test.ts` 5건 추가) · 빌드 성공. 로컬(next dev + api + 도커): 쿠키(HttpOnly) 발급, 추가 201·목록·잘못된 번호 422·없는 곳 404·삭제 204 / 화면에서 하트 누르기·빼기가 서버 찜에 바로 반영, 북마크는 서버로 가지 않음, 브라우저에만 있던 하트는 연결될 때 서버로 올라감, 저장 실패 시 하트 되돌리고 안내, 서버가 꺼지면 "브라우저에만 저장" 안내와 함께 브라우저 저장, 마이페이지에 서버 하트 4곳·북마크 2곳 따로 / ⏳ 서버가 꺼진 동안 뺀 하트는 다시 연결되면 서버 값으로 돌아옴(서버 기준), 배포: ✅ Supabase 익명 로그인 켬, Vercel 웹에 공개 키, my-jeju-web-amber.vercel.app 에서 새 방문자 쿠키 발급(HttpOnly·Secure, 화면 스크립트에서 안 보임)·추가 201·목록·없는 곳 404·삭제 204, 다른 방문자에게는 안 보임, 화면에서 누른 하트가 새로고침 뒤 서버에서 되살아남, 콘솔 오류 0건 |
+| 웹: `/scene-likes`(익명 세션을 httpOnly 쿠키로 → FastAPI 찜), 시안의 하트가 서버 찜에 저장 | ✅ lint 0건 · tsc 0건 · 테스트 22건(`anonAuth.test.ts` 5건 추가) · 빌드 성공. 로컬(next dev + api + 도커): 쿠키(HttpOnly) 발급, 추가 201·목록·잘못된 번호 422·없는 곳 404·삭제 204 / 화면에서 하트 누르기·빼기가 서버 찜에 바로 반영, 북마크는 서버로 가지 않음, 브라우저에만 있던 하트는 연결될 때 서버로 올라감, 저장 실패 시 하트 되돌리고 안내, 서버가 꺼지면 "브라우저에만 저장" 안내와 함께 브라우저 저장, 마이페이지에 서버 하트 4곳·북마크 2곳 따로 / 서버가 꺼진 동안 뺀 하트는 `pendingUnlike` 에 기억해 두었다가 다시 연결되면 서버에서도 뺌(2026-12-07 코드 수정, ⏳ 브라우저에서 실제 서버 끊김·재연결로는 아직 안 해 봄), 배포: ✅ Supabase 익명 로그인 켬, Vercel 웹에 공개 키, my-jeju-web-amber.vercel.app 에서 새 방문자 쿠키 발급(HttpOnly·Secure, 화면 스크립트에서 안 보임)·추가 201·목록·없는 곳 404·삭제 204, 다른 방문자에게는 안 보임, 화면에서 누른 하트가 새로고침 뒤 서버에서 되살아남, 콘솔 오류 0건 |
 | 남용 막기 | ⏳ CAPTCHA 는 켜지 않음(웹 서버가 화면 없이 익명 가입을 해서 CAPTCHA 토큰을 보낼 수 없음 — 켜면 하트 저장이 모두 막힘). 익명 가입 요청 제한은 IP 당 시간당 30번인데, 가입 요청이 Vercel 서버에서 나가므로 방문자 모두가 이 30번을 나눠 쓸 수 있음(넘으면 하트는 브라우저에만 저장) |
 
 ## 앱 — 웹 화면을 앱으로 옮기기 (2026-12-02)
@@ -313,9 +313,9 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 
 ## 사람이 해야 하는 일
 
-- [ ] 진짜 Supabase(`my_jeju`) SQL Editor 에서 `004_pet_barrier_free.sql` 실행 (2026-12-02: 강아지 동반 · 무장애 칸, 마을 → 기타)
-- [ ] 진짜 Supabase(`my_jeju`) SQL Editor 에서 `005_entry_notice.sql` 실행 뒤 `seed_scene.sql` 다시 실행 (2026-12-02: 출입 안내 칸, 촬영지 37곳)
-- [ ] 진짜 Supabase(`my_jeju`) SQL Editor 에서 `003_visit_info.sql` → `seed_scene.sql` 다시 실행 (2026-12-01 재검증 반영: 촬영지 15 → 13곳, 가시리·섭지코지 행과 그 찜이 지워짐) (방문 정보 칸과 값 넣기. 안 하면 배포 화면에 방문 정보가 안 나올 뿐 오류는 없음)
+- [x] 진짜 Supabase(`my_jeju`) SQL Editor 에서 `004_pet_barrier_free.sql` 실행 (2026-12-02: 강아지 동반 · 무장애 칸, 마을 → 기타) — ✅ 2026-12-07 사람이 실행, 배포 `/scene-data` 로 확인
+- [x] 진짜 Supabase(`my_jeju`) SQL Editor 에서 `005_entry_notice.sql` 실행 뒤 `seed_scene.sql` 다시 실행 (2026-12-02: 출입 안내 칸, 촬영지 37곳) — ✅ 2026-12-07 사람이 실행, 배포 `/scene-data` 37곳 확인
+- [x] 진짜 Supabase(`my_jeju`) SQL Editor 에서 `003_visit_info.sql` → `seed_scene.sql` 다시 실행 — ✅ 2026-12-07 사람이 실행 (F46 신도포구 중복은 `delete ... source_id = 'F46'` 로 따로 지움, `/spots/31` 404 확인) (2026-12-01 재검증 반영: 촬영지 15 → 13곳, 가시리·섭지코지 행과 그 찜이 지워짐) (방문 정보 칸과 값 넣기. 안 하면 배포 화면에 방문 정보가 안 나올 뿐 오류는 없음)
 - [ ] 공공데이터포털에서 한국관광공사 국문 관광정보 서비스(TourAPI) 키 신청 → `api/.env` 의 `TOUR_API_KEY`
 - [ ] Supabase 프로젝트 만들기 → SQL Editor 에서 `supabase/migrations/` 의 SQL 을 번호 순서대로(001 → 002 → 003 → 004 → 005) 실행
 - [ ] Google Cloud OAuth 클라이언트 만들기 → Supabase 구글 로그인 켜기 (README "구글 로그인 켜기")
