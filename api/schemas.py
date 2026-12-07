@@ -67,6 +67,10 @@ class Me(BaseModel):
     email: str | None = None
 
 
+class AdminMe(Me):
+    """관리자 확인 응답. 관리자일 때만 내려갑니다."""
+
+
 class FavoriteIn(BaseModel):
     spot_id: int = Field(ge=1)
 
