@@ -21,13 +21,16 @@ export function SpotAdmin() {
   const [filter, setFilter] = useState<Filter>("all");
   const [editing, setEditing] = useState<AdminSpot | "new" | null>(null);
   const [rowError, setRowError] = useState<string | null>(null);
-  const list = useAdminSpots(q, FILTERS.find((f) => f.key === filter)?.hidden);
+  const hiddenFilter = FILTERS.find((f) => f.key === filter)?.hidden;
+  const list = useAdminSpots(q, hiddenFilter);
 
   const toggleHidden = async (spot: AdminSpot) => {
     setRowError(null);
     try {
       const saved = await updateAdminSpot(spot.id, { hidden: !spot.hidden });
-      list.setItems((prev) => prev.map((s) => (s.id === saved.id ? saved : s)));
+      // 지금 거르기(보이는 곳/숨긴 곳)에 더 안 맞으면 목록에서 바로 뺍니다.
+      const stays = hiddenFilter === undefined || hiddenFilter === saved.hidden;
+      list.setItems((prev) => (stays ? prev.map((s) => (s.id === saved.id ? saved : s)) : prev.filter((s) => s.id !== saved.id)));
     } catch (e) {
       setRowError(e instanceof ApiError ? e.message : "바꾸지 못했어요.");
     }
