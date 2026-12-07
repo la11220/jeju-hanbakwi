@@ -21,6 +21,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<!-- 실제 지도(OpenStreetMap 타일). 인터넷이 없으면 지도만 비고 나머지 화면은 그대로 봅니다. -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 /* 레이아웃: 흰 바탕의 문서형 페이지(노션) + 지도 위 경로와 단계별 타임라인(폴라스텝스).
    히어로 = 글 + 전체 경로 지도 / 탭 = 풍경·동선 / 풍경 = 카드 격자 / 동선 = 지도 + 단계 타임라인 */
@@ -141,6 +144,33 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .ipanel .lead{margin:0;line-height:1.6}
 .ipanel ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
 .ipanel li{display:flex;flex-direction:column;gap:2px}
+.ipanel .ptopic{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.ipanel .ptopic h4{font-size:1.05rem;margin:0 0 4px}
+.ipanel .ptopic .lead{margin:0}
+/* 홈 맨 아래 날씨 (/weather-data) */
+.wx{margin-top:28px}
+.wx h2{font-size:1.3rem;margin-bottom:12px}
+.wx-msg{font-weight:600;margin:0 0 12px}
+.wx-now-row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.wx-now{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.wx-ico{font-size:2.2rem;line-height:1}
+.wx-sub,.wx-note{color:var(--muted);font-size:.86rem;margin:4px 0 0}
+.wx-tbl{margin-top:12px;overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.wx-tbl table{width:100%;min-width:560px;border-collapse:collapse;font-size:.88rem}
+.wx-tbl caption{text-align:left;font-weight:700;padding:8px 12px;border-bottom:1px solid var(--line)}
+.wx-tbl th,.wx-tbl td{padding:8px 10px;border-top:1px solid var(--line);text-align:left}
+.wx-tbl th{color:var(--muted);font-weight:500}
+.wx-alert{margin:8px 0 0;padding:2px 0 2px 10px;border-left:3px solid var(--line);font-size:.88rem}
+.wx-alert b{margin-right:4px}
+.wx-alert.warn{border-left-color:#b42318;color:#b42318;font-weight:700}
+/* 동선: 단계마다 왜 이 번호인지 */
+.whystep{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.whystep b{color:var(--ink)}
+/* 풍경 카드: 방문 정보는 펼치지 않고 자료 주소로 바로 연결 */
+.visit-link{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:.88rem;font-weight:700;color:var(--ink);text-decoration:none}
+.visit-link:hover{border-color:var(--ink)}
+.visit-link small{font-weight:500;color:var(--muted)}
+.visit-link.none{font-weight:500;color:var(--muted)}
 .ipanel li b{font-size:.95rem}
 .ipanel li span{color:var(--muted);font-size:.9rem;line-height:1.55}
 .ipanel.now li span{color:var(--ink)}
@@ -148,7 +178,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 /* 하단 고정 탭바: 흰 바탕, 지금 화면의 버튼만 밝은 회색 */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bg);border-top:1px solid var(--line);
   padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
-.tabbar .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.tabbar .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 .tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 4px 6px;border-radius:10px;color:var(--muted);font-size:.78rem;font-weight:500;transition:background .15s}
 .tabbar svg{width:22px;height:22px}
 /* 터치 기기에서는 마지막에 누른 버튼에 마우스 올림 색이 남지 않게, 마우스가 있을 때만 */
@@ -204,8 +234,15 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 
 /* 동선 */
 .route{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start}
-.mapcard{position:sticky;top:calc(env(safe-area-inset-top,0px) + 72px);background:var(--soft);border-radius:16px;padding:14px}
-.mapcard svg.map{width:100%;height:auto;display:block}
+.tripList{grid-column:1 / -1}
+/* 지도가 스크롤하며 상단 제목·헤더 위로 겹치지 않도록 고정(sticky)하지 않습니다 */
+.mapcard{position:static;background:var(--soft);border-radius:16px;padding:14px}
+.mapcard .map{width:100%;height:360px;display:block;border-radius:10px;overflow:hidden}
+/* 마이페이지 지도·목록 전환 · 실제 지도 번호 핀 · 분위기 칩 */
+.lv{display:flex;gap:6px;margin:-4px 0 10px}
+.mymap{height:320px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.pin{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--bg);border:2.5px solid var(--route);font-weight:800;font-size:12px;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.mapfallback{padding:24px 14px;text-align:center;color:var(--muted);font-size:.9rem}
 .areas{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
 .area{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;text-align:left;font-weight:700;font-size:.9rem;display:flex;justify-content:space-between;gap:6px}
 .area span{font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -243,6 +280,14 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .trip h2{font-size:1.6rem}
 .trip .sub{color:var(--muted);margin:4px 0 22px;font-size:.92rem}
 .steps{list-style:none;margin:0;padding:0}
+.book{margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem}
+.book b{margin-right:2px}
+.book a{border:1px solid var(--ink);border-radius:6px;padding:2px 10px;font-weight:700;text-decoration:none;color:var(--ink)}
+.book a:hover{background:var(--soft)}
+.daytabs{display:flex;gap:8px;margin:4px 0 0}
+.daytabs[hidden]{display:none}
+.daytabs button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 16px;font-weight:700;font-size:.9rem}
+.daytabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .step{display:grid;grid-template-columns:28px minmax(0,1fr);gap:16px;position:relative;padding-bottom:22px}
 .step:not(:last-child)::before{content:"";position:absolute;left:13px;top:30px;bottom:0;border-left:2px solid var(--line)}
 .step .dot{width:28px;height:28px;border-radius:50%;background:var(--bg);border:2px solid var(--route);display:grid;place-items:center;font-size:.8rem;font-weight:800;font-variant-numeric:tabular-nums}
@@ -282,7 +327,6 @@ a.tag:hover{text-decoration:underline}
 
 /* 코스 안내 */
 .guide{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:24px;display:flex;flex-direction:column;gap:12px}
-.guide.after{margin:4px 0 0;background:var(--soft);border:0}
 .guide .best{display:flex;gap:10px;align-items:center;background:var(--tangerine-soft);border-radius:8px;padding:8px 12px;font-weight:700;font-size:.92rem}
 .guide .best svg{width:18px;height:18px;flex:none;stroke:var(--route)}
 .guide h4{margin:0 0 2px;font-size:.8rem;letter-spacing:.04em;color:var(--muted)}
@@ -327,6 +371,15 @@ footer .wrap{padding-block:20px 32px;color:var(--muted);font-size:.85rem;display
 /* 홈 화면에서는 아래 안내문도 숨깁니다(귤복이와 제주 소개만). */
 body[data-view="home"] footer{display:none}
 /* 알림: 탭바 바로 위에 뜨고, 평소에는 투명하게 숨깁니다(아래로 밀어 숨기면 탭바 위로 비쳐 보임) */
+/* 챗봇: 오른쪽 아래 버튼 + 누르면 열리는 창(/chat-frame 을 iframe 으로). 하단 탭바(약 56px) 위에 둡니다 */
+.chatfab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:15;width:52px;height:52px;border-radius:50%;
+  border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.chatfab svg{width:24px;height:24px}
+.chatframe{position:fixed;right:16px;bottom:calc(136px + env(safe-area-inset-bottom,0px));z-index:15;width:min(380px,calc(100vw - 32px));
+  height:min(70vh,540px);border:1px solid var(--line);border-radius:14px;background:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.chatframe[hidden]{display:none}
+/* 챗봇 카드로 들어왔을 때 그 촬영지를 잠깐 강조 */
+.card.hit{box-shadow:0 0 0 3px var(--ink)}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);z-index:20;
   background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 16px;font-size:.92rem;font-weight:500;
   box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;visibility:hidden;pointer-events:none;
@@ -347,12 +400,7 @@ body[data-view="home"] footer{display:none}
   <defs>
     <!-- 귤복이: 손그림 느낌의 선 캐릭터 -->
     <symbol id="gyul" viewBox="0 0 100 100">
-      <circle cx="50" cy="56" r="34" fill="var(--tangerine-soft)" stroke="var(--ink)" stroke-width="2.5"/>
-      <path d="M50 22 q-2-8 3-12" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-      <path d="M53 16 q12-10 24-2 q-11 9-24 2z" fill="var(--oreum-soft)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
-      <circle cx="39" cy="54" r="3" fill="var(--ink)"/><circle cx="61" cy="54" r="3" fill="var(--ink)"/>
-      <path d="M43 65 q7 6 14 0" stroke="var(--ink)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-      <path d="M30 63 h4M66 63 h4" stroke="var(--route)" stroke-width="2.5" stroke-linecap="round"/>
+      <image href="img/gyul.webp" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid meet"/>
     </symbol>
     <symbol id="gyul-sad" viewBox="0 0 100 100">
       <image href="img/gyul.webp" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid meet"/>
@@ -502,6 +550,12 @@ body[data-view="home"] footer{display:none}
       <div class="itabs" id="aboutTabs" role="tablist" aria-label="제주 소개 주제"></div>
       <div class="ipanel" id="aboutPanel" role="tabpanel" tabindex="0"></div>
     </section>
+
+    <!-- 홈 맨 아래: 오늘 아이콘 → 바로 아래 7일 목록·추가 기상 정보. 내용은 스크립트에서 /weather-data 로 채웁니다. -->
+    <section class="wx" aria-labelledby="wx-title">
+      <h2 id="wx-title">제주 날씨</h2>
+      <div id="wxBody"><p class="wx-note" role="status">날씨를 불러오는 중이에요…</p></div>
+    </section>
   </section>
 
   <section class="view" id="view-works" aria-labelledby="works-title" hidden>
@@ -516,9 +570,9 @@ body[data-view="home"] footer{display:none}
     <div class="route">
       <div class="mapcard">
         <!-- 지도는 마우스로 누르는 그림이고, 키보드·화면 읽기 프로그램은 아래 지역 버튼(라디오 묶음) 하나로 고릅니다. 같은 선택지가 두 번 읽히지 않게 하려고요. -->
-        <svg class="map" id="routeMap" viewBox="0 0 600 360" role="img"></svg>
+        <div class="map" id="routeMap" role="img" aria-label="제주 지도"></div>
         <div class="areas" id="areas" role="radiogroup" aria-label="지역 고르기"></div>
-        <p class="mapnote">아래 지역 버튼(또는 지도 칸)을 고르면 그 지역을 확대해 보여 줘요. 키보드는 Tab 으로 버튼에 온 뒤 ← → 키로 바꿔요. 해안선과 점은 실제 위도·경도를 따른 대략의 위치예요.</p>
+        <p class="mapnote">아래 지역 버튼을 고르면 그 지역의 촬영지를 지도에 확대해 보여 줘요. 키보드는 Tab 으로 버튼에 온 뒤 ← → 키로 바꿔요. 지도는 OpenStreetMap 이라 인터넷이 필요해요.</p>
         <p class="sr-only" id="routeStatus" role="status" aria-live="polite"></p>
       </div>
       <div class="trip">
@@ -526,23 +580,24 @@ body[data-view="home"] footer{display:none}
         <h2 id="routeTitle" tabindex="-1"></h2>
         <p class="sub" id="routeSub"></p>
         <div class="share">
-          <button id="copyCourse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>코스 주소 복사</button>
           <button id="shareCourse" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>공유하기</button>
         </div>
         <div class="guide" id="guide"></div>
+      </div>
+      <!-- 추천 촬영지 목록: 지도·동선 추천 아래, 전체 너비로 -->
+      <div class="tripList">
         <ol class="steps" id="steps"></ol>
-        <div class="guide after" id="guideAfter"></div>
       </div>
     </div>
   </section>
 
   <section class="view" id="view-scenery" aria-labelledby="scenery-head" hidden>
     <div class="vhead"><h2 id="scenery-head">풍경</h2>
-      <p class="sub">바다 · 산 · 오름 · 들 · 기타 가운데 보고 싶은 풍경과 작품으로 촬영지를 골라 보세요. 강아지와 함께 갈 수 있는 곳, 무장애관광지는 카드에 따로 표시해 두었어요.</p></div>
+      <p class="sub">바다 · 산 · 오름 · 들 · 기타 가운데 보고 싶은 풍경과 작품으로 촬영지를 골라 보세요.</p></div>
     <p class="source" id="source" role="status" aria-live="polite"></p>
     <div class="filters">
       <div class="bar" id="sceneryBar"><span class="label">풍경</span></div>
-      <div class="bar" id="workBar"><span class="label">작품</span></div>
+      <div class="bar" id="moodBar"><span class="label">분위기</span></div>
     </div>
     <p class="count" id="count"></p>
     <div class="grid" id="grid"></div>
@@ -554,11 +609,19 @@ body[data-view="home"] footer{display:none}
     <div class="mylists">
       <section class="mylist" aria-labelledby="my-liked-title">
         <h3 id="my-liked-title"><svg viewBox="0 0 24 24" aria-hidden="true" fill="var(--heart)"><path d="M12 20s-7-4.3-9-8.8C1.6 8 3.6 4.5 6.9 4.5c2 0 3.4 1.1 4.1 2.4.7-1.3 2.1-2.4 4.1-2.4 3.3 0 5.3 3.5 3.9 6.7C19 15.7 12 20 12 20z"/></svg>하트한 촬영지 <small id="my-liked-count"></small></h3>
+        <div class="lv" data-kind="liked" role="group" aria-label="하트한 촬영지 보기 방식">
+          <button class="chip" data-listview="list" aria-pressed="true">목록</button>
+          <button class="chip" data-listview="map" aria-pressed="false">지도</button></div>
         <ul id="my-liked"></ul>
+        <div class="mymap" id="my-liked-map" hidden></div>
       </section>
       <section class="mylist" aria-labelledby="my-marked-title">
         <h3 id="my-marked-title"><svg viewBox="0 0 24 24" aria-hidden="true" fill="var(--ink)"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>북마크한 촬영지 <small id="my-marked-count"></small></h3>
+        <div class="lv" data-kind="marked" role="group" aria-label="북마크한 촬영지 보기 방식">
+          <button class="chip" data-listview="list" aria-pressed="true">목록</button>
+          <button class="chip" data-listview="map" aria-pressed="false">지도</button></div>
         <ul id="my-marked"></ul>
+        <div class="mymap" id="my-marked-map" hidden></div>
       </section>
     </div>
   </section>
@@ -576,11 +639,18 @@ body[data-view="home"] footer{display:none}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<!-- 챗봇: 처음 눌렀을 때 /chat-frame 을 불러옵니다 (Next 의 챗봇 화면을 그대로 씀) -->
+<button class="chatfab" id="chatFab" type="button" aria-label="챗봇 열기" aria-expanded="false">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+</button>
+<iframe class="chatframe" id="chatFrame" title="제주 길잡이 챗봇" hidden></iframe>
+
 <!-- 하단 고정 탭바: 누르면 화면이 바뀝니다 (로고를 누르면 홈) -->
 <nav class="tabbar" aria-label="화면 바꾸기">
   <div class="in">
     <button data-view="works"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M3 8l3-4h4l-3 4M10 8l3-4h4l-3 4"/></svg><span>작품</span></button>
     <button data-view="route"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></svg><span>동선</span></button>
+    <button data-view="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>홈</span></button>
     <button data-view="scenery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 17q2.5-3 5 0t5 0 5 0 5 0"/><path d="M5 12l5-6 4 4 2-2 4 4"/></svg><span>풍경</span></button>
     <button data-view="my"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>마이페이지</span><b class="badge" id="myCount" hidden></b></button>
   </div>
@@ -591,52 +661,55 @@ body[data-view="home"] footer{display:none}
 const WORKS = {
   "폭싹": {name:"폭싹 속았수다", kind:"series", meta:"넷플릭스 시리즈 · 2025 · 16부작(4막)",
     cast:"아이유 · 박보검 · 문소리 · 박해준",
-    intro:"1950년대 제주에서 태어난 '요망진 반항아' 애순과 '팔불출 무쇠' 관식의 일생을 봄·여름·가을·겨울 네 막으로 그린 이야기. 해녀 엄마 광례와 바닷가 마을의 풍경이 자주 나와요."},
+    intro:"1950년대 제주에서 해녀 엄마 밑에서 자란 당찬 애순과 순박한 관식이 만나, 가난과 시대를 함께 건너며 평생을 살아가는 이야기. 두 사람과 가족의 일생을 봄·여름·가을·겨울 네 막으로 그렸어요."},
   "블루스": {name:"우리들의 블루스", kind:"stream", meta:"tvN 드라마 · 2022 · 20부작",
     cast:"이병헌 · 신민아 · 차승원 · 이정은 · 한지민 · 김우빈 · 김혜자 · 고두심",
-    intro:"제주 바닷가 마을 '푸릉'의 오일장과 항구에서 살아가는 사람들의 사연을 옴니버스로 엮은 이야기. 회마다 주인공이 바뀌며 서로의 삶이 이어져요."},
+    intro:"제주 바닷가 마을 사람들의 사랑과 삶을 회마다 다른 주인공으로 엮은 옴니버스 드라마. 서로 다른 이야기가 한 마을 안에서 이어져요."},
   "삼달리": {name:"웰컴투 삼달리", kind:"stream", meta:"JTBC 드라마 · 2023~2024 · 16부작",
     cast:"지창욱 · 신혜선",
-    intro:"서울에서 잘나가던 사진작가 조삼달이 한순간에 무너져 고향 제주 삼달리로 돌아오고, 그곳을 지키던 기상예보관 조용필을 다시 만나는 이야기. 마을 친구 '독수리 5형제'가 함께해요."},
+    intro:"서울에서 잘나가던 사진작가 조삼달이 무너져 고향 제주 삼달리로 돌아오고, 그곳에서 기상예보관 조용필을 다시 만나는 이야기. 마을 친구들과 함께 이어지는 따뜻한 로맨스예요."},
+  "재혼": {name:"재혼 황후", kind:"series", meta:"디즈니+ 오리지널 시리즈",
+    cast:"신민아 · 주지훈 · 이세영",
+    intro:"동대제국의 완벽한 황후 나비에가 황제 소비에슈에게 이혼을 통보받은 뒤의 이야기를 그린 드라마예요. 제주의 숲·계곡·목장이 동대제국과 서왕국의 배경으로 나와요."},
   "낙원": {name:"낙원의 밤", kind:"film", meta:"넷플릭스 영화 · 2021 · 박훈정 감독",
     cast:"엄태구 · 전여빈 · 차승원",
-    intro:"조직의 표적이 된 태구가 제주로 몸을 피하고, 그곳에서 삶의 끝자락에 선 재연을 만나는 느와르. 쓸쓸하게 아름다운 제주의 바다와 해안도로가 이야기의 분위기를 만들어요."},
+    intro:"조직의 표적이 된 태구가 제주로 몸을 피하고, 삶의 끝자락에 선 재연을 만나며 벌어지는 느와르. 쓸쓸한 분위기가 이야기의 중심이에요."},
   "아신전": {name:"킹덤: 아신전", kind:"film", meta:"넷플릭스 스페셜 에피소드 · 2021 · 김은희 극본",
     cast:"전지현 · 박병은 · 김시아",
-    intro:"《킹덤》 시리즈의 비밀이 시작된 조선 북방 국경 마을, 그곳의 여인 아신의 과거를 따라가는 스핀오프. 울창한 북방의 숲 장면 일부를 제주의 숲에서 찍었어요."},
+    intro:"《킹덤》의 비밀이 시작된 조선 북방 국경 마을, 그곳 여인 아신의 과거를 따라가는 《킹덤》의 스핀오프예요."},
   "수리남": {name:"수리남", kind:"series", meta:"넷플릭스 시리즈 · 2022 · 6부작 · 윤종빈 감독",
     cast:"하정우 · 황정민 · 박해수 · 조우진 · 유연석",
-    intro:"남미 국가 수리남의 한인 마약왕을 잡으려는 국정원 작전에 평범한 사업가가 뛰어드는 범죄 스릴러. 해외 촬영이 어려웠던 시기라 남미처럼 꾸민 장면 일부를 제주에서 찍었어요."},
+    intro:"평범한 사업가가 국정원 작전에 휘말려 남미 수리남의 한인 마약왕을 쫓게 되는 실화 바탕의 범죄 스릴러예요."},
   "우영우": {name:"이상한 변호사 우영우", kind:"stream", meta:"ENA 드라마 · 2022 · 16부작",
     cast:"박은빈 · 강태오 · 강기영",
-    intro:"자폐 스펙트럼을 가진 신입 변호사 우영우가 대형 로펌에서 사건을 맡으며 성장하는 이야기. 로펌 식구들이 제주로 출장을 가는 회차에 제주 곳곳이 나와요."},
+    intro:"자폐 스펙트럼을 가진 신입 변호사 우영우가 대형 로펌에서 사건을 맡으며 성장하는 이야기예요."},
   "올인": {name:"올인", kind:"stream", meta:"SBS 드라마 · 2003 · 24부작",
     cast:"이병헌 · 송혜교 · 지성 · 박솔미",
-    intro:"도박판에 인생을 건 인하와 그가 사랑한 수연의 엇갈린 운명을 그린 이야기. 두 사람이 헤어지는 장면을 찍은 섭지코지가 이 드라마로 널리 알려졌어요."},
+    intro:"도박판에 인생을 건 인하와 그가 사랑한 수연의 엇갈린 운명을 그린 이야기예요."},
   "환혼": {name:"환혼", kind:"stream", meta:"tvN 드라마 · 2022~2023 · 1부 20회 · 2부 10회",
     cast:"이재욱 · 정소민 · 황민현 · 신승호 · 유인수",
-    intro:"영혼을 바꾸는 술법 '환혼술'로 운명이 비틀린 젊은 술사들의 이야기. 가상의 나라 대호국의 바닷가 장면을 제주에서 찍었어요."},
+    intro:"영혼을 바꾸는 술법 '환혼술'로 운명이 비틀린 젊은 술사들의 이야기. 가상의 나라 대호국이 무대예요."},
   "효리": {name:"효리네 민박", kind:"ott", meta:"JTBC 예능 · 2017~2018 · 시즌1 14회 · 시즌2 16회 · 웨이브 · 티빙",
     cast:"이효리 · 이상순 · 아이유(시즌1) · 윤아(시즌2)",
-    intro:"이효리·이상순 부부가 제주 애월의 집에서 손님을 맞는 민박 예능. 시즌1에서는 직원 아이유와 함께 오름·바닷길·오일장·구제주 골목을 다녀요."},
+    intro:"이효리·이상순 부부가 제주 애월의 집에서 손님을 맞는 민박 예능. 시즌1에서는 직원 아이유와 함께 제주 곳곳을 다녀요."},
   "봄날": {name:"봄날", kind:"stream", meta:"SBS 드라마 · 2005",
     cast:"고현정 · 조인성 · 지진희",
-    intro:"한 여자를 사이에 둔 형제의 사랑을 그린 이야기. 주인공이 지내는 섬 장면을 한림 앞바다의 비양도에서 찍었어요."},
+    intro:"한 여자를 사이에 둔 형제의 엇갈린 사랑을 그린 멜로 드라마예요."},
   "건축학개론": {name:"건축학개론", kind:"stream", meta:"영화 · 2012 · 이용주 감독",
     cast:"엄태웅 · 한가인 · 이제훈 · 수지",
-    intro:"건축가 승민 앞에 15년 만에 첫사랑 서연이 나타나 제주에 집을 지어 달라고 하며 시작되는 이야기. 그 집이 지금 위미리 바닷가의 카페가 되었어요."},
+    intro:"건축가 승민 앞에 15년 만에 첫사랑 서연이 나타나 집을 지어 달라고 부탁하며 시작되는 이야기. 그 시절의 기억과 설렘을 되짚어요."},
   "맨도롱": {name:"맨도롱 또똣", kind:"ott", meta:"MBC 드라마 · 2015 · 16부작 · 웨이브",
     cast:"유연석 · 강소라",
-    intro:"제주 바닷가 레스토랑 '맨도롱 또똣'을 무대로 한 로맨틱 코미디. 레스토랑 바깥 모습은 애월 바닷가의 카페에서 찍었어요."},
+    intro:"제주 바닷가 레스토랑 '맨도롱 또똣'을 무대로 한 로맨틱 코미디예요."},
   "무도": {name:"무한도전", kind:"ott", meta:"MBC 예능 · 2005~2018 · 웨이브 · 왓챠",
     cast:"유재석 · 정형돈 · 노홍철 외",
-    intro:"MBC의 대표 예능. 멤버들이 국토 최남단 마라도의 짜장면집을 찾아간 회가 있어요(회차 확인 중)."},
+    intro:"MBC의 대표 예능. 멤버들이 매주 다양한 도전과 여행에 나서는 프로그램이에요."},
   "킹덤": {name:"킹덤", kind:"series", meta:"넷플릭스 시리즈 · 2019~2020 · 시즌 2 · 김은희 극본",
     cast:"주지훈 · 배두나 · 류승룡",
-    intro:"역병이 번진 조선에서 왕세자가 백성을 구하려 길을 나서는 이야기. 제주 벵뒤굴 용암동굴의 일부가 배경이 됐어요(어느 시즌인지는 확인 중)."},
+    intro:"역병이 번진 조선에서 왕세자가 백성을 구하려 길을 나서는 좀비 사극이에요."},
   "불시착": {name:"사랑의 불시착", kind:"stream", meta:"tvN 드라마 · 2019~2020 · 16부작",
     cast:"현빈 · 손예진",
-    intro:"패러글라이딩 사고로 북한에 불시착한 재벌 상속녀 윤세리와 북한 장교 리정혁의 이야기. 두 사람이 처음 만나는 비무장지대 숲을 제주의 두 숲에서 찍었어요."}
+    intro:"패러글라이딩 사고로 북한에 불시착한 재벌 상속녀 윤세리와 북한 장교 리정혁의 사랑 이야기예요."}
 };
 // 작품 묶음: 작품 화면에서 이 순서로 제목을 달아 나눠 보여 줍니다. 같은 묶음 안의 카드는 묶음 색(c)으로 통일합니다.
 const KINDS = {
@@ -660,14 +733,14 @@ const AREAS = {
 const GUIDE = {
   "jeju-west": {
     best:"1일째 오전 9시 신창 → 오전 비양도 → 해 질 녘 한담 / 2일째 오전 9시 도두봉 → 오후 6시 전 원도심",
-    why:"제주시 서쪽은 촬영지가 14곳이라 이틀로 나눴어요. 1일째는 한림·애월 바닷가와 내륙의 《효리네 민박》 장소, 《봄날》의 비양도, 《맨도롱 또똣》의 봄날카페, 신창 풍차해안도로를, 2일째는 공항·시내와 한라산 쪽 기슭의 《웰컴투 삼달리》·《폭싹 속았수다》·《이상한 변호사 우영우》·《효리네 민박》·《사랑의 불시착》 장소를 묶었어요. 2일째 끝이 공항·원도심이라 마지막 날 일정으로 넣기 좋아요.",
-    order:"1일째는 가장 서쪽 신창에서 시작해 한림항에서 배로 비양도에 다녀온 뒤, 금오름 → 소길별하로 내륙을 지나 애월 바닷가의 봄날카페에 들르고, 바로 옆 한담해안산책로에서 해 질 녘에 끝나요. 2일째는 공항 옆 도두봉에서 시작해 오일시장 → 오라동 → 한라산 기슭의 천왕사·관음사로 올라가 《사랑의 불시착》의 칼다리폭포 숲길까지 걸어 본 뒤, 시내로 내려와 원도심의 빈티지숍과 제주목관아(18시에 닫음)로 마무리해요. 되돌아가는 길이 없게 한 방향으로 짰어요.",
+    why:"제주시 서쪽은 촬영지가 16곳이라 이틀로 나눴어요. 1일째는 한림·애월 바닷가와 내륙의 《효리네 민박》 장소, 《봄날》의 비양도, 《맨도롱 또똣》의 봄날카페, 신창 풍차해안도로를, 2일째는 공항·시내와 한라산 쪽 기슭의 《웰컴투 삼달리》·《폭싹 속았수다》·《이상한 변호사 우영우》·《효리네 민박》·《사랑의 불시착》 장소를 묶었어요. 2일째 끝이 공항·원도심이라 마지막 날 일정으로 넣기 좋아요.",
+    order:"1일째는 가장 서쪽 신창에서 시작해 한림항에서 배로 비양도에 다녀온 뒤, 금오름 → 렛츠런팜 → 소길별하로 내륙을 지나 애월 바닷가의 봄날카페에 들르고, 바로 옆 한담해안산책로에서 해 질 녘에 끝나요. 2일째는 공항 옆 도두봉에서 시작해 오일시장 → 오라동 → 한라산 기슭의 천왕사·관음사로 올라가 《사랑의 불시착》의 칼다리폭포 숲길까지 걸어 본 뒤, 시내로 내려와 원도심의 빈티지숍과 제주목관아(18시에 닫음)로 마무리해요. 되돌아가는 길이 없게 한 방향으로 짰어요.",
     tipEnd:"제주민속오일시장은 날짜 끝자리가 2·7인 날에 장이 서요(2·7·12·17·22·27일). 장날이 아니면 2일째 둘째 단계는 건너뛰어도 돼요. 비양도 배는 날씨가 나쁘면 쉬니 한림항 도선대합실(064-796-7522)에 먼저 확인하고, 못 가면 협재해변에서 섬을 바라보는 것으로 바꿔도 돼요. 소길별하는 운영 시간과 예약 방식이 자주 바뀌니 가기 전에 확인하세요.",
     others:[["한림항","블루스 1화 · 폭싹 14화"],["금능포구","폭싹 14화"],["생이기정","폭싹 12화"]],
     othersWhy:"한림·한경 해안은 볼 곳이 많아 다 넣으면 이동만 길어져요. 서쪽 바다 코스로 하루를 따로 잡는 걸 추천해요.",
     start:"제주 시내(공항 근처)", end:"2일째 제주시 원도심 — 공항까지 차량 15~25분",
-    legs:[["09:00","차량","50~70분","오전 순광"],["10:00","차량+배","차량 15~20분, 배 약 15분","한림항에서 배, 섬은 걸어서"],["13:30","배+차량","배 약 15분, 차량 15~20분","점심 뒤, 정상까지 걸어서 15분 안팎"],["15:00","차량","20~30분","운영 시간 확인"],["16:30","차량","15~20분",""],["17:15","도보","1~5분","노을 무렵"],
-          ["09:00","차량","15~20분","비행기가 자주 지나가는 아침","제주 시내(공항 근처)"],["10:00","차량","10~15분","장날만"],["11:30","차량","10~15분",""],["13:30","차량","20~25분","점심 뒤, 산 쪽이라 서늘해요"],["15:00","차량","15~20분",""],["15:50","차량","5~10분, 내려서 숲길","중간 출입구로 들어가요, 운동화"],["16:50","차량","25~35분",""],["17:30","도보","5~10분","18시에 닫아요"]]
+    legs:[["09:00","차량","50~70분","오전 순광"],["10:00","차량+배","차량 15~20분, 배 약 15분","한림항에서 배, 섬은 걸어서"],["13:30","배+차량","배 약 15분, 차량 15~20분","점심 뒤, 정상까지 걸어서 15분 안팎"],["14:30","차량","15~25분","운영 11:30~17:00에 맞춰 들러요"],["15:00","차량","15~25분","운영 시간 확인"],["16:30","차량","15~20분",""],["17:15","도보","1~5분","노을 무렵"],
+          ["09:00","차량","15~20분","비행기가 자주 지나가는 아침","제주 시내(공항 근처)"],["10:00","차량","10~15분","장날만"],["11:30","차량","10~15분",""],["13:30","차량","20~25분","점심 뒤, 산 쪽이라 서늘해요"],["15:00","차량","15~20분",""],["15:50","차량","5~10분, 내려서 숲길","중간 출입구로 들어가요, 운동화"],["16:20","차량","30~40분","한림 쪽이라 시내와 반대 방향이에요"],["16:50","차량","40~55분",""],["17:30","도보","5~10분","18시에 닫아요"]]
   },
   "jeju-east": {
     best:"오전 돌문화공원·(축전 때) 벵뒤굴·창꼼, 한낮 김녕·월정 바다, 늦은 오후 오름과 돌담 마을길",
@@ -751,7 +824,7 @@ let SPOTS = [
     scene:"13·14화, 로펌 식구들이 제주에서 맡은 문화재 관람료 소송의 무대 '황지사'로 나온 절이에요. 돌부처가 늘어선 입구 길과 일주문, 경내 돌탑이 화면에 나왔어요.",
     tip:"입구 길 가운데에 서서 양옆 돌부처 줄이 멀리 한 점으로 모이게 찍어 보세요. 한라산 중턱이라 시내보다 서늘하고 안개가 잦으니 겉옷을 챙기세요. 절이니 예불 중인 곳은 조용히 지나가요."},
   {id:17, name:"제주돌문화공원", work:"폭싹", ep:"10화", scenery:"들", area:"jeju-east", town:"조천읍 교래리", order:1, x:362, y:104,
-    scene:"10화, 아버지 제삿날 어린 애순이 뛰어가던 제주의 돌담길을 이곳에서 찍었어요.",
+    scene:"10화, 아버지 제삿날 어린 애순이 뛰어가던 제주의 돌담길을 이곳에서 찍었어요. 《재혼 황후》 4화(보물찾기 장면)와 7~8화 장면의 배경으로도 나왔어요. 4·8화 '물장오리 야외공연장'에서 나비에가 하인리에게 속마음을 고백하는 장면도 이곳(설문대할망전시관)에서 찍었어요.",
     tip:"돌담 사이 길을 몸을 낮춰 길게 담고, 사람은 길 끝에 작게 세우면 장면처럼 보여요. 넓은 공원이라 돌담길만 보려면 안내도에서 돌담 구역을 먼저 찾아 두세요."},
   {id:18, name:"광치기해변", work:"삼달리", ep:"8화", scenery:"바다", area:"seogwipo-east", town:"성산읍 고성리", order:5, x:521, y:103,
     scene:"8화, 삼달과 용필이 기상청 사진전에 가며 지나가던 성산일출봉 앞 해안이에요.",
@@ -822,6 +895,18 @@ let SPOTS = [
   {id:39, name:"칼다리폭포 (아라동 역사문화탐방로)", work:"불시착", ep:null, scenery:"산", area:"jeju-west", town:"제주시 아라동", order:12, x:304, y:111,
     scene:"윤세리와 리정혁이 처음 만나는 숲 장면을 찍은 또 다른 곳이에요. 비짓제주는 촬영 지점을 칼다리폭포 부근으로 소개해요.",
     tip:"한국관광공사 안내에 따르면 세리가 부딪힌 큰 나무가 아직 그 자리에 있어요. 계곡 숲길을 따라 나무와 바위가 겹치게 찍어 보세요."},
+  {id:40, name:"효돈천 (물고랑소)", work:"재혼", ep:"1·3화", scenery:"기타", area:"seogwipo-east", town:"서귀포시 효돈동 일대", order:9, x:372, y:262,
+    scene:"1·3화, 나비에와 소비에슈의 어린 시절을 회상하는 장면의 맑은 계곡이에요(하례리 물고랑소)."},
+  {id:41, name:"물영아리오름", work:"재혼", ep:"1·3화", scenery:"오름", area:"seogwipo-east", town:"서귀포시 남원읍 일대", order:10, x:350, y:214,
+    scene:"1·3화 제주 풍경 장면에 나온 오름이에요."},
+  {id:42, name:"천미천", work:"재혼", ep:"4화", scenery:"기타", area:"seogwipo-west", town:"서귀포시 일대", order:11, x:272, y:264,
+    scene:"4화 보물찾기 에피소드의 계곡·자연 하천 배경이에요. 나비에와 하인리가 야외 보물찾기를 한 곳이에요."},
+  {id:43, name:"쌍룡굴 (한림공원)", work:"재혼", ep:"5~6화", scenery:"기타", area:"jeju-west", town:"한림읍 한림공원 일대", order:12, x:160, y:132,
+    scene:"5~6화, 구금되었던 하인리와 나비에가 서왕국으로 탈출하는 비밀통로 장면의 용암동굴이에요."},
+  {id:44, name:"상효원", work:"재혼", ep:"5~6화", scenery:"기타", area:"seogwipo-west", town:"서귀포시 일대", order:13, x:292, y:250,
+    scene:"5~6화, 숲속 추격전 장면의 배경이에요."},
+  {id:45, name:"렛츠런팜제주목장", work:"재혼", ep:"7~8화", scenery:"들", area:"jeju-west", town:"애월읍 평화로 2144", order:3.5, x:200, y:150,
+    scene:"7~8화, 황실 마필이 이동하는 목장 배경이에요. 재혼 서사가 전개되는 대화 장면도 여기서 나와요. 한국마사회가 운영하는 종마 목장(씨수말 목장)으로, 3~10월 주말에는 트랙터 마차 투어가 있고 여름에는 해바라기 꽃밭과 한라산 전망대를 볼 수 있어요. 운영시간: 공원 시설 11:30~17:00 (주간경마 금·토·일 입장 9:30, 야간경마 기간은 별도 공지). 문의: 고객센터 1566-3333 (화~일 09~18시, 월·공휴일 휴무)."},
 ];
 
 // 사진: 위키미디어 공용의 공개 라이선스 사진. [위키미디어 파일 이름, 저작자, 라이선스]
@@ -873,7 +958,8 @@ const ABLE = {
 };
 // 출입 안내 — id: [안내 글, 근거 주소]. 평소 출입이 막혀 정해진 때에만 예약해서 들어가는 곳.
 const NOTICE = {
-  36:["세계유산축전 시기에만 사전예약 후 입장 가능", "https://www.newsis.com/view/NISX20250622_0003222361"]
+  36:["세계유산축전 시기에만 사전예약 후 입장 가능", "https://www.newsis.com/view/NISX20250622_0003222361"],
+  45:["경마일 입장권 2,000원(현금만 가능), 입장권은 당일 1회 유효. 돗자리·유모차·자전거 등은 반입 제한", "https://park.kra.co.kr/main/jeju"]
 };
 const badgeOf = b => b ? {note:b[0], source:b[1]} : null;
 SPOTS.forEach(s => {
@@ -890,7 +976,7 @@ const credit = s => s.photo.source
 
 const $ = s => document.querySelector(s);
 // likeMode: "server" 면 하트를 서버 찜에도 저장, "local" 이면 이 브라우저에만 (서버에 닿지 못할 때)
-const state = {view:"home", scenery:"바다", work:"전체", area:"seogwipo-east", liked:new Set(), marked:new Set(), likeMode:"local"};
+const state = {view:"home", scenery:"바다", work:"전체", mood:"전체", area:"seogwipo-east", day:1, dayOf:null, liked:new Set(), marked:new Set(), likeMode:"local", myView:{liked:"list", marked:"list"}};
 // 하트·북마크는 이 브라우저에만 저장합니다. (예전 '찜' 목록은 하트로 옮겨 읽습니다)
 try {
   const read = k => JSON.parse(localStorage.getItem(k) || "[]");
@@ -1132,7 +1218,9 @@ function visitBox(s){
   if (!v || !v.status) return `<details class="visit"><summary>방문 정보 <span class="vbadge none">예시 · 확인 전</span></summary>
     <p class="vnote">${v ? "아직 운영 여부·주소·주차를 확인하지 않은 곳이에요." : "서버에 연결되면 확인한 주소·운영 시간·주차 정보를 보여 드려요."} 방문 전 꼭 확인하세요.</p></details>`;
   const row = (k, val) => `<dt>${k}</dt><dd>${val || "자료 없음"}</dd>`;
-  const src = v.sources.map((u,i) => `<a href="${u}" target="_blank" rel="noopener noreferrer">자료 ${i+1}</a>`).join(" · ");
+  // 방문 정보의 자료 링크: 비짓제주·한국관광공사 주소는 이름으로, 나머지는 '자료 n' 으로 씁니다.
+  const siteName = (u,i) => /visitjeju/.test(u) ? "비짓제주" : /visitkorea|kto\.|tourapi/i.test(u) ? "한국관광공사" : `자료 ${i+1}`;
+  const src = v.sources.map((u,i) => `<a href="${u}" target="_blank" rel="noopener noreferrer" title="${siteName(u,i)} 새 창에서 열기">${siteName(u,i)}</a>`).join(" · ");
   return `<details class="visit"><summary>방문 정보 <span class="vbadge ${v.status}">${VISIT_LABEL[v.status]}${v.checkedOn ? ` · ${v.checkedOn}` : ""}</span></summary>
     <dl>${row("주소", v.address)}${row("운영", v.hours)}${row("휴무", v.closed)}${row("입장료", v.fee)}${row("주차", v.parking)}</dl>
     ${v.note ? `<p class="vnote">${v.note}</p>` : ""}
@@ -1149,13 +1237,13 @@ function tags(s){
     : `<li><span class="tag ${cls}">${icon}${label}</span></li>`;
   const list = one(s.pet, "pet", PAW, "강아지 동반가능") + one(s.able, "able", WHEEL, "무장애관광지");
   if (!list) return "";
-  const notes = [s.pet && s.pet.note ? `강아지 · ${s.pet.note}` : "", s.able && s.able.note ? `무장애 · ${s.able.note}` : ""].filter(Boolean);
+  const notes = [s.pet && s.pet.note ? `강아지 · ${s.pet.note}` : ""].filter(Boolean);
   return `<ul class="tags" aria-label="편의 정보">${list}</ul>${notes.length ? `<p class="tagnote">${notes.join("<br>")}</p>` : ""}`;
 }
 
 // 출입 안내: 근거가 있는 곳에만, 장소 이름 바로 아래에 빨간 글씨로 [안내] 를 보여 줍니다.
-const notice = s => !s.notice ? "" : `<p class="notice" role="note">[${s.notice.text}]${s.notice.source
-  ? `<a href="${s.notice.source}" target="_blank" rel="noopener noreferrer">근거 보기</a>` : ""}</p>`;
+const notice = s => !s.notice ? "" : `<p class="notice" role="note">[${s.notice.text}]${RELATED_SITE[s.name] || s.notice.source
+  ? `<a href="${RELATED_SITE[s.name] || s.notice.source}" target="_blank" rel="noopener noreferrer">관련 사이트</a>` : ""}</p>`;
 
 // 줄거리 보호: 드라마를 아직 안 본 사람도 쓰니, 장면 설명은 접어 두고 눌러야 보이게 합니다.
 const spoil = s => !s.scene ? "" : `<details class="spoil"><summary>어떤 장면인지 보기<small>줄거리 포함</small></summary><p>${s.scene}</p></details>`;
@@ -1174,20 +1262,28 @@ function mapLinks(s){
     <a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener noreferrer" aria-label="${s.name} 네이버 지도에서 찾기 (새 창)">${pin}네이버 지도</a></div>`;
 }
 
+// 풍경 카드의 방문 정보: 펼치지 않고, 비짓제주 → 한국관광공사 순으로 고른 자료 주소로 바로 연결합니다.
+function visitLink(s){
+  const v = s.visit || {}, srcs = v.sources || [];
+  const src = srcs.find(u => /visitjeju/.test(u)) || srcs.find(u => /visitkorea|kto\.|tourapi/i.test(u)) || srcs[0];
+  const badge = !v.status ? "예시 · 확인 전" : `${VISIT_LABEL[v.status]}${v.checkedOn ? ` · ${v.checkedOn}` : ""}`;
+  if (!src) return `<p class="visit-link none">방문 정보 <small>${badge} · 연결할 자료가 아직 없어요</small></p>`;
+  const site = /visitjeju/.test(src) ? "비짓제주" : "한국관광공사";
+  return `<a class="visit-link" href="${src}" target="_blank" rel="noopener noreferrer">방문 정보 · ${site}에서 보기 ↗ <small>${badge}</small></a>`;
+}
+
 function card(s){
   const kind = SCENERY[s.scenery] ? s.scenery : "기타";
   const c = SCENERY[kind];
-  return `<article class="card" style="--c:var(--${c});--cs:var(--${c}-soft)">
+  return `<article class="card" ${s.sid ? `id="spot-${s.sid}" ` : ""}style="--c:var(--${c});--cs:var(--${c}-soft)">
     <div class="art"><svg aria-hidden="true"><use href="#sc-${kind}"/></svg>${s.photo
       ? `<img src="${s.photo.url}" alt="${s.name} 풍경 사진" loading="lazy" width="480" height="320" onerror="this.parentElement.classList.add('nophoto')">${credit(s)}`
       : ""}<span class="kind">${kind}</span></div>
     <div class="body">
-      <span class="work">《${WORKS[s.work].name}》${epBadge(s)}</span>
       <h3>${s.name}</h3>
-      ${notice(s)}${tags(s)}
+      ${notice(s)}${bookBox(s)}${tags(s)}
       ${spoil(s)}
       ${tipBox(s)}
-      ${visitBox(s)}
       ${mapLinks(s)}
       <button class="more" data-course="${s.area}">${AREAS[s.area].name} 코스에서 보기 →</button>
       <div class="foot"><span class="place">${AREAS[s.area].name} · ${s.town}</span>${acts(s)}</div>
@@ -1196,17 +1292,154 @@ function card(s){
 
 function empty(msg){
   return `<div class="empty"><svg role="img" aria-label="귤복이"><use href="#gyul-sad"/></svg>
-    <h3>아직 이 조합은 없어요</h3><p>${msg}</p><button class="btn" data-reset="1">모든 작품 보기</button></div>`;
+    <h3>아직 이 조합은 없어요</h3><p>${msg}</p><button class="btn" data-reset="1">전체 보기</button></div>`;
 }
+
+// ---------- 분위기 · 지도 ----------
+// 분위기 칩: 촬영지 이름 → 분위기. 장소의 성격으로 짐작한 처음 기준이에요. 확인해서 고쳐 주세요.
+const MOOD_TAGS = ["비 오는 날", "아이 동반", "나홀로 힐링"];
+const MOOD = {
+  "벵뒤굴": ["비 오는 날"],
+  "카페 서연의집": ["비 오는 날", "나홀로 힐링"],
+  "봄날카페": ["비 오는 날"],
+  "에브리바디빈티지": ["비 오는 날"],
+  "5·16도로 숲터널": ["비 오는 날", "나홀로 힐링"],
+  "관음사": ["비 오는 날", "나홀로 힐링"],
+  "서귀포 치유의 숲": ["비 오는 날", "아이 동반", "나홀로 힐링"],
+  "제주민속오일시장": ["비 오는 날", "아이 동반"],
+  "고성오일시장": ["비 오는 날", "아이 동반"],
+  "제주돌문화공원": ["아이 동반"],
+  "월정리 밭담테마공원 바닷가": ["아이 동반"],
+  "광치기해변": ["아이 동반"],
+  "새연교": ["아이 동반"],
+  "한담해안산책로": ["아이 동반", "나홀로 힐링"],
+  "아끈다랑쉬오름": ["나홀로 힐링"],
+  "금오름": ["나홀로 힐링"],
+  "섭지코지": ["나홀로 힐링"],
+  "오조포구": ["나홀로 힐링"],
+  "비양도": ["나홀로 힐링"],
+  "마라도": ["나홀로 힐링"]
+};
+const moodOf = s => MOOD[s.name] || [];
+// 출입 안내의 [관련 사이트] 를 이 주소로 연결하는 촬영지
+const RELATED_SITE = {"벵뒤굴": "https://worldheritage.kr/55"};
+// 입장권·승선권·예약이 필요한 곳의 공식 사이트. 직접 접속해 열리는 것을 확인한 주소만 둡니다.
+// 온라인 판매가 없는 곳은 전화로 연결합니다. 성산일출봉은 매표가 현장이라 비짓제주의 안내 페이지로 연결해요.
+const BOOKING = {
+  "비양도": [["한림항 도선대합실 064-796-7522 (승선권 현장 구입)", "tel:0647967522"]],
+  "가파도": [["운진항 가파도 여객선 예약 (아름다운섬나라)", "https://wonderfulis.co.kr"]],
+  "마라도": [["송악산항 마라도 여객선 예매 (신분증 필요)", "https://www.songakferry.com"], ["운진항 마라도 여객선 (아름다운섬나라)", "https://wonderfulis.co.kr"]],
+  "성산일출봉": [["비짓제주 입장료·운영 안내 (매표는 현장)", "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500349"]],
+  "용머리해안": [["서귀포 E-Ticket (입장 안내)", "https://eticket.seogwipo.go.kr/contents?bmcode=dragon"]],
+  "제주돌문화공원": [["제주돌문화공원 (입장·예약 안내)", "https://www.jeju.go.kr/jejustonepark/index.htm"]],
+  "상효원": [["상효원 (입장 안내)", "http://www.sanghyowon.com"]],
+  "서귀포 치유의 숲": [["서귀포시 산림휴양관리소 (사전 예약)", "https://www.seogwipo.go.kr/healing/index.htm"]],
+  "쌍룡굴 (한림공원)": [["한림공원 (입장권)", "https://www.hallimpark.com"]],
+  "제주목관아": [["제주목 관아 (입장 안내)", "https://www.jeju.go.kr/mokkwana/index.htm"]],
+  "벵뒤굴": [["세계유산축전 (사전 예약)", "https://worldheritage.kr/55"]],
+  "렛츠런팜제주목장": [["렛츠런파크 제주 (입장 안내)", "https://park.kra.co.kr/main/jeju"]]
+};
+const bookBox = s => { const b = BOOKING[s.name]; if (!b) return "";
+  return `<p class="book"><b>입장권·예약</b>${b.map(([t,u]) => /^tel:/.test(u)
+    ? `<a href="${u}">${t}</a>`
+    : `<a href="${u}" target="_blank" rel="noopener noreferrer" title="새 창에서 열기">${t} ↗</a>`).join("")}</p>`; };
+// 지도 위 점: 서버 위도·경도가 있으면 그대로, 없으면 지도 그림 자리에서 거꾸로 계산(toXY 의 역)
+const geoOf = s => s.lat != null && s.lng != null ? {lat: s.lat, lng: s.lng} : {lat: 33.57 - (s.y - 18)/718, lng: 126.555 + (s.x - 300)/600};
+function makeMap(el){
+  const m = L.map(el, {scrollWheelZoom: false});
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {subdomains: "abc", maxZoom: 18, attribution: "© OpenStreetMap"}).addTo(m);
+  return m;
+}
+function fitMap(m, pts){
+  if (!pts.length) m.setView([33.38, 126.55], 10);
+  else if (pts.length === 1) m.setView(pts[0], 13);
+  else m.fitBounds(L.latLngBounds(pts), {padding: [28, 28], maxZoom: 13});
+}
+const numPin = n => L.divIcon({className: "", html: `<span class="pin">${n}</span>`, iconSize: [24, 24], iconAnchor: [12, 12]});
+function mapFallback(el){ el.innerHTML = '<p class="mapfallback">지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>'; }
+let routeMap = null, routeLayer = null;
+// 동선 지도: 고른 지역의 촬영지를 번호 핀과 코스 선으로, 다른 지역은 회색 점으로 보여 줍니다.
+function drawRouteMap(focus){
+  const el = $("#routeMap");
+  if (!window.L) return mapFallback(el);
+  if (!routeMap) { routeMap = makeMap(el); routeLayer = L.layerGroup().addTo(routeMap); }
+  routeLayer.clearLayers();
+  SPOTS.filter(s => s.area !== focus).forEach(s => { const g = geoOf(s); L.circleMarker([g.lat, g.lng], {radius: 4, color: "#8a8a8a", weight: 1, fillOpacity: .6}).addTo(routeLayer); });
+  const list = inArea(focus), pts = list.map(s => { const g = geoOf(s); return [g.lat, g.lng]; });
+  if (pts.length > 1) L.polyline(pts, {color: getComputedStyle(document.documentElement).getPropertyValue("--route").trim() || "#2b6cb0", weight: 3}).addTo(routeLayer);
+  list.forEach((s, i) => L.marker(pts[i], {icon: numPin(i + 1), title: s.name}).bindPopup(s.name).addTo(routeLayer));
+  fitMap(routeMap, pts);
+  routeMap.invalidateSize();
+}
+// 마이페이지 지도: 하트·북마크한 촬영지를 번호 핀으로 보여 줍니다. 다시 그릴 때마다 새로 만듭니다.
+const myMaps = {};
+function drawSpotMap(id, list){
+  const el = document.getElementById(id);
+  if (!window.L) return mapFallback(el);
+  if (myMaps[id]) myMaps[id].remove();
+  const m = myMaps[id] = makeMap(el);
+  const pts = list.map(s => { const g = geoOf(s); return [g.lat, g.lng]; });
+  list.forEach((s, i) => L.marker(pts[i], {icon: numPin(i + 1), title: s.name}).bindPopup(`${i + 1}. ${s.name}`).addTo(m));
+  fitMap(m, pts);
+}
+
+// 동선 각 단계가 몇 번째인지의 이유. 촬영지 이름으로 찾고, 표에 없는 곳은 기본 문장을 씁니다.
+const STEP_WHY = {
+  // 제주시 서쪽 (1일째 → 2일째)
+  "신창 풍차해안도로": "가장 서쪽 출발점이에요. 오전 순광(해가 정면에서 비추는 시간)에 맞춰 9시에 먼저 가요.",
+  "비양도": "한림항 배 시간에 맞춘 두 번째예요. 배에서 내려 섬을 걸어서 돌고 바로 돌아와요.",
+  "금오름": "배에서 돌아와 점심 뒤 내륙으로 올라가는 길목이에요. 정상까지 걸어서 15분 안팎이에요.",
+  "소길별하": "금오름에서 가까운 내륙 길목이라 오후 중간에 넣었어요. 운영 시간이 자주 바뀌니 확인이 필요해요.",
+  "봄날카페": "애월 바닷가로 내려와 쉬어 가기 좋아서 해 질 녘 전에 넣었어요.",
+  "한담해안산책로": "노을 무렵 해안을 걸으며 1일째를 마무리하는 곳이에요. 봄날카페에서 걸어서 가까워요.",
+  "도두봉": "공항 바로 옆이라 2일째 출발점으로 가장 가까워요. 아침 일찍 올라가기 좋아요.",
+  "제주민속오일시장": "장날(끝자리 2·7)에 맞춰 도두봉에서 시내 쪽으로 가는 길목이에요. 장날이 아니면 건너뛸 수 있어요.",
+  "오라동 메밀밭": "시장에서 한라산 기슭 쪽으로 올라가는 길목이에요.",
+  "천왕사": "메밀밭에서 가까운 산 기슭 절이라, 관음사 쪽으로 올라가기 전에 들러요.",
+  "관음사": "천왕사에서 이어 한라산 탐방로 입구로 올라가는 순서예요. 오후 늦기 전에 걸어요.",
+  "칼다리폭포 (아라동 역사문화탐방로)": "관음사 계곡 숲길을 이어 걷는 곳이에요. 중간 출입구로 들어가요.",
+  "에브리바디빈티지": "숲에서 내려와 시내 원도심으로 들어가는 길목이에요. 가게 영업 시간에 맞춰 넣었어요.",
+  "제주목관아": "18시에 닫기 전 마지막 장소예요. 원도심 안이라 시내에서 바로 끝내기 좋아요.",
+  // 제주시 동쪽 (해안을 따라 동쪽으로)
+  "제주돌문화공원": "시내에서 가는 길목이라 문 여는 아침에 가장 먼저 봐요. 월요일에는 쉬어요.",
+  "벵뒤굴": "돌문화공원 바로 옆 선흘리라 이어서 들러요. 축전 기간에 예약한 날에만 들어갈 수 있어요.",
+  "창꼼": "벵뒤굴에서 북촌 바닷가로 내려오는 순서예요. 여기서부터 해안을 따라 동쪽으로 가요.",
+  "세기알해변": "창꼼에서 해안을 따라 동쪽으로 가며 처음 만나는 바다예요. 물빛이 진해지는 한낮에 봐요.",
+  "김녕해변": "세기알해변에서 이어지는 바다예요. 해가 높은 시간에 물빛이 가장 맑아요.",
+  "월정리 밭담테마공원 바닷가": "김녕에서 더 동쪽으로 가는 바닷가예요. 해안 순서를 끊기지 않게 이어 가요.",
+  "아끈다랑쉬오름": "해안을 돌고 내륙으로 들어가 오후에 잠깐 오르는 곳이에요. 정상까지 가볍게 걸을 수 있어요.",
+  "종달 마을길": "해 질 녘에 돌담 결이 살아나서 마지막에 두었어요. 여기서 코스가 끝나요.",
+  // 서귀포시 동쪽 (위미 → 숲터널 → 성산)
+  "카페 서연의집": "서귀포 시내에서 출발해 가장 먼저 들르는 위미 바닷가예요.",
+  "5·16도로 숲터널": "위미에서 신례리로 올라가 숲터널을 지나는 길목이에요. 차로 천천히 지나가요.",
+  "고성오일시장": "오일장은 점심 무렵 들르기 좋아요. 날짜 끝자리 4·9일에만 장이 서요.",
+  "섭지코지": "남쪽 곶이라 여기서 방향을 바꿔 북쪽으로 올라오기 시작해요.",
+  "광치기해변": "섭지코지에서 북쪽으로 올라오며 처음 만나는 바다예요. 썰물 때 이끼 바위가 드러나요.",
+  "성산일출봉": "광치기해변에서 바로 이어지는 곳이에요. 해가 기울기 전에 올라가요.",
+  "성산포항": "일출봉에서 가까운 항구예요. 오전 활어 위판 시간을 피해 오후에 봐요.",
+  "오조포구": "성산 일대의 마지막 장소예요. 노을 진 일출봉을 보며 해 질 녘에 끝내요.",
+  // 서귀포시 서쪽 (1일째 → 2일째)
+  "신도포구": "오전 바다가 잔잔해 첫 번째로 두었어요. 돌고래를 만날 확률이 높다고 알려져 있어요.",
+  "용머리해안": "물때에 따라 오후에 막히는 날이 많아 오전에 들러요.",
+  "송악산 둘레길": "운진항으로 가는 길목이라 세 번째로 두었어요. 가파도 배를 타기 전에 들러요.",
+  "가파도": "운진항에서 배로 가는 섬이에요. 배 시간에 맞춰 오후에 다녀와요.",
+  "새연교": "서귀포 시내로 돌아와 야경으로 1일째를 마무리해요.",
+  "마라도": "배를 타야 해서 하루에 몰지 않고 2일째 오전에 따로 두었어요.",
+  "서귀포 치유의 숲": "2일째 마지막 곳이에요. 마라도에서 돌아와 시내 쪽으로 가는 길에 들러요. 사전 예약이 필요해요."
+};
 
 // ---------- 화면별 그리기 ----------
 function renderScenery(){
   document.querySelectorAll("[data-scenery]").forEach(b => b.setAttribute("aria-pressed", b.dataset.scenery===state.scenery));
-  document.querySelectorAll("[data-work]").forEach(b => b.setAttribute("aria-pressed", b.dataset.work===state.work));
-  const list = SPOTS.filter(s => s.scenery===state.scenery && (state.work==="전체" || s.work===state.work));
-  $("#count").textContent = list.length ? `${state.scenery} · ${list.length}곳` : "";
+  document.querySelectorAll("[data-mood]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mood===state.mood));
+  const list = SPOTS.filter(s => s.scenery===state.scenery && (state.work==="전체" || s.work===state.work)
+    && (state.mood==="전체" || moodOf(s).includes(state.mood)));
+  // 작품 화면의 "촬영지 보기"로 들어온 경우에만 작품 이름과 전체 보기 버튼을 둡니다.
+  const only = state.work==="전체" ? "" : ` · 《${WORKS[state.work]?.name}》만 보는 중 <button class="more" data-reset="1">전체 보기</button>`;
+  $("#count").innerHTML = list.length ? `${state.scenery} · ${list.length}곳${only}` : only;
+  const what = [state.mood==="전체" ? "" : state.mood, state.work==="전체" ? "" : `《${WORKS[state.work]?.name}》`].filter(Boolean).join(" · ");
   $("#grid").innerHTML = list.length ? list.map(card).join("")
-    : empty(`《${WORKS[state.work]?.name}》에는 '${state.scenery}' 촬영지가 아직 등록되지 않았어요.`);
+    : empty(`'${state.scenery}'${what ? ` · ${what}` : ""} 촬영지가 아직 없어요.`);
 }
 
 // 정보 기준일 — 회차·코스·시간 안내를 마지막으로 살펴본 날
@@ -1226,7 +1459,7 @@ function legLine(g, list, i){
 
 function renderRoute(focusArea){
   const a = AREAS[state.area], list = inArea(state.area), g = GUIDE[state.area];
-  drawMap($("#routeMap"), state.area);
+  drawRouteMap(state.area);
   $("#routeMap").setAttribute("aria-label",
     `제주 지도. ${a.name} 코스: ${list.map((s,i) => `${i+1}. ${s.name}`).join(", ")}`);
   // 라디오 묶음: 선택된 버튼만 Tab 으로 들어오고(roving tabindex), ← → 로 옮겨 다닙니다.
@@ -1237,32 +1470,35 @@ function renderRoute(focusArea){
   }).join("");
   if (focusArea) $(`#areas [data-area="${state.area}"]`).focus();   // 다시 그려도 키보드 위치를 잃지 않게
   $("#tripHand").textContent = a.hint;
-  const days = g.legs.length === list.length ? dayCount(g) : 1;
+  // 날 수는 날 구분 표시(legs 다섯째 칸)로 셉니다. legs 개수가 촬영지 수와 달라도(재혼 촬영지 추가 뒤) 탭이 사라지지 않게 합니다.
+  const days = dayCount(g);
   $("#routeTitle").textContent = `${a.name} ${days > 1 ? `${days}일 코스` : "하루 코스"}`;
   $("#routeSub").textContent = `촬영지 ${list.length}곳 · 출발 기준 ${g.start} · 정보 기준일 ${INFO_DATE}`;
   $("#shareCourse").hidden = !navigator.share;
   // 주소에 지역을 넣어 두면 그대로 복사·공유해 같은 코스를 열 수 있어요. (#route/서귀포시-동쪽 처럼)
   const hash = `#route/${state.area}`;
   if (state.view==="route" && location.hash !== hash) history.replaceState(null, "", hash);
+  // 날짜 탭: 2일 이상 코스면 탭으로 고른 날의 추천지만 보여 줍니다. 지역을 바꾸면 1일로 돌아갑니다.
+  if (state.dayOf !== state.area) { state.day = 1; state.dayOf = state.area; }
+  const day = days > 1 ? state.day : 1;
+  const stepDay = i => days > 1 ? 1 + g.legs.slice(0, i+1).filter(l => l[4]).length : 1;
   $("#guide").innerHTML = `<div class="best"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>추천 시간대 · ${g.best}</div>
     <div><h4>왜 이 ${list.length}곳인가요?</h4><p>${g.why}</p></div>
-    <div><h4>왜 이 순서인가요?</h4><p>${g.order}</p></div>`;
+    <div><h4>왜 이 순서인가요?</h4><p>${g.order}</p>
+      <div class="daytabs" id="dayTabs" role="tablist" aria-label="날짜 고르기" hidden></div>
+      <ol class="whystep">${list.map((s,i) => stepDay(i) !== day ? "" : `<li><b>${i+1}. ${s.name}</b> ${STEP_WHY[s.name] || "앞 장소에서 이어 가기 가까운 순서예요."}</li>`).join("")}</ol></div>`;
   // 다른 촬영지를 모두 코스에 넣은 지역은 목록을 빼고 설명만 둡니다.
-  $("#guideAfter").innerHTML = `${g.others.length ? `<div><h4>같은 지역의 다른 촬영지</h4>
-      <ul>${g.others.map(([n,w]) => `<li>${n}<small>${w}</small></li>`).join("")}</ul></div>` : ""}
-    <p><b>코스 끝</b> ${g.end}</p>
-    <p>${g.othersWhy}</p><p><b>알아 두세요</b> ${g.tipEnd}</p>
-    <p class="asof">정보 기준일 ${INFO_DATE} · 이동 시간은 지도 앱 실측이 아닌 추정 범위예요.</p>`;
-  $("#steps").innerHTML = list.map((s,i) => { const leg = legLine(g, list, i); return `<li class="step">
+  $("#dayTabs").hidden = days < 2;
+  $("#dayTabs").innerHTML = days > 1 ? Array.from({length: days}, (_, k) => `<button role="tab" data-day="${k+1}" aria-selected="${k+1===day}">${k+1}일</button>`).join("") : "";
+  $("#steps").innerHTML = list.map((s,i) => { if (stepDay(i) !== day) return ""; const leg = legLine(g, list, i); return `<li class="step">
       <span class="dot">${i+1}</span>
       <div><span class="label">${leg.day ? `${leg.day}일째 · ` : ""}STEP ${i+1}${leg.at ? ` · <span class="time">${leg.at}</span>` : ""} · ${s.town}</span>
         <span class="move">${leg.text}</span>
         <div class="row"><h3>${s.name}</h3>${acts(s)}</div>
         <span class="work">《${WORKS[s.work].name}》</span>${epBadge(s)}
-        ${notice(s)}${tags(s)}
+        ${notice(s)}${bookBox(s)}${tags(s)}
         ${spoil(s)}
         ${tipBox(s)}
-        ${visitBox(s)}
         ${mapLinks(s)}
         ${s.photo ? `<figure class="shot"><img src="${s.photo.url}" alt="${s.name} 풍경 사진" loading="lazy" width="480" height="320" onerror="this.parentElement.hidden=true"><figcaption>${credit(s)}</figcaption></figure>` : ""}</div></li>`; }).join("");
 }
@@ -1274,19 +1510,6 @@ function selectArea(k, fromKeyboard){
   $("#routeStatus").textContent = `${AREAS[k].name} 코스를 골랐어요. 촬영지 ${inArea(k).length}곳.`;
 }
 
-// 코스 주소 복사: 클립보드 기능이 막힌 곳(오래된 브라우저, http)에서는 숨은 입력칸으로 한 번 더 시도합니다.
-async function copyCourse(){
-  const url = location.href;
-  let ok = false;
-  try { await navigator.clipboard.writeText(url); ok = true; } catch (e) {
-    try {
-      const t = document.createElement("textarea");
-      t.value = url; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
-      document.body.appendChild(t); t.select(); ok = document.execCommand("copy"); t.remove();
-    } catch (e2) {}
-  }
-  toast(ok ? `${AREAS[state.area].name} 코스 주소를 복사했어요.` : "복사하지 못했어요. 주소창의 주소를 직접 복사해 주세요.");
-}
 async function shareCourse(){
   try { await navigator.share({title:`장면 따라 제주 · ${$("#routeTitle").textContent}`, url:location.href}); }
   catch (e) { /* 사용자가 공유 창을 닫은 경우 — 아무것도 하지 않아요 */ }
@@ -1301,7 +1524,7 @@ function renderWorks(){
       return `<article class="wcard">
         <span class="meta">${w.meta}</span><h3>《${w.name}》</h3>
         <p>${w.intro}</p><span class="cast">출연 ${w.cast}</span>
-        ${n ? `<button class="go" data-work-go="${k}">제주 촬영지 ${n}곳 보기 →</button>` : `<span class="cast">제주 촬영지를 확인하는 중이에요.</span>`}</article>`;
+        ${n ? `<button class="go" data-work-go="${k}">[제주 촬영지 ${n}곳 보기 →]</button>` : `<span class="go" aria-disabled="true">[제주 촬영지 확인 중]</span>`}</article>`;
     }).join("");
     return cards ? `<section class="wgroup" style="--c:var(--${g.c});--cs:var(--${g.c}-soft)" aria-label="${g.name}"><h3 class="wgroup-title">${g.name}</h3><p class="sub">${g.note}</p><div class="wgrid">${cards}</div></section>` : "";
   }).join("");
@@ -1319,11 +1542,17 @@ function myRow(s){
 function renderMy(){
   [["liked","하트"],["marked","북마크"]].forEach(([kind,label]) => {
     const list = SPOTS.filter(s => state[kind].has(s.id));
+    // 지도는 촬영지가 있을 때만 보여 주고, 없으면 목록(빈 안내)을 그대로 둡니다.
+    const mapOn = state.myView[kind]==="map" && list.length > 0;
     $(`#my-${kind}-count`).textContent = `${list.length}곳`;
+    document.querySelectorAll(`[data-kind="${kind}"] [data-listview]`).forEach(b => b.setAttribute("aria-pressed", b.dataset.listview===(mapOn ? "map" : "list")));
+    $(`#my-${kind}`).hidden = mapOn;
+    $(`#my-${kind}-map`).hidden = !mapOn;
     $(`#my-${kind}`).innerHTML = list.length ? list.map(myRow).join("")
       : `<li class="mempty"><svg role="img" aria-label="귤복이"><use href="#gyul-sad"/></svg>
           <p>아직 ${label}를 누른 촬영지가 없어요.<br>촬영지 카드의 ${label} 버튼을 눌러 보세요.</p>
           <button class="btn" data-view="scenery">촬영지 둘러보기</button></li>`;
+    if (mapOn) drawSpotMap(`my-${kind}-map`, list);
   });
 }
 
@@ -1363,8 +1592,9 @@ const ABOUT = [
   {key:"now", tab:"지금 제주", title:"지금 제주", lead:"", points:[
     ["옷차림", "바람이 강해 같은 기온이라도 육지보다 춥게 느껴져요. 얇은 겉옷 하나를 챙기면 좋아요."],
     ["날씨", "섬 북쪽(제주시)과 남쪽(서귀포)의 날씨가 다른 날이 많아요. 비가 오면 반대편으로 가 보세요."]]},
+  {key:"jeju", tab:"제주는요", title:"제주는요", lead:"한라산·오름·해녀·삼다도·세계유산·감귤로 보는 제주 이야기예요.", points:[]},
   {key:"halla", tab:"한라산", title:"한라산", lead:"섬 한가운데 솟은 1,947m 화산이에요. 남한에서 가장 높은 산이에요.", points:[
-    ["정상 코스", "백록담까지는 성판악·관음사 코스로 가요. 미리 탐방 예약을 해야 해요."],
+    ["정상 코스", "백록담까지는 성판악·관음사 코스로 가요. 미리 탐방 예약을 해야 해요. <a href=\"https://visithalla.jeju.go.kr/main/main.do\" target=\"_blank\" rel=\"noopener noreferrer\">한라산 탐방 예약 ↗</a>"],
     ["가볍게 오르기", "어리목·영실 코스는 윗세오름까지 가는 길로, 예약 없이 오를 수 있어요."],
     ["입산 시간", "계절마다 입산 통제 시간이 달라요. 출발 전에 한라산국립공원 누리집을 확인하세요."]]},
   {key:"oreum", tab:"오름", title:"오름 368개", lead:"한라산 둘레에 흩어진 작은 화산이에요. 20~30분이면 오르는 곳이 많아요.", points:[
@@ -1381,7 +1611,7 @@ const ABOUT = [
     ["돌하르방", "마을 입구를 지키던 돌 석상이에요. 지금은 제주의 상징처럼 쓰여요."]]},
   {key:"heritage", tab:"세계유산", title:"세계자연유산", lead:"한라산, 성산일출봉, 거문오름 용암동굴계가 2007년에 유네스코 세계자연유산으로 등재됐어요.", points:[
     ["성산일출봉", "바닷속 화산 폭발로 생긴 분화구예요. 이름처럼 해돋이 명소예요."],
-    ["거문오름", "하루 탐방 인원이 정해져 있어 미리 예약해야 해요."],
+    ["거문오름", "하루 탐방 인원이 정해져 있어 미리 예약해야 해요. <a href=\"https://www.jeju.go.kr/wnhcenter/index.htm\" target=\"_blank\" rel=\"noopener noreferrer\">제주세계자연유산센터 ↗</a>"],
     ["만장굴", "거문오름 용암동굴계에 속한 용암동굴이에요. 정비로 문을 닫는 때가 있어 가기 전에 확인해 보세요."]]},
   {key:"gyul", tab:"감귤", title:"감귤", lead:"늦가을부터 겨울까지 귤밭이 주황빛으로 물들어요.", points:[
     ["귤 따기 체험", "11~12월쯤 체험 농장에서 직접 따 볼 수 있어요."],
@@ -1395,18 +1625,38 @@ const ABOUT = [
     ["오일장", "닷새마다 서는 장이에요. 제주시 민속오일장은 날짜 끝자리가 2·7인 날 열려요."],
     ["제주말", "'혼저 옵서예'는 어서 오세요, '맨도롱 또똣'은 따뜻하다는 뜻이에요."]]}
 ];
+// 탭은 지금 제주 · 제주는요 · 제주 팁 세 개입니다. '제주는요' 칸에는 아래 여섯 주제를 차례로 넣어 보여 줍니다.
+const SUB_KEYS = ["halla", "oreum", "haenyeo", "samda", "heritage", "gyul"];
+const TABS = ABOUT.filter(a => !SUB_KEYS.includes(a.key));
 let aboutKey = "now";
+let subKey = "halla"; // 제주는요 안에서 고른 주제
 function renderAbout(){
   const tabs = $("#aboutTabs");
-  tabs.innerHTML = ABOUT.map(a => `<button role="tab" id="atab-${a.key}" aria-controls="aboutPanel"
-    aria-selected="${a.key===aboutKey}" tabindex="${a.key===aboutKey ? 0 : -1}"${a.key==="tip" ? ` class="tip"` : ""} data-about="${a.key}">${a.tab}</button>`).join("");
+  tabs.innerHTML = TABS.map(a => `<button role="tab" id="atab-${a.key}" aria-controls="aboutPanel"
+    aria-selected="${a.key===aboutKey}" tabindex="${a.key===aboutKey ? 0 : -1}" class="tip" data-about="${a.key}">${a.tab}</button>`).join("");
   const a = ABOUT.find(x => x.key===aboutKey);
   const p = $("#aboutPanel");
   p.className = `ipanel${a.key==="now" ? " now" : ""}`;
   p.setAttribute("aria-labelledby", `atab-${a.key}`);
-  p.innerHTML = `<h3>${a.title}</h3><p class="lead">${a.lead}</p>
-    <ul>${a.points.map(([b,t]) => `<li><b>${b}</b><span>${t}</span></li>`).join("")}</ul>`;
+  const list = t => `<ul>${t.points.map(([b,x]) => `<li><b>${b}</b><span>${x}</span></li>`).join("")}</ul>`;
+  if (a.key === "jeju") {
+    // '제주는요'는 아래 여섯 주제를 탭바로 고르고, 고른 주제의 내용만 아래에 보여 줍니다.
+    const sub = ABOUT.find(x => x.key===subKey);
+    p.innerHTML = `<h3>${a.title}</h3><p class="lead">${a.lead}</p>`
+      + `<div class="itabs subtabs" role="tablist" aria-label="제주는요 주제">`
+      + SUB_KEYS.map(k => {
+          const t = ABOUT.find(x => x.key===k);
+          return `<button role="tab" aria-selected="${k===subKey}" data-sub="${k}">${t.tab}</button>`;
+        }).join("")
+      + `</div><div class="ptopic"><h4>${sub.title}</h4><p class="lead">${sub.lead}</p>${list(sub)}</div>`;
+  } else {
+    p.innerHTML = `<h3>${a.title}</h3><p class="lead">${a.lead}</p>${list(a)}`;
+  }
 }
+$("#aboutPanel").addEventListener("click", e => {
+  const b = e.target.closest("[data-sub]");
+  if (b) { subKey = b.dataset.sub; renderAbout(); }
+});
 function pickAbout(key, focus){
   aboutKey = key;
   renderAbout();
@@ -1418,11 +1668,11 @@ $("#aboutTabs").addEventListener("click", e => {
 });
 // 탭 목록의 키보드 사용: ← → 로 옆 탭, Home/End 로 처음·끝 탭
 $("#aboutTabs").addEventListener("keydown", e => {
-  const i = ABOUT.findIndex(x => x.key===aboutKey), n = ABOUT.length;
+  const i = TABS.findIndex(x => x.key===aboutKey), n = TABS.length;
   const j = {ArrowRight:(i+1)%n, ArrowLeft:(i-1+n)%n, Home:0, End:n-1}[e.key];
   if (j===undefined) return;
   e.preventDefault();
-  pickAbout(ABOUT[j].key, true);
+  pickAbout(TABS[j].key, true);
 });
 
 // ---------- 화면 바꾸기 (하단 탭바) ----------
@@ -1456,7 +1706,8 @@ document.addEventListener("click", e => {
   if (!t) return;
   if (t.dataset.view) setView(t.dataset.view);
   else if (t.dataset.scenery) { state.scenery = t.dataset.scenery; renderScenery(); }
-  else if (t.dataset.work) { state.work = t.dataset.work; renderScenery(); }
+  else if (t.dataset.mood) { state.mood = t.dataset.mood; renderScenery(); }
+  else if (t.dataset.listview) { state.myView[t.closest("[data-kind]").dataset.kind] = t.dataset.listview; renderMy(); }
   else if (t.dataset.workGo) {
     // 그 작품의 촬영지가 있는 첫 풍경으로 맞춰 '결과 없음'이 먼저 뜨지 않게 합니다.
     state.work = t.dataset.workGo;
@@ -1464,10 +1715,10 @@ document.addEventListener("click", e => {
       state.scenery = Object.keys(SCENERY).find(k => SPOTS.some(s => s.work===state.work && s.scenery===k));
     setView("scenery");
   }
-  else if (t.dataset.reset) { state.work = "전체"; renderScenery(); }
+  else if (t.dataset.reset) { state.work = "전체"; state.mood = "전체"; renderScenery(); }
   else if (t.dataset.course) { state.area = t.dataset.course; setView("route"); }
   else if (t.dataset.area && t.closest("#routeMap,#areas")) selectArea(t.dataset.area, false);
-  else if (t.id==="copyCourse") copyCourse();
+  else if (t.dataset.day && t.closest("#dayTabs")) { state.day = +t.dataset.day; renderRoute(); }
   else if (t.id==="shareCourse") shareCourse();
   else if (t.dataset.heart) toggleMark("liked", +t.dataset.heart);
   else if (t.dataset.mark) toggleMark("marked", +t.dataset.mark);
@@ -1486,7 +1737,30 @@ document.addEventListener("keydown", e => {
 function openFromHash(){
   const [v, k] = location.hash.slice(1).split("/");
   if (v==="route" && AREAS[k]) state.area = k;
+  if (v==="spot") {                       // #spot/번호: 챗봇 카드로 들어온 경우 그 촬영지를 보여 줍니다
+    closeChat();
+    pendingSpot = Number(k) || null;
+    if (!showSpot(pendingSpot)) setView("scenery");   // 서버 자료가 아직이면 받은 뒤에 다시 찾습니다
+    return;
+  }
   setView(v || "home");
+}
+
+// 서버 번호(sid)로 촬영지를 찾아 풍경 화면에서 그 카드로 이동합니다. 찾았으면 true.
+let pendingSpot = null;
+function showSpot(sid){
+  const s = sid && SPOTS.find(x => x.sid===sid);
+  if (!s) return false;
+  pendingSpot = null;
+  state.scenery = SCENERY[s.scenery] ? s.scenery : "기타";
+  state.work = "전체"; state.mood = "전체";
+  setView("scenery", true);
+  const el = document.getElementById("spot-"+sid);
+  if (!el) return false;
+  el.scrollIntoView({block:"center"});
+  el.classList.add("hit");
+  setTimeout(() => el.classList.remove("hit"), 2500);
+  return true;
 }
 window.addEventListener("hashchange", openFromHash);
 
@@ -1499,8 +1773,8 @@ function renderSummary(){
 // 처음 그리기
 Object.entries(SCENERY).forEach(([k,c]) => $("#sceneryBar").insertAdjacentHTML("beforeend",
   `<button class="chip" data-scenery="${k}" style="--c:var(--${c});--cs:var(--${c}-soft)">${k}</button>`));
-["전체", ...Object.keys(WORKS)].forEach(k => $("#workBar").insertAdjacentHTML("beforeend",
-  `<button class="chip" data-work="${k}">${k==="전체" ? "전체" : WORKS[k].name}</button>`));
+["전체", ...MOOD_TAGS].forEach(k => $("#moodBar").insertAdjacentHTML("beforeend",
+  `<button class="chip" data-mood="${k}">${k}</button>`));
 renderSeason();
 setMyNote();
 renderSummary();
@@ -1530,7 +1804,7 @@ function mergeServer(list){
     const pos = it.lat!=null && it.lng!=null ? toXY(it.lat, it.lng) : local ? {x:local.x, y:local.y} : {x:300, y:160};
     return {id: local ? local.id : nextId++, sid: Number(it.id) || null, name:esc(it.name), work:it.work, ep: it.ep ? esc(it.ep) : null,
       scenery:it.scenery, area:it.area, town:esc(it.town), order: local ? local.order : 100 + pos.x, x:pos.x, y:pos.y,
-      scene:esc(it.scene), tip:esc(it.tip),
+      lat: it.lat ?? null, lng: it.lng ?? null, scene:esc(it.scene), tip:esc(it.tip),
       photo: it.photo ? {url:esc(it.photo.url), credit:esc(it.photo.credit), source: it.photo.source ? esc(it.photo.source) : null} : null,
       visit: it.visit ? escVisit(it.visit) : null, pet: escBadge(it.pet), able: escBadge(it.able), notice: escNotice(it.notice)};
   });
@@ -1548,13 +1822,66 @@ async function loadFromServer(){
     SPOTS = merged;
     renderSummary();
     setView(state.view, true);
+    if (pendingSpot) showSpot(pendingSpot);
     setSource("server", `서버 DB 에서 촬영지 ${SPOTS.length}곳을 불러왔어요.`);
     syncLikes();   // 촬영지의 서버 번호를 안 뒤에 하트를 서버 찜과 맞춥니다
   } catch (e) {
-    setSource("offline", "서버에 연결하지 못해서, 화면에 들어 있는 데이터로 보여 드려요.");
+    setSource("offline", "");
   }
 }
 loadFromServer();
+
+// ---------- 날씨 (홈 맨 아래) ----------
+// 웹의 /weather-data 가 서버 /weather 를 받아 줍니다. 못 받으면 안내 한 줄만 보여 주고 나머지 화면은 그대로 둡니다.
+const WX_ICON = {sun:"☀️", cloud:"☁️", rain:"🌧️", snow:"❄️", fog:"🌫️"};
+const WX_WEEK = ["일","월","화","수","목","금","토"];
+const wxDate = d => { const [y,m,dd] = d.split("-").map(Number); return `${m}/${dd}(${WX_WEEK[new Date(y,m-1,dd).getDay()]})`; };
+const wxWind = v => v == null ? "-" : `${v}m/s`;
+const wxTemp = d => `${Math.round(d.temp_min)}° / ${Math.round(d.temp_max)}°`;
+const wxIcon = (icon, label) => `<span class="wx-ico" role="img" aria-label="${esc(label)}">${WX_ICON[icon] || "☁️"}</span>`;
+
+function renderWeather(w){
+  const areas = w.areas || [];
+  const now = areas.filter(a => a.days && a.days[0]).map(({area, days}) => {
+    const t = days[0];
+    return `<div class="wx-now">${wxIcon(t.icon, t.label)}<div><b>${esc(area)}</b> · ${esc(t.label)}<p class="wx-sub">${wxTemp(t)}${t.rain_prob != null ? ` · 강수 ${t.rain_prob}%` : ""}</p></div></div>`;
+  }).join("");
+  const tables = areas.map(({area, days}) => {
+    const rows = days.map(d => `<tr><td>${wxDate(d.date)}</td><td>${WX_ICON[d.icon] || "☁️"} ${esc(d.label)}</td><td>${wxTemp(d)}</td><td>${d.rain_prob == null ? "-" : d.rain_prob + "%"}</td><td>${wxWind(d.wind_max)}</td><td>${wxWind(d.gust_max)}</td></tr>`).join("");
+    return `<div class="wx-tbl"><table><caption>${esc(area)} 7일 날씨</caption><thead><tr><th>날짜</th><th>날씨</th><th>기온</th><th>강수</th><th>최대 풍속</th><th>최대 돌풍</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }).join("");
+  // 기상특보는 오늘 날씨 바로 아래에 얇은 줄로 둡니다. 특보가 없으면 없다는 줄을 보여 줍니다.
+  const adv = (w.advisories || []).map(a => `<p class="wx-alert${a.level === "warning" ? " warn" : ""}"><b>[기상특보]</b> ${esc(a.area)} ${wxDate(a.date)} · ${esc(a.text)}</p>`).join("");
+  const advHtml = adv
+    ? `${adv}<p class="wx-note">※ 예보 값으로 계산한 참고 표시예요. 기상청이 발표한 공식 특보는 기상청에서 확인하세요.</p>`
+    : `<p class="wx-alert"><b>[기상특보]</b> 7일 안에 강풍 주의 기준을 넘는 날은 없어요.</p>`;
+  $("#wxBody").innerHTML = `<p class="wx-msg">${esc(w.message)}</p><div class="wx-now-row">${now}</div>${advHtml}${tables}`;
+}
+
+async function loadWeather(){
+  try {
+    const res = await fetch("/weather-data", {cache:"no-store"});
+    if (!res.ok) throw new Error(String(res.status));
+    renderWeather(await res.json());
+  } catch (e) {
+    $("#wxBody").innerHTML = `<p class="wx-note" role="status">날씨를 불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.</p>`;
+  }
+}
+loadWeather();
+
+// ---------- 챗봇 ----------
+// 창 안은 Next 의 /chat-frame 입니다. 창이 닫혀도 iframe 은 남겨 두어 대화가 이어집니다.
+// closeChat 은 처음 그릴 때(openFromHash)도 불리므로, 변수에 담아 두지 않고 부를 때마다 요소를 찾습니다.
+function closeChat(){ $("#chatFrame").hidden = true; $("#chatFab").setAttribute("aria-expanded", "false"); $("#chatFab").setAttribute("aria-label", "챗봇 열기"); }
+const chatFab = $("#chatFab"), chatFrame = $("#chatFrame");
+chatFab.addEventListener("click", () => {
+  if (!chatFrame.hidden) return closeChat();
+  if (!chatFrame.src) chatFrame.src = "/chat-frame";
+  chatFrame.hidden = false;
+  chatFab.setAttribute("aria-expanded", "true"); chatFab.setAttribute("aria-label", "챗봇 닫기");
+});
+// 창 안의 닫기 버튼. 같은 주소에서 온 알림만 받습니다.
+window.addEventListener("message", e => { if (e.origin===location.origin && e.data && e.data.type==="chat-close") closeChat(); });
 </script>
 </body>
 </html>
