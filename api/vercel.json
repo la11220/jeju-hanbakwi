@@ -1,4 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["syd1"]
+  "regions": ["syd1"],
+  "ignoreCommand": "[ $(( 0x$(echo \"${VERCEL_GIT_COMMIT_SHA:-0000000}\" | cut -c1-8) % 10 )) -ne 0 ]"
 }

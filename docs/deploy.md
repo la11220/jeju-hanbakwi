@@ -151,5 +151,7 @@ python -m tools.check_live --api https://<서버 주소>
 ## 다시 배포하기
 
 `main` 브랜치에 푸시하면 Vercel 이 서버와 웹을 자동으로 다시 배포합니다.
+
+**배포 비율(평소 10번에 1번 정도)**: 푸시는 매번 하지만, 커밋 해시(`VERCEL_GIT_COMMIT_SHA` 앞 8자리)를 10으로 나눈 나머지가 0일 때만 빌드합니다(`api/vercel.json`, `web/vercel.json` 의 `ignoreCommand`). 나머지는 빌드를 건너뜁니다. 해시 기준이라 정확히 열 번에 한 번은 아닙니다. 최종 확정 때는 따로 배포를 요청합니다.
 환경변수만 바꿨을 때는 Vercel 의 Deployments 에서 **Redeploy** 를 눌러야 반영됩니다.
 앱의 웹 빌드는 5단계의 두 명령을 다시 실행합니다.
