@@ -214,8 +214,17 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .motif{display:flex;justify-content:center;gap:22px;margin:24px 0 0;color:#c2410c;opacity:.6}
 .motif svg{width:26px;height:26px}
 /* 히어로 아래 버튼 두 개 */
-.hero-cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.hero-cta .btn.alt{background:var(--tangerine);border-color:var(--tangerine);color:#fff}
+.btn.alt{background:var(--tangerine);border-color:var(--tangerine);color:#fff}
+/* 내 동선: 하트·북마크한 촬영지에만 나오는 초록 버튼, 마이페이지 내 동선 패널 */
+.route-add{display:inline-flex;align-items:center;margin-left:8px;border-radius:999px;padding:4px 12px;font-size:.82rem;font-weight:700;border:1px solid #15803d;background:#16a34a;color:#fff;vertical-align:middle}
+.route-add[aria-pressed="true"]{background:#fff;color:#15803d}
+.route-open{margin-top:12px}
+.myroute{margin-top:28px}
+.myroute h3{font-size:1.1rem;margin-bottom:10px}
+.route-ol{margin:10px 0 0;padding-left:22px;line-height:1.8}
+.route-list{margin-top:12px}
+.route-list summary{cursor:pointer;font-weight:700}
+.myroute [hidden]{display:none!important}
 /* 날씨 카드의 기온 막대(-5~25°C 기준)와 강수 확률 막대 */
 .wx-bar{position:relative;display:block;height:6px;border-radius:999px;background:var(--line);margin-top:6px;overflow:hidden}
 .wx-temp i{position:absolute;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#60a5fa,var(--tangerine))}
@@ -645,11 +654,6 @@ body[data-view="home"] footer{display:none}
       <p class="who"><b>귤복이</b> · 촬영지를 안내하는 감귤 길잡이</p>
     </div>
     <p class="hero-line">드라마 속 그 장면을 제주에서 직접 걸어 보세요.</p>
-    <!-- 히어로 바로 아래 행동 버튼: 촬영지 보기 · 동선 짜기 (data-view 로 화면을 바꿉니다) -->
-    <div class="hero-cta">
-      <button class="btn alt" data-view="scenery">촬영지 둘러보기</button>
-      <button class="btn" data-view="route">동선 짜기</button>
-    </div>
     <section class="about" aria-labelledby="about-title">
       <h2 id="about-title">제주는 이런 곳이에요</h2>
       <!-- 주제 버튼을 누르면 아래 칸의 설명이 바뀝니다. 내용은 스크립트의 ABOUT 에서 그립니다. -->
@@ -734,8 +738,21 @@ body[data-view="home"] footer{display:none}
           <button class="chip" data-listview="map" aria-pressed="false">지도</button></div>
         <ul id="my-marked"></ul>
         <div class="mymap" id="my-marked-map" hidden></div>
+        <button class="btn alt route-open" type="button" data-route-open>내 동선에 넣기</button>
       </section>
     </div>
+    <section class="myroute" id="my-route-sec" aria-labelledby="my-route-title">
+      <h3 id="my-route-title">내 동선 <small id="my-route-count"></small></h3>
+      <div class="mempty" id="my-route-empty" hidden>
+        <p>아직 내 동선에 넣은 촬영지가 없어요. 하트나 북마크한 촬영지의 <b>내 동선에 넣기</b>를 눌러 보세요.</p>
+        <button class="btn" type="button" data-view="scenery">촬영지 둘러보기</button>
+      </div>
+      <div class="mymap" id="my-route-map" hidden></div>
+      <details class="route-list" id="my-route-details" hidden>
+        <summary>목록</summary>
+        <ol class="route-ol" id="my-route-list"></ol>
+      </details>
+    </section>
   </section>
 </main>
 
@@ -1126,12 +1143,13 @@ const credit = s => s.photo.source
 
 const $ = s => document.querySelector(s);
 // likeMode: "server" 면 하트를 서버 찜에도 저장, "local" 이면 이 브라우저에만 (서버에 닿지 못할 때)
-const state = {view:"home", scenery:"바다", work:"전체", mood:"전체", area:"seogwipo-east", day:1, dayOf:null, liked:new Set(), marked:new Set(), likeMode:"local", myView:{liked:"list", marked:"list"}};
+const state = {view:"home", scenery:"바다", work:"전체", mood:"전체", area:"seogwipo-east", day:1, dayOf:null, liked:new Set(), marked:new Set(), likeMode:"local", myView:{liked:"list", marked:"list"}, route:[]};
 // 하트·북마크는 이 브라우저에만 저장합니다. (예전 '찜' 목록은 하트로 옮겨 읽습니다)
 try {
   const read = k => JSON.parse(localStorage.getItem(k) || "[]");
   [...read("liked"), ...read("saved")].forEach(id => state.liked.add(id));
   read("marked").forEach(id => state.marked.add(id));
+  state.route = read("myRoute");   // 내 동선: 촬영지 id 를 넣은 순서대로
 } catch (e) {}
 
 // ---------- 지도 ----------
@@ -1326,6 +1344,31 @@ async function toggleMark(kind, id){
     }
   }
   toast(`${spot.name} — ${on ? m.added : m.removed}.`);
+}
+
+// ---------- 내 동선 ----------
+// 하트·북마크한 촬영지에서 '내 동선에 넣기'로 담는 목록. 이 브라우저에만 저장합니다.
+const routeBtn = s => {
+  const on = state.route.includes(s.id);
+  if (!(on || state.liked.has(s.id) || state.marked.has(s.id))) return "";
+  return `<button class="route-add" type="button" data-route="${s.id}" aria-pressed="${on}">${on ? "내 동선에서 빼기" : "내 동선에 넣기"}</button>`;
+};
+function paintRoute(id){
+  const on = state.route.includes(id);
+  document.querySelectorAll(`[data-route="${id}"]`).forEach(b => {
+    b.setAttribute("aria-pressed", on);
+    b.textContent = on ? "내 동선에서 빼기" : "내 동선에 넣기";
+  });
+}
+function toggleRoute(id){
+  const spot = SPOTS.find(s => s.id===id);
+  if (!spot) return;
+  const on = !state.route.includes(id);
+  state.route = on ? [...state.route, id] : state.route.filter(x => x !== id);
+  try { localStorage.setItem("myRoute", JSON.stringify(state.route)); } catch (e) {}
+  paintRoute(id);
+  if (state.view==="my") renderMy();
+  toast(`${spot.name} — ${on ? "내 동선에 넣었어요" : "내 동선에서 뺐어요"}.`);
 }
 
 // ---------- 하트를 서버 찜에 저장 (웹의 /scene-likes → FastAPI /me/favorites) ----------
@@ -1737,7 +1780,7 @@ function openSpot(id){
   const dlg = $("#spotDlg");
   dlg.dataset.sid = sid || "";
   dlg.innerHTML = `<div class="sd-head"><div><span class="meta">《${WORKS[s.work].name}》${s.ep ? ` · ${s.ep}` : ""} · ${kind}</span>
-      <h2 id="spotDlgTitle">${s.name}</h2><p class="sub">${AREAS[s.area].name} · ${s.town}</p></div>
+      <h2 id="spotDlgTitle">${s.name}</h2><p class="sub">${AREAS[s.area].name} · ${s.town}</p>${routeBtn(s)}</div>
       <button class="sd-close" type="button" data-sd-close aria-label="닫기">✕</button></div>
     <div class="sd-body">
       <div class="sd-info">
@@ -1895,6 +1938,18 @@ function renderMy(){
           <button class="btn" data-view="scenery">촬영지 둘러보기</button></li>`;
     if (mapOn) drawSpotMap(`my-${kind}-map`, list);
   });
+  renderRouteMy();
+}
+// 마이페이지 '내 동선': 지도를 먼저 보여 주고, 아래 목록은 접어 둡니다.
+function renderRouteMy(){
+  const list = state.route.map(id => SPOTS.find(s => s.id===id)).filter(Boolean);
+  const has = list.length > 0;
+  $("#my-route-count").textContent = `${list.length}곳`;
+  $("#my-route-empty").hidden = has;
+  $("#my-route-map").hidden = !has;
+  $("#my-route-details").hidden = !has;
+  $("#my-route-list").innerHTML = list.map(s => `<li>${s.name} <button class="chip" type="button" data-route-remove="${s.id}">빼기</button></li>`).join("");
+  if (has) drawSpotMap("my-route-map", list);
 }
 
 // 계절: 3~5월 봄, 6~8월 여름, 9~11월 가을, 12~2월 겨울. 주소에 ?season=summer 처럼 붙이면 그 계절로 볼 수 있어요.
@@ -2063,6 +2118,9 @@ document.addEventListener("click", e => {
   else if (t.id==="shareCourse") shareCourse();
   else if (t.dataset.heart) toggleMark("liked", +t.dataset.heart);
   else if (t.dataset.mark) toggleMark("marked", +t.dataset.mark);
+  else if (t.dataset.route) toggleRoute(+t.dataset.route);
+  else if (t.dataset.routeRemove) toggleRoute(+t.dataset.routeRemove);
+  else if (t.dataset.routeOpen !== undefined) $("#my-route-sec").scrollIntoView({behavior: "smooth", block: "start"});
 });
 // 지역 라디오 묶음: ← → ↑ ↓ 로 옆 지역, Home/End 로 처음·끝 지역
 document.addEventListener("keydown", e => {
