@@ -111,3 +111,39 @@ export type Review = {
   created_at: string;
   mine: boolean;
 };
+
+// ---------- 관리자 (docs/api.md 의 관리자 주소) ----------
+
+/** 관리자 목록의 여행지: 숨긴 곳도 옵니다. 좌표는 비어 있을 수 있습니다. */
+export type AdminSpot = Omit<Spot, "lat" | "lng"> & { lat: number | null; lng: number | null; hidden: boolean };
+export type AdminSpotPage = { items: AdminSpot[]; next_cursor: number | null };
+
+/** 추가·수정에 보내는 칸. 수정은 보낸 칸만 고칩니다. */
+export type SpotInput = Partial<{
+  title: string;
+  category: string;
+  area: string;
+  address: string;
+  one_liner: string;
+  overview: string;
+  theme_tags: string[];
+  indoor: boolean;
+  lat: number | null;
+  lng: number | null;
+  image_url: string | null;
+  image_credit: string | null;
+  image_source_url: string | null;
+  hidden: boolean;
+}>;
+
+export type AdminUser = {
+  id: string;
+  email: string | null;
+  suspended: boolean;
+  created_at: string | null;
+  favorite_count: number;
+};
+export type AdminUserPage = { items: AdminUser[]; next_cursor: number | null };
+
+/** GET /meta 의 선택지 (서버 constants.py 와 같음) */
+export type ServerMeta = { themes: string[]; areas: string[]; categories: string[] };

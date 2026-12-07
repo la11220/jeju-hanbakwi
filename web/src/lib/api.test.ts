@@ -104,3 +104,12 @@ describe("callChat (Next 서버 → FastAPI)", () => {
     expect(init.headers).toMatchObject({ Authorization: "Bearer tok", "X-Gemini-Key": "AIzaSyExampleExampleExample1234" });
   });
 });
+
+import { adminListQuery } from "./api";
+describe("adminListQuery", () => {
+  it("빈 칸은 빼고 쿼리를 만듭니다", () => {
+    expect(adminListQuery({ q: "", hidden: true, cursor: null, size: 20 })).toBe("?hidden=true&size=20");
+    expect(adminListQuery({ q: "김녕", cursor: 12 })).toBe("?q=%EA%B9%80%EB%85%95&cursor=12");
+    expect(adminListQuery({})).toBe("");
+  });
+});

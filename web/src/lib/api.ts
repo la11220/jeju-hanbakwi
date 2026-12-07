@@ -1,6 +1,20 @@
 // 이 파일이 하는 일: 서버(FastAPI)와 통하는 유일한 문입니다.
 // 화면은 fetch 를 직접 부르지 않고 여기 함수만 씁니다. 주소·응답 모양은 docs/api.md 를 따릅니다.
-import type { ChatReply, ChatTurn, ChatUsage, Review, Spot, SpotList, Weather } from "./types";
+import type {
+  AdminSpot,
+  AdminSpotPage,
+  AdminUser,
+  AdminUserPage,
+  ChatReply,
+  ChatTurn,
+  ChatUsage,
+  Review,
+  ServerMeta,
+  Spot,
+  SpotInput,
+  SpotList,
+  Weather,
+} from "./types";
 
 // 배포에서는 Vercel 환경변수 NEXT_PUBLIC_API_URL 에 서버 주소를 넣습니다. 비어 있으면 내 PC 의 서버를 부릅니다.
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
@@ -192,4 +206,76 @@ export async function getWeather(): Promise<Weather> {
 /** (Next 서버 전용) FastAPI 의 GET /chat/usage. */
 export async function callChatUsage(token: string): Promise<ChatUsage> {
   return (await (await authed("/chat/usage", token)).json()) as ChatUsage;
+}
+
+// ---------- 관리자 화면 (브라우저 → Next 의 /admin-api → FastAPI) ----------
+// 브라우저는 토큰을 보지 않습니다. Next 서버(app/admin-api)가 구글 세션 쿠키로 토큰을 붙입니다.
+
+/** 관리자 주소의 응답 오류를 사람이 읽을 문장으로 바꿉니다. 422 의 기술적인 내용은 보여 주지 않습니다. */
+function adminMessage(status: number, data: unknown): string {
+  const d = data as { error?: unknown; detail?: unknown } | null;
+  if (typeof d?.error === "string") return d.error;
+  if (typeof d?.detail === "string") return d.detail;
+  if (status === 422) return "입력한 내용을 다시 확인해 주세요.";
+  return `서버가 오류를 돌려줬어요. (${status})`;
+}
+
+async function adminCall<T>(path: string, init: RequestInit = {}): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`/admin-api${path}`, {
+      ...init,
+      headers: { "Content-Type": "application/json" },
+      cache: "no-store",
+    });
+  } catch {
+    throw new ApiError(0, "서버에 연결하지 못했어요.");
+  }
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new ApiError(res.status, adminMessage(res.status, data));
+  return data as T;
+}
+
+/** 목록 주소의 쿼리 문자열. 빈 칸은 빼서 보냅니다. */
+export function adminListQuery(params: Record<string, string | number | boolean | null | undefined>): string {
+  const q = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== null && value !== undefined && value !== "") q.set(key, String(value));
+  }
+  const text = q.toString();
+  return text ? `?${text}` : "";
+}
+
+export const fetchAdminMe = () => adminCall<{ id: string; email: string | null }>("/me");
+
+export const fetchAdminSpots = (params: { q?: string; hidden?: boolean; cursor?: number | null }) =>
+  adminCall<AdminSpotPage>(`/spots${adminListQuery({ size: 20, ...params })}`);
+
+export const createAdminSpot = (input: SpotInput) =>
+  adminCall<AdminSpot>("/spots", { method: "POST", body: JSON.stringify(input) });
+
+export const updateAdminSpot = (id: number, changes: SpotInput) =>
+  adminCall<AdminSpot>(`/spots/${id}`, { method: "PATCH", body: JSON.stringify(changes) });
+
+export const fetchAdminUsers = (params: { q?: string; cursor?: number | null }) =>
+  adminCall<AdminUserPage>(`/users${adminListQuery({ size: 20, ...params })}`);
+
+export const setUserSuspended = (id: string, suspended: boolean) =>
+  adminCall<AdminUser>(`/users/${id}`, { method: "PATCH", body: JSON.stringify({ suspended }) });
+
+/** 이 브라우저의 구글 세션 쿠키를 지웁니다. */
+export async function signOutGoogle(): Promise<void> {
+  await fetch("/auth/logout", { method: "POST", cache: "no-store" });
+}
+
+/** 선택지(분류·지역·테마)는 공개 주소 /meta 에서 받습니다. */
+export async function fetchMeta(): Promise<ServerMeta> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/meta`, { cache: "no-store" });
+  } catch {
+    throw new ApiError(0, "서버에 연결하지 못했어요.");
+  }
+  if (!res.ok) throw new ApiError(res.status, `서버가 오류를 돌려줬어요. (${res.status})`);
+  return (await res.json()) as ServerMeta;
 }

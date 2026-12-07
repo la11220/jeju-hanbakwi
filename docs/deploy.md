@@ -87,7 +87,9 @@ Supabase 의 Table Editor 에서 `spots` 에 68줄이 들어갔는지 봅니다.
 | 항목 | 값 |
 |---|---|
 | Site URL | 웹 주소 |
-| Redirect URLs | `http://localhost:3000/my`, `http://localhost:3000/planner`, `<웹 주소>/my`, `<웹 주소>/planner`, `com.goldmagnet.jejuhanbakwi://login-callback` |
+| Redirect URLs | `http://localhost:3000/my`, `http://localhost:3000/planner`, `http://localhost:3000/auth/google/callback`, `<웹 주소>/my`, `<웹 주소>/planner`, `<웹 주소>/auth/google/callback`, `com.goldmagnet.jejuhanbakwi://login-callback` |
+
+관리자 화면(`/admin`)도 같은 구글 로그인을 씁니다. 로그인한 구글 계정의 이메일이 서버 `api/.env` 의 `ADMIN_EMAILS`(쉼표 구분)에 있어야 관리자 화면이 열립니다. 바꾼 뒤에는 서버를 다시 켭니다.
 
 Redirect URLs 에 없는 주소로는 돌아오지 못합니다. 로그인 뒤 엉뚱한 화면이 열리면 여기를 먼저 봅니다.
 
