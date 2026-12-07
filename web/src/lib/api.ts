@@ -31,13 +31,22 @@ export class ApiError extends Error {
   }
 }
 
+// 서버(또는 날씨·AI)가 응답하지 않으면 화면이 "불러오는 중"에 영원히 머물 수 있어 시간 제한을 둡니다.
+// AI 챗봇은 답하는 데 시간이 더 걸려 조금 길게 둡니다.
+const TIMEOUT_MS = 10_000;
+const CHAT_TIMEOUT_MS = 30_000;
+function timedFetch(input: string, init: RequestInit = {}): Promise<Response> {
+  const ms = input.includes("/chat") ? CHAT_TIMEOUT_MS : TIMEOUT_MS;
+  return fetch(input, { ...init, signal: AbortSignal.timeout(ms) });
+}
+
 async function fetchSpotPage(cursor: number | null, size: number): Promise<SpotList> {
   const query = new URLSearchParams({ size: String(size) });
   if (cursor !== null) query.set("cursor", String(cursor));
   let res: Response;
   try {
     // 촬영지를 DB 에서 고치면 바로 보이도록 캐시하지 않습니다.
-    res = await fetch(`${API_URL}/spots?${query}`, { cache: "no-store" });
+    res = await timedFetch(`${API_URL}/spots?${query}`, { cache: "no-store" });
   } catch {
     throw new ApiError(0, "서버에 연결하지 못했어요.");
   }
@@ -66,7 +75,7 @@ export async function fetchSpots(size = 50, maxPages = 20): Promise<SpotList> {
 async function authed(path: string, token: string, init: RequestInit = {}): Promise<Response> {
   let res: Response;
   try {
-    res = await fetch(`${API_URL}${path}`, {
+    res = await timedFetch(`${API_URL}${path}`, {
       ...init,
       headers: { ...(init.headers || {}), Authorization: `Bearer ${token}` },
       cache: "no-store",
@@ -102,7 +111,7 @@ export async function fetchReviews(spotId: number, token?: string): Promise<Revi
   const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
   let res: Response;
   try {
-    res = await fetch(`${API_URL}/spots/${spotId}/reviews`, { headers, cache: "no-store" });
+    res = await timedFetch(`${API_URL}/spots/${spotId}/reviews`, { headers, cache: "no-store" });
   } catch {
     throw new ApiError(0, "서버에 연결하지 못했어요.");
   }
@@ -118,7 +127,7 @@ export async function addReview(
 ): Promise<Review> {
   let res: Response;
   try {
-    res = await fetch(`${API_URL}/spots/${spotId}/reviews`, {
+    res = await timedFetch(`${API_URL}/spots/${spotId}/reviews`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify({ body: body.body, image_urls: body.image_urls ?? [], video_url: body.video_url ?? null }),
@@ -140,7 +149,7 @@ export async function uploadReviewImage(token: string, file: Blob, name: string)
   form.append("file", file, name);
   let res: Response;
   try {
-    res = await fetch(`${API_URL}/reviews/images`, {
+    res = await timedFetch(`${API_URL}/reviews/images`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },
       body: form,
@@ -179,7 +188,7 @@ async function chatError(res: Response, fallback: string): Promise<ApiError> {
 export async function sendChat(message: string, history: ChatTurn[], ownKey?: string | null): Promise<ChatReply> {
   let res: Response;
   try {
-    res = await fetch("/chat-send", {
+    res = await timedFetch("/chat-send", {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(ownKey ? { "X-Gemini-Key": ownKey } : {}) },
       body: JSON.stringify({ message, history }),
@@ -196,7 +205,7 @@ export async function sendChat(message: string, history: ChatTurn[], ownKey?: st
 export async function fetchChatUsage(): Promise<ChatUsage> {
   let res: Response;
   try {
-    res = await fetch("/chat-send", { cache: "no-store" });
+    res = await timedFetch("/chat-send", { cache: "no-store" });
   } catch {
     throw new ApiError(0, "서버에 연결하지 못했어요.");
   }
@@ -208,7 +217,7 @@ export async function fetchChatUsage(): Promise<ChatUsage> {
 export async function callChat(token: string, message: string, history: ChatTurn[], ownKey?: string | null): Promise<ChatReply> {
   let res: Response;
   try {
-    res = await fetch(`${API_URL}/chat`, {
+    res = await timedFetch(`${API_URL}/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...(ownKey ? { "X-Gemini-Key": ownKey } : {}) },
       body: JSON.stringify({ message, history }),
@@ -225,7 +234,7 @@ export async function callChat(token: string, message: string, history: ChatTurn
 export async function getWeather(): Promise<Weather> {
   let res: Response;
   try {
-    res = await fetch(`${API_URL}/weather`, { cache: "no-store" });
+    res = await timedFetch(`${API_URL}/weather`, { cache: "no-store" });
   } catch {
     throw new ApiError(0, "서버에 연결하지 못했어요.");
   }
@@ -253,7 +262,7 @@ function adminMessage(status: number, data: unknown): string {
 async function adminCall<T>(path: string, init: RequestInit = {}): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`/admin-api${path}`, {
+    res = await timedFetch(`/admin-api${path}`, {
       ...init,
       headers: { "Content-Type": "application/json" },
       cache: "no-store",
@@ -302,7 +311,7 @@ export async function signOutGoogle(): Promise<void> {
 export async function fetchMeta(): Promise<ServerMeta> {
   let res: Response;
   try {
-    res = await fetch(`${API_URL}/meta`, { cache: "no-store" });
+    res = await timedFetch(`${API_URL}/meta`, { cache: "no-store" });
   } catch {
     throw new ApiError(0, "서버에 연결하지 못했어요.");
   }

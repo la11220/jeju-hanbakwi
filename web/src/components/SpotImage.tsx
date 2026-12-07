@@ -28,6 +28,7 @@ export function SpotImage({ imageUrl, title, tags, className = "" }: Props) {
         src={imageUrl}
         alt={title}
         loading="lazy"
+        decoding="async"
         onError={() => setFailedUrl(imageUrl)}
         className={`object-cover ${className}`}
       />

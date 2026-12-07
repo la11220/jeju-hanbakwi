@@ -23,6 +23,7 @@ export function ChatKeyForm({ onSave, error }: Props) {
       <p className="text-xs text-muted">{CHAT.keyHelp}</p>
       <a href={CHAT.keyLink} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-secondary underline">
         {CHAT.keyLinkText}
+        <span className="sr-only"> (새 창)</span>
       </a>
       <div className="flex gap-2">
         <input
