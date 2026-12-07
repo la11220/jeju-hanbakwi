@@ -3,6 +3,7 @@
 import type {
   AdminSpot,
   AdminSpotPage,
+  AssistantOut,
   AdminUser,
   AdminUserPage,
   ChatReply,
@@ -295,6 +296,10 @@ export const createAdminSpot = (input: SpotInput) =>
 
 export const updateAdminSpot = (id: number, changes: SpotInput) =>
   adminCall<AdminSpot>(`/spots/${id}`, { method: "PATCH", body: JSON.stringify(changes) });
+
+/** AI 도우미에게 말을 전하고 제안을 받습니다. 저장하지 않습니다(저장은 createAdminSpot·updateAdminSpot). */
+export const askAdminAssistant = (message: string) =>
+  adminCall<AssistantOut>("/assistant", { method: "POST", body: JSON.stringify({ message }) });
 
 export const fetchAdminUsers = (params: { q?: string; cursor?: number | null }) =>
   adminCall<AdminUserPage>(`/users${adminListQuery({ size: 20, ...params })}`);

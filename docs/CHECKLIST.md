@@ -55,6 +55,7 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | 불러오는 중 · 결과 없음 · 오류 화면 | — | ⏳ 코드는 있음, 로그인 뒤 화면 미확인 | ⏳ |
 | 폰 폭에서 표가 깨지지 않음 | — | ⏳ 목록은 카드 모양, 로그인 뒤 확인 필요 | ⏳ |
 | 구글 로그인 주소 만들기 (PKCE) | ✅ vitest 4건 | ✅ `/auth/google/start` → 구글(Supabase) 주소로 307, `code_challenge` 포함 | ⏳ 실제 구글 로그인 뒤 `/admin` 진입 |
+| 관리자 AI 도우미: 말로 시키면 추가·고치기·숨기기를 제안, 고른 것만 저장 (`POST /admin/assistant`) | ✅ `test_admin_assistant.py` (권한·제안 확인·서버 키·503) · 웹 `adminAssistant.test.ts` | ⏳ 로컬 실행·화면 확인 안 함 (관리자 구글 로그인 필요, Gemini 실제 호출 안 함) | ⏳ 실제 Gemini 답의 모양은 확인 못 함 |
 | 고객에게 줄 "관리자 사용법" 한 장 | — | — | ⏳ 아직 안 만듦 |
 | `supabase/migrations/008_admin.sql` 실행 | — | — | ✅ 2026-12-07 실제 DB 실행 확인: `spots.hidden` 칸 1행, `profiles` 수 = `auth.users` 수, 트리거 `on_auth_user_created` 1행 |
 

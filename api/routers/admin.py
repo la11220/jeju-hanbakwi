@@ -10,8 +10,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from auth import get_admin_user
 from repo import get_repo
-from schemas import AdminMe, AdminSpot, AdminSpotPage, AdminUser, AdminUserPage, AdminUserPatch, SpotCreate, SpotPatch, User
+from schemas import AdminMe, AdminSpot, AdminSpotPage, AdminUser, AdminUserPage, AdminUserPatch, AssistantIn, AssistantOut, SpotCreate, SpotPatch, User
+from services.admin_assistant import propose
 from services.admin_spots import check_values, clean_for_save, cut_page
+from services.chat import ChatUnavailable, call_gemini
 
 router = APIRouter(prefix="/admin", tags=["관리자"], dependencies=[Depends(get_admin_user)])
 
@@ -20,6 +22,22 @@ router = APIRouter(prefix="/admin", tags=["관리자"], dependencies=[Depends(ge
 def admin_me(admin: User = Depends(get_admin_user)):
     """화면이 관리자 메뉴를 보여도 되는지 확인할 때 씁니다. 관리자가 아니면 403."""
     return {"id": admin.id, "email": admin.email}
+
+
+# ---------------------------------------------------------------- AI 도우미 (제안만. 저장은 아래 여행지 주소로)
+
+def get_admin_gemini():
+    """관리자 도우미가 부르는 Gemini. 테스트에서는 가짜로 바꿔 끼웁니다. 본인 키는 받지 않습니다."""
+    return call_gemini
+
+
+@router.post("/assistant", response_model=AssistantOut)
+def admin_assistant(body: AssistantIn, repo=Depends(get_repo), gemini=Depends(get_admin_gemini)):
+    """관리자가 한 말 → AI 가 바꿀 여행지 목록을 제안합니다. DB 는 바꾸지 않습니다."""
+    try:
+        return propose(body.message, repo, gemini)
+    except ChatUnavailable:
+        raise HTTPException(status_code=503, detail="지금은 AI 를 쓸 수 없어요. 잠시 뒤 다시 해 주세요.")
 
 
 # ---------------------------------------------------------------- 사용자 (지우기는 없음: 정지만)

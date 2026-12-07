@@ -335,6 +335,7 @@
 
 ### 관리자 사용자
 
+- `POST /admin/assistant` 요청 `{ "message": "..." }` (1~500자) → `200` `{ "reply": "...", "actions": [ ... ] }`. 관리자가 말로 시키면 Gemini(서버 키만 씀)가 바꿀 목록을 **제안**합니다. DB 는 바꾸지 않습니다. `actions` 한 줄은 `op`(`create`·`update`·`hide`·`show`), `spot_id`, `title`, `values`(저장할 칸), `ok`, `note` 입니다. `ok=false` 인 줄은 저장할 수 없고 `note` 에 이유가 있습니다. 한 번에 최대 10줄. 저장은 화면이 확인을 받은 뒤 위의 `POST /admin/spots`·`PATCH /admin/spots/{id}` 로 합니다. AI 답이 읽히지 않거나 서버에 Gemini 키가 없으면 `503`.
 - `GET /admin/users?q=&cursor=&size=20` → `{ "items": [ AdminUser, ... ], "next_cursor": 2 }`. 최근에 가입한 순. `q` 는 이메일 일부. `AdminUser` 는 `id`, `email`, `suspended`, `created_at`, `favorite_count`(찜 개수).
 - `PATCH /admin/users/{id}` 요청 `{ "suspended": true }` → 고친 뒤의 AdminUser. 정지하면 찜·후기 저장이 `403` 이 되고, `false` 로 풀면 다시 됩니다. 없는 사용자면 `404`, 자기 자신을 정지하려 하면 `400`, `suspended` 칸이 없으면 `422`.
 - 사용자를 지우는 주소는 없습니다.

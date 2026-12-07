@@ -179,6 +179,25 @@ class AdminSpotPage(BaseModel):
     next_cursor: int | None = None   # 다음 묶음을 부를 때 cursor 로 넘길 번호. 끝이면 null
 
 
+class AssistantIn(BaseModel):
+    message: str = Field(min_length=1, max_length=500)
+
+
+class AssistantAction(BaseModel):
+    """AI 가 제안한 한 줄. ok=false 면 저장할 수 없고 note 에 이유가 적힙니다."""
+    op: str                       # create·update·hide·show (모르는 작업이면 ok=false 로 같이 나갑니다)
+    spot_id: int | None = None
+    title: str | None = None
+    values: dict = {}
+    ok: bool
+    note: str = ""
+
+
+class AssistantOut(BaseModel):
+    reply: str
+    actions: list[AssistantAction]
+
+
 class SpotCreate(BaseModel):
     """여행지 추가. 제목·분류·지역은 필수. 나머지는 비워도 됩니다."""
     title: str = Field(min_length=1, max_length=60)

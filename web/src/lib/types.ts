@@ -116,6 +116,17 @@ export type Review = {
 export type AdminSpot = Omit<Spot, "lat" | "lng"> & { lat: number | null; lng: number | null; hidden: boolean };
 export type AdminSpotPage = { items: AdminSpot[]; next_cursor: number | null };
 
+/** 관리자 AI 도우미가 제안한 한 줄. ok=false 면 저장할 수 없고 note 에 이유가 있습니다. */
+export type AssistantAction = {
+  op: "create" | "update" | "hide" | "show" | string;
+  spot_id: number | null;
+  title: string | null;
+  values: Record<string, unknown>;
+  ok: boolean;
+  note: string;
+};
+export type AssistantOut = { reply: string; actions: AssistantAction[] };
+
 /** 추가·수정에 보내는 칸. 수정은 보낸 칸만 고칩니다. */
 export type SpotInput = Partial<{
   title: string;

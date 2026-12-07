@@ -6,6 +6,7 @@ import { useAdminSpots } from "@/hooks/useAdmin";
 import { btnOutline, btnPrimary, card, chip, inputClass } from "@/components/ui";
 import { Empty, Loading } from "@/components/States";
 import { SpotForm } from "@/components/admin/SpotForm";
+import { SpotAssistant } from "@/components/admin/SpotAssistant";
 import type { AdminSpot } from "@/lib/types";
 
 type Filter = "all" | "shown" | "hidden";
@@ -44,6 +45,8 @@ export function SpotAdmin() {
 
   return (
     <section className="flex flex-col gap-4">
+      <SpotAssistant onApplied={list.reload} />
+
       <div className="flex flex-wrap items-center gap-2">
         <form className="flex flex-1 gap-2" onSubmit={(e) => { e.preventDefault(); setQ(typed.trim()); }}>
           <input className={inputClass} value={typed} maxLength={50} onChange={(e) => setTyped(e.target.value)} placeholder="이름이나 소개로 찾기" aria-label="여행지 검색" />

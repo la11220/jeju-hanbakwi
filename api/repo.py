@@ -107,6 +107,22 @@ class SupabaseRepo:
                 return rows
             start += step
 
+    def admin_spot_briefs(self):
+        """관리자 AI 도우미에게 넘길 전체 목록(숨긴 곳 포함). 1000건씩 나눠 읽습니다."""
+        rows, start, step = [], 0, 1000
+        while True:
+            result = (
+                self.db.table("spots")
+                .select("id, title, category, area, one_liner, hidden")
+                .order("id")
+                .range(start, start + step - 1)
+                .execute()
+            )
+            rows += result.data
+            if len(result.data) < step:
+                return rows
+            start += step
+
     # ---------- 챗봇 무료 횟수 (006_chat_usage.sql) ----------
     def consume_free_chat(self, user_id: str, limit: int) -> int:
         """무료 횟수를 하나 씁니다. 새 사용 횟수를 돌려주고, 한도에 닿았으면 -1. (DB 안에서 한 번에 처리해 동시에 눌러도 안전)"""

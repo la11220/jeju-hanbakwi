@@ -63,8 +63,19 @@ def build_system_prompt(briefs: list[dict]) -> str:
     )
 
 
-def call_gemini(system_prompt: str, contents: list[dict], api_key: str | None = None) -> str:
+CHAT_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {
+        "answer": {"type": "STRING"},
+        "spot_ids": {"type": "ARRAY", "items": {"type": "INTEGER"}},
+    },
+    "required": ["answer", "spot_ids"],
+}
+
+
+def call_gemini(system_prompt: str, contents: list[dict], api_key: str | None = None, schema: dict | None = None) -> str:
     """Gemini 를 한 번 불러 JSON 글자를 돌려줍니다. api_key 가 없으면 서버 키를 씁니다.
+    schema 를 주면 그 모양의 JSON 을 받습니다(관리자 도우미). 기본은 챗봇 모양.
     실패하면 ChatUnavailable. 본인 키가 거절당하면 BadApiKey. (키는 기록하지 않습니다)"""
     key = api_key or settings.gemini_api_key
     if not key:
@@ -75,14 +86,7 @@ def call_gemini(system_prompt: str, contents: list[dict], api_key: str | None = 
         "generationConfig": {
             "maxOutputTokens": 1024,   # 답이 끝없이 길어져 비용이 새지 않게
             "responseMimeType": "application/json",
-            "responseSchema": {
-                "type": "OBJECT",
-                "properties": {
-                    "answer": {"type": "STRING"},
-                    "spot_ids": {"type": "ARRAY", "items": {"type": "INTEGER"}},
-                },
-                "required": ["answer", "spot_ids"],
-            },
+            "responseSchema": schema or CHAT_SCHEMA,
         },
     }
     try:

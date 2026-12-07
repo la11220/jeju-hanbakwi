@@ -91,6 +91,10 @@ class FakeRepo:
         keys = ("id", "title", "category", "area", "one_liner", "theme_tags")
         return [{k: s[k] for k in keys} for s in self._visible()]
 
+    def admin_spot_briefs(self):
+        keys = ("id", "title", "category", "area", "one_liner", "hidden")
+        return [{k: s.get(k, False if k == "hidden" else "") for k in keys} for s in sorted(self.spots, key=lambda s: s["id"])]
+
     # ---------- 관리자 여행지 (repo.SupabaseRepo 와 같은 모양) ----------
     def admin_list_spots(self, q=None, hidden=None, after_id=None, size=20):
         rows = self.spots
