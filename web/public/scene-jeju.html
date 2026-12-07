@@ -160,10 +160,9 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .wx-tbl caption{text-align:left;font-weight:700;padding:8px 12px;border-bottom:1px solid var(--line)}
 .wx-tbl th,.wx-tbl td{padding:8px 10px;border-top:1px solid var(--line);text-align:left}
 .wx-tbl th{color:var(--muted);font-weight:500}
-.wx-adv{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
-.wx-adv h4{margin:0 0 6px;font-size:1rem}
-.wx-adv ul{margin:0;padding-left:18px;font-size:.92rem}
-.wx-adv .warn{color:#b42318;font-weight:700}
+.wx-alert{margin:8px 0 0;padding:2px 0 2px 10px;border-left:3px solid var(--line);font-size:.88rem}
+.wx-alert b{margin-right:4px}
+.wx-alert.warn{border-left-color:#b42318;color:#b42318;font-weight:700}
 /* 동선: 단계마다 왜 이 번호인지 */
 .whystep{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .whystep b{color:var(--ink)}
@@ -281,6 +280,14 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .trip h2{font-size:1.6rem}
 .trip .sub{color:var(--muted);margin:4px 0 22px;font-size:.92rem}
 .steps{list-style:none;margin:0;padding:0}
+.book{margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem}
+.book b{margin-right:2px}
+.book a{border:1px solid var(--ink);border-radius:6px;padding:2px 10px;font-weight:700;text-decoration:none;color:var(--ink)}
+.book a:hover{background:var(--soft)}
+.daytabs{display:flex;gap:8px;margin:4px 0 0}
+.daytabs[hidden]{display:none}
+.daytabs button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 16px;font-weight:700;font-size:.9rem}
+.daytabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .step{display:grid;grid-template-columns:28px minmax(0,1fr);gap:16px;position:relative;padding-bottom:22px}
 .step:not(:last-child)::before{content:"";position:absolute;left:13px;top:30px;bottom:0;border-left:2px solid var(--line)}
 .step .dot{width:28px;height:28px;border-radius:50%;background:var(--bg);border:2px solid var(--route);display:grid;place-items:center;font-size:.8rem;font-weight:800;font-variant-numeric:tabular-nums}
@@ -320,7 +327,6 @@ a.tag:hover{text-decoration:underline}
 
 /* 코스 안내 */
 .guide{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:24px;display:flex;flex-direction:column;gap:12px}
-.guide.after{margin:4px 0 0;background:var(--soft);border:0}
 .guide .best{display:flex;gap:10px;align-items:center;background:var(--tangerine-soft);border-radius:8px;padding:8px 12px;font-weight:700;font-size:.92rem}
 .guide .best svg{width:18px;height:18px;flex:none;stroke:var(--route)}
 .guide h4{margin:0 0 2px;font-size:.8rem;letter-spacing:.04em;color:var(--muted)}
@@ -581,7 +587,6 @@ body[data-view="home"] footer{display:none}
       <!-- 추천 촬영지 목록: 지도·동선 추천 아래, 전체 너비로 -->
       <div class="tripList">
         <ol class="steps" id="steps"></ol>
-        <div class="guide after" id="guideAfter"></div>
       </div>
     </div>
   </section>
@@ -728,14 +733,14 @@ const AREAS = {
 const GUIDE = {
   "jeju-west": {
     best:"1일째 오전 9시 신창 → 오전 비양도 → 해 질 녘 한담 / 2일째 오전 9시 도두봉 → 오후 6시 전 원도심",
-    why:"제주시 서쪽은 촬영지가 14곳이라 이틀로 나눴어요. 1일째는 한림·애월 바닷가와 내륙의 《효리네 민박》 장소, 《봄날》의 비양도, 《맨도롱 또똣》의 봄날카페, 신창 풍차해안도로를, 2일째는 공항·시내와 한라산 쪽 기슭의 《웰컴투 삼달리》·《폭싹 속았수다》·《이상한 변호사 우영우》·《효리네 민박》·《사랑의 불시착》 장소를 묶었어요. 2일째 끝이 공항·원도심이라 마지막 날 일정으로 넣기 좋아요.",
-    order:"1일째는 가장 서쪽 신창에서 시작해 한림항에서 배로 비양도에 다녀온 뒤, 금오름 → 소길별하로 내륙을 지나 애월 바닷가의 봄날카페에 들르고, 바로 옆 한담해안산책로에서 해 질 녘에 끝나요. 2일째는 공항 옆 도두봉에서 시작해 오일시장 → 오라동 → 한라산 기슭의 천왕사·관음사로 올라가 《사랑의 불시착》의 칼다리폭포 숲길까지 걸어 본 뒤, 시내로 내려와 원도심의 빈티지숍과 제주목관아(18시에 닫음)로 마무리해요. 되돌아가는 길이 없게 한 방향으로 짰어요.",
+    why:"제주시 서쪽은 촬영지가 16곳이라 이틀로 나눴어요. 1일째는 한림·애월 바닷가와 내륙의 《효리네 민박》 장소, 《봄날》의 비양도, 《맨도롱 또똣》의 봄날카페, 신창 풍차해안도로를, 2일째는 공항·시내와 한라산 쪽 기슭의 《웰컴투 삼달리》·《폭싹 속았수다》·《이상한 변호사 우영우》·《효리네 민박》·《사랑의 불시착》 장소를 묶었어요. 2일째 끝이 공항·원도심이라 마지막 날 일정으로 넣기 좋아요.",
+    order:"1일째는 가장 서쪽 신창에서 시작해 한림항에서 배로 비양도에 다녀온 뒤, 금오름 → 렛츠런팜 → 소길별하로 내륙을 지나 애월 바닷가의 봄날카페에 들르고, 바로 옆 한담해안산책로에서 해 질 녘에 끝나요. 2일째는 공항 옆 도두봉에서 시작해 오일시장 → 오라동 → 한라산 기슭의 천왕사·관음사로 올라가 《사랑의 불시착》의 칼다리폭포 숲길까지 걸어 본 뒤, 시내로 내려와 원도심의 빈티지숍과 제주목관아(18시에 닫음)로 마무리해요. 되돌아가는 길이 없게 한 방향으로 짰어요.",
     tipEnd:"제주민속오일시장은 날짜 끝자리가 2·7인 날에 장이 서요(2·7·12·17·22·27일). 장날이 아니면 2일째 둘째 단계는 건너뛰어도 돼요. 비양도 배는 날씨가 나쁘면 쉬니 한림항 도선대합실(064-796-7522)에 먼저 확인하고, 못 가면 협재해변에서 섬을 바라보는 것으로 바꿔도 돼요. 소길별하는 운영 시간과 예약 방식이 자주 바뀌니 가기 전에 확인하세요.",
     others:[["한림항","블루스 1화 · 폭싹 14화"],["금능포구","폭싹 14화"],["생이기정","폭싹 12화"]],
     othersWhy:"한림·한경 해안은 볼 곳이 많아 다 넣으면 이동만 길어져요. 서쪽 바다 코스로 하루를 따로 잡는 걸 추천해요.",
     start:"제주 시내(공항 근처)", end:"2일째 제주시 원도심 — 공항까지 차량 15~25분",
-    legs:[["09:00","차량","50~70분","오전 순광"],["10:00","차량+배","차량 15~20분, 배 약 15분","한림항에서 배, 섬은 걸어서"],["13:30","배+차량","배 약 15분, 차량 15~20분","점심 뒤, 정상까지 걸어서 15분 안팎"],["15:00","차량","20~30분","운영 시간 확인"],["16:30","차량","15~20분",""],["17:15","도보","1~5분","노을 무렵"],
-          ["09:00","차량","15~20분","비행기가 자주 지나가는 아침","제주 시내(공항 근처)"],["10:00","차량","10~15분","장날만"],["11:30","차량","10~15분",""],["13:30","차량","20~25분","점심 뒤, 산 쪽이라 서늘해요"],["15:00","차량","15~20분",""],["15:50","차량","5~10분, 내려서 숲길","중간 출입구로 들어가요, 운동화"],["16:50","차량","25~35분",""],["17:30","도보","5~10분","18시에 닫아요"]]
+    legs:[["09:00","차량","50~70분","오전 순광"],["10:00","차량+배","차량 15~20분, 배 약 15분","한림항에서 배, 섬은 걸어서"],["13:30","배+차량","배 약 15분, 차량 15~20분","점심 뒤, 정상까지 걸어서 15분 안팎"],["14:30","차량","15~25분","운영 11:30~17:00에 맞춰 들러요"],["15:00","차량","15~25분","운영 시간 확인"],["16:30","차량","15~20분",""],["17:15","도보","1~5분","노을 무렵"],
+          ["09:00","차량","15~20분","비행기가 자주 지나가는 아침","제주 시내(공항 근처)"],["10:00","차량","10~15분","장날만"],["11:30","차량","10~15분",""],["13:30","차량","20~25분","점심 뒤, 산 쪽이라 서늘해요"],["15:00","차량","15~20분",""],["15:50","차량","5~10분, 내려서 숲길","중간 출입구로 들어가요, 운동화"],["16:20","차량","30~40분","한림 쪽이라 시내와 반대 방향이에요"],["16:50","차량","40~55분",""],["17:30","도보","5~10분","18시에 닫아요"]]
   },
   "jeju-east": {
     best:"오전 돌문화공원·(축전 때) 벵뒤굴·창꼼, 한낮 김녕·월정 바다, 늦은 오후 오름과 돌담 마을길",
@@ -900,7 +905,7 @@ let SPOTS = [
     scene:"5~6화, 구금되었던 하인리와 나비에가 서왕국으로 탈출하는 비밀통로 장면의 용암동굴이에요."},
   {id:44, name:"상효원", work:"재혼", ep:"5~6화", scenery:"기타", area:"seogwipo-west", town:"서귀포시 일대", order:13, x:292, y:250,
     scene:"5~6화, 숲속 추격전 장면의 배경이에요."},
-  {id:45, name:"렛츠런팜제주목장", work:"재혼", ep:"7~8화", scenery:"들", area:"jeju-west", town:"애월읍 평화로 2144", order:14, x:200, y:150,
+  {id:45, name:"렛츠런팜제주목장", work:"재혼", ep:"7~8화", scenery:"들", area:"jeju-west", town:"애월읍 평화로 2144", order:3.5, x:200, y:150,
     scene:"7~8화, 황실 마필이 이동하는 목장 배경이에요. 재혼 서사가 전개되는 대화 장면도 여기서 나와요. 한국마사회가 운영하는 종마 목장(씨수말 목장)으로, 3~10월 주말에는 트랙터 마차 투어가 있고 여름에는 해바라기 꽃밭과 한라산 전망대를 볼 수 있어요. 운영시간: 공원 시설 11:30~17:00 (주간경마 금·토·일 입장 9:30, 야간경마 기간은 별도 공지). 문의: 고객센터 1566-3333 (화~일 09~18시, 월·공휴일 휴무)."},
 ];
 
@@ -971,7 +976,7 @@ const credit = s => s.photo.source
 
 const $ = s => document.querySelector(s);
 // likeMode: "server" 면 하트를 서버 찜에도 저장, "local" 이면 이 브라우저에만 (서버에 닿지 못할 때)
-const state = {view:"home", scenery:"바다", work:"전체", mood:"전체", area:"seogwipo-east", liked:new Set(), marked:new Set(), likeMode:"local", myView:{liked:"list", marked:"list"}};
+const state = {view:"home", scenery:"바다", work:"전체", mood:"전체", area:"seogwipo-east", day:1, dayOf:null, liked:new Set(), marked:new Set(), likeMode:"local", myView:{liked:"list", marked:"list"}};
 // 하트·북마크는 이 브라우저에만 저장합니다. (예전 '찜' 목록은 하트로 옮겨 읽습니다)
 try {
   const read = k => JSON.parse(localStorage.getItem(k) || "[]");
@@ -1276,10 +1281,9 @@ function card(s){
       : ""}<span class="kind">${kind}</span></div>
     <div class="body">
       <h3>${s.name}</h3>
-      ${notice(s)}${tags(s)}
+      ${notice(s)}${bookBox(s)}${tags(s)}
       ${spoil(s)}
       ${tipBox(s)}
-      ${visitLink(s)}
       ${mapLinks(s)}
       <button class="more" data-course="${s.area}">${AREAS[s.area].name} 코스에서 보기 →</button>
       <div class="foot"><span class="place">${AREAS[s.area].name} · ${s.town}</span>${acts(s)}</div>
@@ -1319,6 +1323,26 @@ const MOOD = {
 const moodOf = s => MOOD[s.name] || [];
 // 출입 안내의 [관련 사이트] 를 이 주소로 연결하는 촬영지
 const RELATED_SITE = {"벵뒤굴": "https://worldheritage.kr/55"};
+// 입장권·승선권·예약이 필요한 곳의 공식 사이트. 직접 접속해 열리는 것을 확인한 주소만 둡니다.
+// 온라인 판매가 없는 곳은 전화로 연결합니다. 성산일출봉은 매표가 현장이라 비짓제주의 안내 페이지로 연결해요.
+const BOOKING = {
+  "비양도": [["한림항 도선대합실 064-796-7522 (승선권 현장 구입)", "tel:0647967522"]],
+  "가파도": [["운진항 가파도 여객선 예약 (아름다운섬나라)", "https://wonderfulis.co.kr"]],
+  "마라도": [["송악산항 마라도 여객선 예매 (신분증 필요)", "https://www.songakferry.com"], ["운진항 마라도 여객선 (아름다운섬나라)", "https://wonderfulis.co.kr"]],
+  "성산일출봉": [["비짓제주 입장료·운영 안내 (매표는 현장)", "https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500349"]],
+  "용머리해안": [["서귀포 E-Ticket (입장 안내)", "https://eticket.seogwipo.go.kr/contents?bmcode=dragon"]],
+  "제주돌문화공원": [["제주돌문화공원 (입장·예약 안내)", "https://www.jeju.go.kr/jejustonepark/index.htm"]],
+  "상효원": [["상효원 (입장 안내)", "http://www.sanghyowon.com"]],
+  "서귀포 치유의 숲": [["서귀포시 산림휴양관리소 (사전 예약)", "https://www.seogwipo.go.kr/healing/index.htm"]],
+  "쌍룡굴 (한림공원)": [["한림공원 (입장권)", "https://www.hallimpark.com"]],
+  "제주목관아": [["제주목 관아 (입장 안내)", "https://www.jeju.go.kr/mokkwana/index.htm"]],
+  "벵뒤굴": [["세계유산축전 (사전 예약)", "https://worldheritage.kr/55"]],
+  "렛츠런팜제주목장": [["렛츠런파크 제주 (입장 안내)", "https://park.kra.co.kr/main/jeju"]]
+};
+const bookBox = s => { const b = BOOKING[s.name]; if (!b) return "";
+  return `<p class="book"><b>입장권·예약</b>${b.map(([t,u]) => /^tel:/.test(u)
+    ? `<a href="${u}">${t}</a>`
+    : `<a href="${u}" target="_blank" rel="noopener noreferrer" title="새 창에서 열기">${t} ↗</a>`).join("")}</p>`; };
 // 지도 위 점: 서버 위도·경도가 있으면 그대로, 없으면 지도 그림 자리에서 거꾸로 계산(toXY 의 역)
 const geoOf = s => s.lat != null && s.lng != null ? {lat: s.lat, lng: s.lng} : {lat: 33.57 - (s.y - 18)/718, lng: 126.555 + (s.x - 300)/600};
 function makeMap(el){
@@ -1446,33 +1470,35 @@ function renderRoute(focusArea){
   }).join("");
   if (focusArea) $(`#areas [data-area="${state.area}"]`).focus();   // 다시 그려도 키보드 위치를 잃지 않게
   $("#tripHand").textContent = a.hint;
-  const days = g.legs.length === list.length ? dayCount(g) : 1;
+  // 날 수는 날 구분 표시(legs 다섯째 칸)로 셉니다. legs 개수가 촬영지 수와 달라도(재혼 촬영지 추가 뒤) 탭이 사라지지 않게 합니다.
+  const days = dayCount(g);
   $("#routeTitle").textContent = `${a.name} ${days > 1 ? `${days}일 코스` : "하루 코스"}`;
   $("#routeSub").textContent = `촬영지 ${list.length}곳 · 출발 기준 ${g.start} · 정보 기준일 ${INFO_DATE}`;
   $("#shareCourse").hidden = !navigator.share;
   // 주소에 지역을 넣어 두면 그대로 복사·공유해 같은 코스를 열 수 있어요. (#route/서귀포시-동쪽 처럼)
   const hash = `#route/${state.area}`;
   if (state.view==="route" && location.hash !== hash) history.replaceState(null, "", hash);
+  // 날짜 탭: 2일 이상 코스면 탭으로 고른 날의 추천지만 보여 줍니다. 지역을 바꾸면 1일로 돌아갑니다.
+  if (state.dayOf !== state.area) { state.day = 1; state.dayOf = state.area; }
+  const day = days > 1 ? state.day : 1;
+  const stepDay = i => days > 1 ? 1 + g.legs.slice(0, i+1).filter(l => l[4]).length : 1;
   $("#guide").innerHTML = `<div class="best"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>추천 시간대 · ${g.best}</div>
     <div><h4>왜 이 ${list.length}곳인가요?</h4><p>${g.why}</p></div>
     <div><h4>왜 이 순서인가요?</h4><p>${g.order}</p>
-      <ol class="whystep">${list.map((s,i) => `<li><b>${i+1}. ${s.name}</b> ${STEP_WHY[s.name] || "앞 장소에서 이어 가기 가까운 순서예요."}</li>`).join("")}</ol></div>`;
+      <div class="daytabs" id="dayTabs" role="tablist" aria-label="날짜 고르기" hidden></div>
+      <ol class="whystep">${list.map((s,i) => stepDay(i) !== day ? "" : `<li><b>${i+1}. ${s.name}</b> ${STEP_WHY[s.name] || "앞 장소에서 이어 가기 가까운 순서예요."}</li>`).join("")}</ol></div>`;
   // 다른 촬영지를 모두 코스에 넣은 지역은 목록을 빼고 설명만 둡니다.
-  $("#guideAfter").innerHTML = `${g.others.length ? `<div><h4>같은 지역의 다른 촬영지</h4>
-      <ul>${g.others.map(([n,w]) => `<li>${n}<small>${w}</small></li>`).join("")}</ul></div>` : ""}
-    <p><b>코스 끝</b> ${g.end}</p>
-    <p>${g.othersWhy}</p><p><b>알아 두세요</b> ${g.tipEnd}</p>
-    <p class="asof">정보 기준일 ${INFO_DATE} · 이동 시간은 지도 앱 실측이 아닌 추정 범위예요.</p>`;
-  $("#steps").innerHTML = list.map((s,i) => { const leg = legLine(g, list, i); return `<li class="step">
+  $("#dayTabs").hidden = days < 2;
+  $("#dayTabs").innerHTML = days > 1 ? Array.from({length: days}, (_, k) => `<button role="tab" data-day="${k+1}" aria-selected="${k+1===day}">${k+1}일</button>`).join("") : "";
+  $("#steps").innerHTML = list.map((s,i) => { if (stepDay(i) !== day) return ""; const leg = legLine(g, list, i); return `<li class="step">
       <span class="dot">${i+1}</span>
       <div><span class="label">${leg.day ? `${leg.day}일째 · ` : ""}STEP ${i+1}${leg.at ? ` · <span class="time">${leg.at}</span>` : ""} · ${s.town}</span>
         <span class="move">${leg.text}</span>
         <div class="row"><h3>${s.name}</h3>${acts(s)}</div>
         <span class="work">《${WORKS[s.work].name}》</span>${epBadge(s)}
-        ${notice(s)}${tags(s)}
+        ${notice(s)}${bookBox(s)}${tags(s)}
         ${spoil(s)}
         ${tipBox(s)}
-        ${visitBox(s)}
         ${mapLinks(s)}
         ${s.photo ? `<figure class="shot"><img src="${s.photo.url}" alt="${s.name} 풍경 사진" loading="lazy" width="480" height="320" onerror="this.parentElement.hidden=true"><figcaption>${credit(s)}</figcaption></figure>` : ""}</div></li>`; }).join("");
 }
@@ -1568,7 +1594,7 @@ const ABOUT = [
     ["날씨", "섬 북쪽(제주시)과 남쪽(서귀포)의 날씨가 다른 날이 많아요. 비가 오면 반대편으로 가 보세요."]]},
   {key:"jeju", tab:"제주는요", title:"제주는요", lead:"한라산·오름·해녀·삼다도·세계유산·감귤로 보는 제주 이야기예요.", points:[]},
   {key:"halla", tab:"한라산", title:"한라산", lead:"섬 한가운데 솟은 1,947m 화산이에요. 남한에서 가장 높은 산이에요.", points:[
-    ["정상 코스", "백록담까지는 성판악·관음사 코스로 가요. 미리 탐방 예약을 해야 해요."],
+    ["정상 코스", "백록담까지는 성판악·관음사 코스로 가요. 미리 탐방 예약을 해야 해요. <a href=\"https://visithalla.jeju.go.kr/main/main.do\" target=\"_blank\" rel=\"noopener noreferrer\">한라산 탐방 예약 ↗</a>"],
     ["가볍게 오르기", "어리목·영실 코스는 윗세오름까지 가는 길로, 예약 없이 오를 수 있어요."],
     ["입산 시간", "계절마다 입산 통제 시간이 달라요. 출발 전에 한라산국립공원 누리집을 확인하세요."]]},
   {key:"oreum", tab:"오름", title:"오름 368개", lead:"한라산 둘레에 흩어진 작은 화산이에요. 20~30분이면 오르는 곳이 많아요.", points:[
@@ -1585,7 +1611,7 @@ const ABOUT = [
     ["돌하르방", "마을 입구를 지키던 돌 석상이에요. 지금은 제주의 상징처럼 쓰여요."]]},
   {key:"heritage", tab:"세계유산", title:"세계자연유산", lead:"한라산, 성산일출봉, 거문오름 용암동굴계가 2007년에 유네스코 세계자연유산으로 등재됐어요.", points:[
     ["성산일출봉", "바닷속 화산 폭발로 생긴 분화구예요. 이름처럼 해돋이 명소예요."],
-    ["거문오름", "하루 탐방 인원이 정해져 있어 미리 예약해야 해요."],
+    ["거문오름", "하루 탐방 인원이 정해져 있어 미리 예약해야 해요. <a href=\"https://www.jeju.go.kr/wnhcenter/index.htm\" target=\"_blank\" rel=\"noopener noreferrer\">제주세계자연유산센터 ↗</a>"],
     ["만장굴", "거문오름 용암동굴계에 속한 용암동굴이에요. 정비로 문을 닫는 때가 있어 가기 전에 확인해 보세요."]]},
   {key:"gyul", tab:"감귤", title:"감귤", lead:"늦가을부터 겨울까지 귤밭이 주황빛으로 물들어요.", points:[
     ["귤 따기 체험", "11~12월쯤 체험 농장에서 직접 따 볼 수 있어요."],
@@ -1692,6 +1718,7 @@ document.addEventListener("click", e => {
   else if (t.dataset.reset) { state.work = "전체"; state.mood = "전체"; renderScenery(); }
   else if (t.dataset.course) { state.area = t.dataset.course; setView("route"); }
   else if (t.dataset.area && t.closest("#routeMap,#areas")) selectArea(t.dataset.area, false);
+  else if (t.dataset.day && t.closest("#dayTabs")) { state.day = +t.dataset.day; renderRoute(); }
   else if (t.id==="shareCourse") shareCourse();
   else if (t.dataset.heart) toggleMark("liked", +t.dataset.heart);
   else if (t.dataset.mark) toggleMark("marked", +t.dataset.mark);
@@ -1823,11 +1850,12 @@ function renderWeather(w){
     const rows = days.map(d => `<tr><td>${wxDate(d.date)}</td><td>${WX_ICON[d.icon] || "☁️"} ${esc(d.label)}</td><td>${wxTemp(d)}</td><td>${d.rain_prob == null ? "-" : d.rain_prob + "%"}</td><td>${wxWind(d.wind_max)}</td><td>${wxWind(d.gust_max)}</td></tr>`).join("");
     return `<div class="wx-tbl"><table><caption>${esc(area)} 7일 날씨</caption><thead><tr><th>날짜</th><th>날씨</th><th>기온</th><th>강수</th><th>최대 풍속</th><th>최대 돌풍</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }).join("");
-  const adv = (w.advisories || []).map(a => `<li class="${a.level === "warning" ? "warn" : ""}"><b>${esc(a.area)} ${wxDate(a.date)}</b> ${esc(a.text)}</li>`).join("");
+  // 기상특보는 오늘 날씨 바로 아래에 얇은 줄로 둡니다. 특보가 없으면 없다는 줄을 보여 줍니다.
+  const adv = (w.advisories || []).map(a => `<p class="wx-alert${a.level === "warning" ? " warn" : ""}"><b>[기상특보]</b> ${esc(a.area)} ${wxDate(a.date)} · ${esc(a.text)}</p>`).join("");
   const advHtml = adv
-    ? `<div class="wx-adv"><h4>추가 기상 정보</h4><ul>${adv}</ul><p class="wx-note">※ 예보 값으로 계산한 참고 표시예요. 기상청이 발표한 공식 특보는 기상청에서 확인하세요.</p></div>`
-    : `<p class="wx-note">7일 안에 강풍 주의 기준을 넘는 날은 없어요.</p>`;
-  $("#wxBody").innerHTML = `<p class="wx-msg">${esc(w.message)}</p><div class="wx-now-row">${now}</div>${tables}${advHtml}`;
+    ? `${adv}<p class="wx-note">※ 예보 값으로 계산한 참고 표시예요. 기상청이 발표한 공식 특보는 기상청에서 확인하세요.</p>`
+    : `<p class="wx-alert"><b>[기상특보]</b> 7일 안에 강풍 주의 기준을 넘는 날은 없어요.</p>`;
+  $("#wxBody").innerHTML = `<p class="wx-msg">${esc(w.message)}</p><div class="wx-now-row">${now}</div>${advHtml}${tables}`;
 }
 
 async function loadWeather(){
