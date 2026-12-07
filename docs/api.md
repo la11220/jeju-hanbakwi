@@ -298,7 +298,7 @@
 }
 ```
 
-- `body` 1~500자. `image_urls` 는 최대 3장이며 이 저장소 주소만 받습니다(지금은 사진 올리기가 없어 항상 빈 목록). `video_url` 은 `https://` 로 시작하는 유튜브(youtube.com·youtu.be)·비메오 주소만 받습니다(영상 파일 직접 올리기는 아직 없음).
+- `body` 1~500자. `image_urls` 는 최대 3장이며, `POST /reviews/images` 로 **본인이 올린** 사진 주소만 받습니다. `video_url` 은 `https://` 로 시작하는 유튜브(youtube.com·youtu.be)·비메오 주소만 받습니다(영상 파일 직접 올리기는 아직 없음).
 - `mine` 은 지금 요청한 사람이 쓴 후기인지. 읽기만 할 때(로그인 없음)는 `false`.
 
 ### 후기 주소
@@ -306,7 +306,7 @@
 - `GET /spots/12/reviews` → `[ 후기, ... ]` (최근 순, 최대 50건, 없는 촬영지면 404)
 - `POST /spots/12/reviews` 요청 `{ "body": "...", "image_urls": [...], "video_url": null }` → `201` 저장된 후기. 로그인 필요, 형식이 틀리면 `422`.
 - `DELETE /reviews/7` → `204`. 내 후기가 아니면 `404`(남의 후기는 지울 수 없음).
-- 사진 올리기(`POST /reviews/images`)는 아직 없습니다. 패키지(`python-multipart`) 설치 승인 뒤에 붙입니다. 그때까지 `image_urls` 는 빈 목록으로 둡니다.
+- `POST /reviews/images` (multipart, 필드 `file`) → `201` `{ "url": "..." }`. 로그인 필요. jpg·png·webp, 5MB 이하(아니면 `422`). 사진은 공개 버킷 `review-images` 의 `사용자번호/무작위이름` 에 저장됩니다(`009_review_images.sql`).
 
 ## 관리자 주소
 

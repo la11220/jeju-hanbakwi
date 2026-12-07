@@ -3,6 +3,7 @@
 import pytest
 
 from config import settings
+from services import reviews as rules
 
 BASE = "https://fake.supabase.test"
 PREFIX = f"/storage/v1/object/public/review-images/user-a/"
@@ -83,3 +84,26 @@ def test_video_allowed_hosts(client, url):
 def test_video_rejected_for_other_hosts(client, url):
     r = client.post("/spots/1/reviews", json={"body": "영상", "video_url": url}, headers={"Authorization": "Bearer token-a"})
     assert r.status_code == 422
+
+
+def test_image_upload_checks_type_and_size(client):
+    h = {"Authorization": "Bearer token-a"}
+    ok = client.post("/reviews/images", files={"file": ("a.png", b"\x89PNG", "image/png")}, headers=h)
+    assert ok.status_code == 201
+    url = ok.json()["url"]
+    assert "/review-images/user-a/" in url and url.endswith(".png")
+    assert client.post("/reviews/images", files={"file": ("a.gif", b"GIF", "image/gif")}, headers=h).status_code == 422
+    assert client.post("/reviews/images", files={"file": ("a.jpg", b"", "image/jpeg")}, headers=h).status_code == 422
+    big = b"0" * (rules.MAX_IMAGE_BYTES + 1)
+    assert client.post("/reviews/images", files={"file": ("a.jpg", big, "image/jpeg")}, headers=h).status_code == 422
+    assert client.post("/reviews/images", files={"file": ("a.jpg", b"x", "image/jpeg")}).status_code == 401
+
+
+def test_uploaded_image_can_be_attached_to_review(client):
+    h = {"Authorization": "Bearer token-a"}
+    url = client.post("/reviews/images", files={"file": ("a.jpg", b"jpg", "image/jpeg")}, headers=h).json()["url"]
+    r = client.post("/spots/1/reviews", json={"body": "사진 후기", "image_urls": [url]}, headers=h)
+    assert r.status_code == 201 and r.json()["image_urls"] == [url]
+    # 다른 사람은 이 사진 주소를 자기 후기에 붙일 수 없음
+    other = client.post("/spots/1/reviews", json={"body": "남의 사진", "image_urls": [url]}, headers={"Authorization": "Bearer token-b"})
+    assert other.status_code == 422

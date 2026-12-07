@@ -171,5 +171,9 @@ class FakeRepo:
         self.reviews = [r for r in self.reviews if not (r["id"] == review_id and r["user_id"] == user_id)]
         return len(self.reviews) != before
 
+    def upload_review_image(self, path, data, content_type):
+        self.uploaded = getattr(self, "uploaded", []) + [path]
+        return f"https://fake.supabase.test/storage/v1/object/public/review-images/{path}"
+
     def remove_favorite(self, user_id, spot_id):
         self.favorites = [f for f in self.favorites if f != (user_id, spot_id)]

@@ -149,6 +149,11 @@ class ReviewIn(BaseModel):
     video_url: str | None = None
 
 
+class ReviewImage(BaseModel):
+    """올린 사진의 공개 주소. 후기를 쓸 때 image_urls 에 넣습니다."""
+    url: str
+
+
 class Review(BaseModel):
     id: int
     spot_id: int

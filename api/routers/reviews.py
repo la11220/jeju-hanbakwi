@@ -3,13 +3,13 @@
 규칙(사진 주소·영상 링크·글 길이)은 services/reviews.py 가 확인합니다. 여기서는 받아 넘기고 돌려주기만 합니다.
 """
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile
 
 from auth import get_current_user, get_optional_user
 from config import settings
 from deps import get_active_user
 from repo import get_repo
-from schemas import Review, ReviewIn, User
+from schemas import Review, ReviewImage, ReviewIn, User
 from services import reviews as rules
 
 router = APIRouter(tags=["후기"])
@@ -42,6 +42,17 @@ def delete_review(review_id: int, user: User = Depends(get_current_user), repo=D
     if not repo.delete_review(user.id, review_id):
         raise HTTPException(status_code=404, detail="후기를 찾을 수 없습니다.")
     return Response(status_code=204)
+
+
+@router.post("/reviews/images", response_model=ReviewImage, status_code=201)
+async def upload_image(file: UploadFile = File(...), user: User = Depends(get_current_user), repo=Depends(get_repo)):
+    data = await file.read(rules.MAX_IMAGE_BYTES + 1)   # 한도보다 1바이트 더 읽어 "넘었는지"만 압니다
+    try:
+        rules.check_image(file.content_type, len(data))
+    except rules.ReviewRejected as error:
+        raise HTTPException(status_code=422, detail=str(error))
+    url = repo.upload_review_image(rules.image_path(user.id, file.content_type), data, file.content_type)
+    return {"url": url}
 
 
 def _public(rows: list[dict]) -> list[dict]:

@@ -9,7 +9,7 @@
   list_spot_briefs() → 챗봇에 넘길 전체 관광지의 짧은 정보(번호·이름·지역·분류·한 줄·주제)
   consume_free_chat(user_id, limit) → 새 사용 횟수 또는 -1(한도) / refund_free_chat / get_free_chat_used  (챗봇 무료 횟수)
   list_favorites(user_id) → 찜한 관광지 목록(최근에 찜한 순) / add_favorite / remove_favorite
-  list_reviews / add_review / delete_review  (후기, 007_reviews.sql)
+  list_reviews / add_review / delete_review / upload_review_image  (후기, 007·009)
 """
 
 import re
@@ -184,6 +184,13 @@ class SupabaseRepo:
     def delete_review(self, user_id: str, review_id: int) -> bool:
         result = self.db.table("reviews").delete().eq("id", review_id).eq("user_id", user_id).execute()
         return bool(result.data)
+
+
+    def upload_review_image(self, path: str, data: bytes, content_type: str) -> str:
+        """사진을 공개 저장소 버킷에 올리고 공개 주소를 돌려줍니다."""
+        bucket = self.db.storage.from_("review-images")
+        bucket.upload(path, data, {"content-type": content_type})
+        return bucket.get_public_url(path)
 
 
 def get_repo() -> SupabaseRepo:

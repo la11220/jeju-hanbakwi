@@ -1,6 +1,6 @@
 // /scene-reviews — 시안(public/scene-jeju.html)의 촬영지 후기.
 //   GET ?spot_id=12            → { reviews: [...] }   누구나 (로그인 토큰이 있으면 내 글 표시)
-//   POST { spot_id, body, video_url } → 201 후기      익명 로그인 사용자
+//   POST { spot_id, body, image_urls, video_url } → 201 후기   익명 로그인 사용자 (사진은 /scene-reviews/image 로 먼저 올림)
 //   DELETE ?review_id=7        → 204                  내 후기만
 // 토큰은 httpOnly 쿠키에 있고, 이 길이 FastAPI 를 부를 때만 붙입니다. 브라우저 스크립트는 토큰을 보지 않습니다.
 import { NextRequest, NextResponse } from "next/server";
@@ -43,13 +43,16 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   if (!authConfigured()) return notConfigured();
-  const body = (await req.json().catch(() => null)) as { spot_id?: unknown; body?: unknown; video_url?: unknown } | null;
+  const body = (await req.json().catch(() => null)) as
+    | { spot_id?: unknown; body?: unknown; image_urls?: unknown; video_url?: unknown }
+    | null;
   const spotId = Number(body?.spot_id);
   if (!validId(spotId)) return NextResponse.json({ error: "spot_id 가 필요해요." }, { status: 422 });
   try {
     const { session, changed } = await getSession(req);
     const review = await addReview(session.access_token, spotId, {
       body: typeof body?.body === "string" ? body.body : "",
+      image_urls: Array.isArray(body?.image_urls) ? body.image_urls.filter((u): u is string => typeof u === "string") : [],
       video_url: typeof body?.video_url === "string" ? body.video_url : null,
     });
     return withCookie(NextResponse.json(review, { status: 201 }), session, changed);

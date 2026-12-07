@@ -107,13 +107,17 @@ export async function fetchReviews(spotId: number, token?: string): Promise<Revi
 }
 
 /** 후기 쓰기. 규칙에 어긋나면 서버가 준 설명(422)을 그대로 오류 글로 보냅니다. */
-export async function addReview(token: string, spotId: number, body: { body: string; video_url?: string | null }): Promise<Review> {
+export async function addReview(
+  token: string,
+  spotId: number,
+  body: { body: string; image_urls?: string[]; video_url?: string | null },
+): Promise<Review> {
   let res: Response;
   try {
     res = await fetch(`${API_URL}/spots/${spotId}/reviews`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ body: body.body, image_urls: [], video_url: body.video_url ?? null }),
+      body: JSON.stringify({ body: body.body, image_urls: body.image_urls ?? [], video_url: body.video_url ?? null }),
       cache: "no-store",
     });
   } catch {
@@ -124,6 +128,28 @@ export async function addReview(token: string, spotId: number, body: { body: str
     throw new ApiError(res.status, typeof data?.detail === "string" ? data.detail : `서버가 오류를 돌려줬어요. (${res.status})`);
   }
   return (await res.json()) as Review;
+}
+
+/** 후기 사진 한 장 올리기 → 공개 주소. 종류·크기가 틀리면 서버 설명(422)을 오류 글로 보냅니다. */
+export async function uploadReviewImage(token: string, file: Blob, name: string): Promise<string> {
+  const form = new FormData();
+  form.append("file", file, name);
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/reviews/images`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: form,
+      cache: "no-store",
+    });
+  } catch {
+    throw new ApiError(0, "서버에 연결하지 못했어요.");
+  }
+  if (!res.ok) {
+    const data = (await res.json().catch(() => null)) as { detail?: string } | null;
+    throw new ApiError(res.status, typeof data?.detail === "string" ? data.detail : `서버가 오류를 돌려줬어요. (${res.status})`);
+  }
+  return ((await res.json()) as { url: string }).url;
 }
 
 export async function removeReview(token: string, reviewId: number): Promise<void> {
