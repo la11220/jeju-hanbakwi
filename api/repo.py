@@ -51,6 +51,17 @@ class SupabaseRepo:
             query = query.gt("id", after_id)
         return query.order("id").limit(size + 1).execute().data
 
+    def count_spot_likes(self, spot_ids: list[int]) -> dict:
+        """촬영지마다 하트(찜)한 사람 수를 셉니다. → {촬영지 번호: 수}
+        주의: 한 번에 받는 행 수에 상한(기본 1000)이 있어, 찜이 아주 많아지면 집계용 DB 함수로 바꿉니다."""
+        if not spot_ids:
+            return {}
+        rows = self.db.table("favorites").select("spot_id").in_("spot_id", spot_ids).execute().data
+        counts: dict = {}
+        for row in rows:
+            counts[row["spot_id"]] = counts.get(row["spot_id"], 0) + 1
+        return counts
+
     def get_spot(self, spot_id: int, include_hidden=False):
         query = self.db.table("spots").select("*").eq("id", spot_id)
         if not include_hidden:

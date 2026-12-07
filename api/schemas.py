@@ -43,8 +43,12 @@ class Spot(BaseModel):
     entry_notice_source: str | None = None
 
 
+class SpotListItem(Spot):
+    like_count: int = 0  # 하트(찜)한 사람 수. 목록에서만 붙습니다.
+
+
 class SpotList(BaseModel):
-    items: list[Spot]
+    items: list[SpotListItem]
     next_cursor: int | None  # 다음 묶음의 시작 번호(마지막 촬영지 id). 없으면 null
 
 

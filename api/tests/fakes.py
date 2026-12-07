@@ -76,6 +76,13 @@ class FakeRepo:
             visible = [s for s in visible if s["id"] > after_id]
         return visible[: size + 1]
 
+    def count_spot_likes(self, spot_ids):
+        counts = {}
+        for _, spot_id in self.favorites:
+            if spot_id in spot_ids:
+                counts[spot_id] = counts.get(spot_id, 0) + 1
+        return counts
+
     def get_spot(self, spot_id, include_hidden=False):
         pool = self.spots if include_hidden else self._visible()
         return next((s for s in pool if s["id"] == spot_id), None)

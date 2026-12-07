@@ -19,7 +19,7 @@ def test_spots_default_page(client):
     assert set(first) == {"id", "title", "category", "area", "address", "lat", "lng", "image_url", "image_credit", "image_source_url", "overview", "one_liner", "theme_tags", "indoor",
                           "road_address", "hours", "closed_days", "fee", "parking", "visit_note", "visit_status", "visit_checked_on", "visit_sources",
                           "pet_ok", "pet_note", "pet_source", "barrier_free", "barrier_free_note", "barrier_free_source",
-                          "entry_notice", "entry_notice_source"}
+                          "entry_notice", "entry_notice_source", "like_count"}
 
 
 def test_spots_cursor_walks_all_without_overlap_or_gap(client):
@@ -34,6 +34,14 @@ def test_spots_cursor_walks_all_without_overlap_or_gap(client):
         if cursor is None:
             break
     assert ids == list(range(1, 13))  # 겹침·빠짐 없이 전부
+
+
+def test_spots_count_hearts_per_spot(client, repo):
+    repo.favorites += [("u1", 2), ("u2", 2), ("u3", 5)]
+    items = {s["id"]: s for s in client.get("/spots", params={"size": 50}).json()["items"]}
+    assert items[2]["like_count"] == 2
+    assert items[5]["like_count"] == 1
+    assert items[1]["like_count"] == 0
 
 
 def test_spots_last_page_has_no_cursor(client):

@@ -56,6 +56,7 @@ export type SceneNotice = { text: string; source: string | null };
 
 export type SceneSpot = {
   id: number; // 서버(DB)의 관광지 번호. 하트를 서버 찜에 저장할 때 씁니다.
+  likes: number; // 하트(찜)한 사람 수. BEST 1~3위를 고를 때 씁니다.
   name: string;
   work: string;
   ep: string | null; // 회차를 모르면 null → 화면은 '회차 확인 중'
@@ -80,7 +81,7 @@ const badge = (ok: boolean | undefined, note: string | null | undefined, source:
   ok ? { note: note ?? null, source: httpOnly(source) } : null;
 
 /** 시안이 알 수 없는 작품·지역이면 null (화면이 깨지지 않게 버립니다). */
-export function toSceneSpot(spot: Spot): SceneSpot | null {
+export function toSceneSpot(spot: Spot & { like_count?: number }): SceneSpot | null {
   const work = spot.theme_tags.map((t) => WORK_KEYS[t]).find(Boolean);
   const area = AREA_KEYS[spot.area];
   if (!work || !area) return null;
@@ -92,6 +93,7 @@ export function toSceneSpot(spot: Spot): SceneSpot | null {
 
   return {
     id: spot.id,
+    likes: spot.like_count ?? 0,
     name: spot.title,
     work,
     ep: ep === "회차 확인 중" ? null : ep,

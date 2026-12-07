@@ -143,9 +143,10 @@
 응답:
 
 ```json
-{ "items": [ Spot, ... ], "next_cursor": 12 }
+{ "items": [ Spot + like_count, ... ], "next_cursor": 12 }
 ```
 
+- `like_count` 는 그 촬영지를 하트(찜)한 사람 수입니다. 목록에서만 붙고, 상세(`/spots/{id}`)에는 없습니다.
 - `items` 는 번호(id) 순서입니다. `next_cursor` 는 다음 묶음이 있으면 마지막 촬영지 번호, 없으면 `null` 입니다.
 - `next_cursor` 가 `null` 이면 끝입니다. 전체 개수는 주지 않습니다.
 - 숨긴 촬영지는 목록에서 빠집니다.

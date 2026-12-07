@@ -252,6 +252,10 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 
 /* 카드 */
 .count{color:var(--muted);font-size:.9rem;margin:14px 0}
+/* BEST: 풍경·분위기가 '전체'일 때 하트 많은 순 1~3위 */
+.best{margin:14px 0 0}
+.best h3{font-size:1rem;margin:0 0 10px}
+.best .grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
 .card{border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);transition:box-shadow .15s}
 .card:hover{box-shadow:0 6px 20px rgba(0,0,0,.07)}
@@ -355,6 +359,8 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .step .dot{width:28px;height:28px;border-radius:50%;background:var(--bg);border:2px solid var(--route);display:grid;place-items:center;font-size:.8rem;font-weight:800;font-variant-numeric:tabular-nums}
 .step .label{font-size:.75rem;letter-spacing:.08em;color:var(--muted);font-weight:700}
 .step .row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+/* 이름과 [후기] 버튼은 붙여 두고, 하트 같은 버튼만 오른쪽에 둡니다 */
+.step .ttl{display:flex;align-items:baseline;flex-wrap:wrap;gap:.5em;min-width:0}
 .step h3{font-size:1.1rem;margin-top:2px}
 .step p{margin:4px 0 0;color:var(--muted);font-size:.92rem}
 .step .work{display:inline-block;margin-top:6px;font-size:.78rem;background:var(--soft);border-radius:5px;padding:1px 8px;color:var(--ink)}
@@ -674,6 +680,7 @@ body[data-view="home"] footer{display:none}
       <div class="bar" id="sceneryBar"><span class="label">풍경</span></div>
       <div class="bar" id="moodBar"><span class="label">분위기</span></div>
     </div>
+    <section class="best" id="best" aria-labelledby="best-title" hidden></section>
     <p class="count" id="count"></p>
     <div class="grid" id="grid"></div>
   </section>
@@ -1572,6 +1579,11 @@ function renderScenery(){
     && (state.mood==="전체" || moodOf(s).includes(state.mood)));
   // 작품 화면의 "촬영지 보기"로 들어온 경우에만 작품 이름과 전체 보기 버튼을 둡니다.
   const only = state.work==="전체" ? "" : ` · 《${WORKS[state.work]?.name}》만 보는 중 <button class="more" data-reset="1">전체 보기</button>`;
+  // BEST: 풍경·분위기·작품이 모두 '전체'이고 검색 중이 아닐 때만, 하트(찜) 많은 순 1~3위를 보여 줍니다.
+  const showBest = !query.scenery && state.scenery==="전체" && state.mood==="전체" && state.work==="전체";
+  const best = showBest ? SPOTS.filter(s => (s.likes || 0) > 0).sort((a, b) => (b.likes || 0) - (a.likes || 0) || a.id - b.id).slice(0, 3) : [];
+  $("#best").hidden = !best.length;
+  $("#best").innerHTML = best.length ? `<h3 id="best-title">BEST · 하트가 많은 촬영지</h3><div class="grid">${best.map(card).join("")}</div>` : "";
   $("#count").innerHTML = query.scenery ? `검색 결과 · ${list.length}곳` : list.length ? `${state.scenery} · ${list.length}곳${only}` : only;
   const what = [state.mood==="전체" ? "" : state.mood, state.work==="전체" ? "" : `《${WORKS[state.work]?.name}》`].filter(Boolean).join(" · ");
   $("#grid").innerHTML = list.length ? list.map(card).join("")
@@ -1630,7 +1642,7 @@ function renderRoute(focusArea){
       <span class="dot">${i+1}</span>
       <div><span class="label">${leg.day ? `${leg.day}일째 · ` : ""}STEP ${i+1}${leg.at ? ` · <span class="time">${leg.at}</span>` : ""} · ${s.town}</span>
         <span class="move">${leg.text}</span>
-        <div class="row"><h3>${s.name}</h3><button class="more" type="button" data-detail="${s.id}">후기</button>${acts(s)}</div>
+        <div class="row"><div class="ttl"><h3>${s.name}</h3><button class="more" type="button" data-detail="${s.id}">후기</button></div>${acts(s)}</div>
         <span class="work">《${WORKS[s.work].name}》</span>${epBadge(s)}
         ${notice(s)}${bookBox(s)}${tags(s)}
         ${spoil(s)}
@@ -2121,7 +2133,8 @@ function mergeServer(list){
       lat: it.lat ?? null, lng: it.lng ?? null, scene:esc(it.scene), tip:esc(it.tip),
       // 서버 DB 에 사진 칸이 비어 있으면, 화면에 들어 있는 공식 사진(비짓제주 등)과 출처를 씁니다.
       photo: it.photo ? {url:esc(it.photo.url), credit:esc(it.photo.credit), source: it.photo.source ? esc(it.photo.source) : null} : ((local && local.photo) || EXTRA_PHOTOS[it.name] || null),
-      visit: it.visit ? escVisit(it.visit) : null, pet: escBadge(it.pet), able: escBadge(it.able), notice: escNotice(it.notice)};
+      visit: it.visit ? escVisit(it.visit) : null, pet: escBadge(it.pet), able: escBadge(it.able), notice: escNotice(it.notice),
+      likes: it.likes || 0};
   });
 }
 

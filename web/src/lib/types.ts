@@ -39,7 +39,7 @@ export type Spot = {
 
 // GET /spots 의 응답 (docs/api.md)
 export type SpotList = {
-  items: Spot[];
+  items: (Spot & { like_count?: number })[]; // like_count: 하트 수 (목록에서만)
   next_cursor: number | null;
 };
 
