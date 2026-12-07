@@ -175,8 +175,11 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .greet .who b{color:var(--ink);font-weight:700}
 
 /* 홈: 제주 소개 */
-.about{margin-top:28px}
-.about h2{font-size:1.3rem;margin-bottom:12px}
+.about{margin-top:36px}
+/* 섹션 제목(홈): 왼쪽 주황 막대로 구획을 나누고, 소제목(h3·h4)보다 한 단계 크게 */
+/* 색 역할: 주황 = 누르는 행동(버튼·선택 칩), 틸 = 정보(날씨 막대·아이콘·섹션 막대), 붉은색 = 경고 */
+.about h2,.wx h2{font-size:1.45rem;line-height:1.3;margin-bottom:14px;padding-left:12px;border-left:4px solid #0f766e}
+.hero-line{margin:14px 0 0;font-size:1.05rem;font-weight:700;line-height:1.5}
 /* 주제 탭 버튼: 좁은 화면에서는 줄을 바꿔 모두 보이게(가로 스크롤에 숨지 않게) */
 .itabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .itabs button{border-radius:999px;padding:6px 14px;font-size:.9rem;font-weight:600;background:var(--soft);color:var(--muted);border:1px solid var(--line)}
@@ -185,17 +188,17 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .itabs button.tip{border-color:var(--tangerine);color:var(--tangerine)}
 .itabs button.tip[aria-selected="true"]{background:var(--tangerine);color:#fff}
 .ipanel{border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-.ipanel.now{background:var(--tangerine-soft);border-color:var(--tangerine-soft)}
+.ipanel.now{background:color-mix(in srgb,#0f766e 12%,var(--bg));border-color:color-mix(in srgb,#0f766e 12%,var(--bg))}
 .ipanel h3{font-size:1.15rem;margin:0 0 6px}
 .ipanel .lead{margin:0;line-height:1.6}
-.ipanel ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
-.ipanel li{display:flex;flex-direction:column;gap:2px}
+/* 항목을 작은 카드로 나눠 한 덩어리 박스 느낌을 줄임(좁은 화면은 한 줄씩) */
+.ipanel ul{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.ipanel li{display:flex;flex-direction:column;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .ipanel .ptopic{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .ipanel .ptopic h4{font-size:1.05rem;margin:0 0 4px}
 .ipanel .ptopic .lead{margin:0}
 /* 홈 맨 아래 날씨 (/weather-data) */
-.wx{margin-top:28px}
-.wx h2{font-size:1.3rem;margin-bottom:12px}
+.wx{margin-top:36px}
 .wx-msg{font-weight:600;margin:0 0 12px}
 .wx-now-row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .wx-now{border:1px solid var(--line);border-radius:12px;padding:12px 16px}
@@ -205,15 +208,31 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .wx-week{margin-top:12px}
 .wx-week summary{cursor:pointer;font-weight:700;padding:6px 0}
 .wx-ico{font-size:2.2rem;line-height:1}
+.wx-ico svg{width:2.2rem;height:2.2rem;color:#0f766e;display:block}
+.wx-tbl svg{width:1.15em;height:1.15em;vertical-align:-0.2em;color:#0f766e}
+/* 소개와 날씨 사이의 제주 모티프(감귤·오름·돌하르방) 구분선 */
+.motif{display:flex;justify-content:center;gap:22px;margin:24px 0 0;color:#c2410c;opacity:.6}
+.motif svg{width:26px;height:26px}
+/* 히어로 아래 버튼 두 개 */
+.hero-cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hero-cta .btn.alt{background:var(--tangerine);border-color:var(--tangerine);color:#fff}
+/* 날씨 카드의 기온 막대(-5~25°C 기준)와 강수 확률 막대 */
+.wx-bar{position:relative;display:block;height:6px;border-radius:999px;background:var(--line);margin-top:6px;overflow:hidden}
+.wx-temp i{position:absolute;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#60a5fa,var(--tangerine))}
+.wx-rain i{display:block;height:100%;background:#0f766e;border-radius:999px}
 .wx-sub,.wx-note{color:var(--muted);font-size:.86rem;margin:4px 0 0}
 .wx-tbl{margin-top:12px;overflow-x:auto;border:1px solid var(--line);border-radius:12px}
 .wx-tbl table{width:100%;min-width:560px;border-collapse:collapse;font-size:.88rem}
 .wx-tbl caption{text-align:left;font-weight:700;padding:8px 12px;border-bottom:1px solid var(--line)}
 .wx-tbl th,.wx-tbl td{padding:8px 10px;border-top:1px solid var(--line);text-align:left}
 .wx-tbl th{color:var(--muted);font-weight:500}
-.wx-kma{margin-top:8px;background:var(--line);border-radius:8px;padding:6px 10px;font-size:.84rem;line-height:1.45;max-height:calc(2.9em + 12px);overflow-y:auto}
-.wx-kma p{margin:0}
-.wx-kma-head{position:sticky;top:-6px;background:var(--line)}
+.wx-kma{margin-top:8px;background:var(--line);border-radius:8px;padding:8px 12px;font-size:.84rem;line-height:1.45}
+.wx-kma summary{cursor:pointer;font-weight:500}
+.wx-kma p{margin:6px 0 0}
+/* 특보 등급 배지: 경보=붉은색(경고), 주의보=호박색, 예비특보=회색 */
+.wx-badge{display:inline-block;font-size:.72rem;font-weight:700;border-radius:999px;padding:1px 8px;margin-right:6px;border:1px solid var(--line);color:var(--muted);background:var(--bg)}
+.wx-kma-line.watch .wx-badge{color:#92400e;background:#fef3c7;border-color:#fde68a}
+.wx-kma-line.warn .wx-badge{color:#b42318;background:#fde8e6;border-color:#fecaca}
 .wx-kma a{font-weight:700;margin-left:4px}
 .wx-kma-line.warn{color:#b42318;font-weight:700}
 .wx-alert{margin:8px 0 0;padding:2px 0 2px 10px;border-left:3px solid var(--line);font-size:.88rem}
@@ -625,12 +644,23 @@ body[data-view="home"] footer{display:none}
       <svg class="mascot" role="img" aria-label="감귤 캐릭터 귤복이"><use href="#gyul"/></svg>
       <p class="who"><b>귤복이</b> · 촬영지를 안내하는 감귤 길잡이</p>
     </div>
+    <p class="hero-line">드라마 속 그 장면을 제주에서 직접 걸어 보세요.</p>
+    <!-- 히어로 바로 아래 행동 버튼: 촬영지 보기 · 동선 짜기 (data-view 로 화면을 바꿉니다) -->
+    <div class="hero-cta">
+      <button class="btn alt" data-view="scenery">촬영지 둘러보기</button>
+      <button class="btn" data-view="route">동선 짜기</button>
+    </div>
     <section class="about" aria-labelledby="about-title">
       <h2 id="about-title">제주는 이런 곳이에요</h2>
       <!-- 주제 버튼을 누르면 아래 칸의 설명이 바뀝니다. 내용은 스크립트의 ABOUT 에서 그립니다. -->
       <div class="itabs" id="aboutTabs" role="tablist" aria-label="제주 소개 주제"></div>
       <div class="ipanel" id="aboutPanel" role="tabpanel" tabindex="0"></div>
     </section>
+    <div class="motif" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M12 6c1-2.5 3-3.5 5-3.5-.5 2.5-2.5 3.5-5 3.5z"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 19l6-9 3 4 3-4 6 9z"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><circle cx="12" cy="7" r="3.5"/><path d="M7.5 21v-8c0-2 2-3.5 4.5-3.5s4.5 1.5 4.5 3.5v8z"/></svg>
+    </div>
 
     <!-- 홈 맨 아래: 오늘 아이콘 → 바로 아래 7일 목록·추가 기상 정보. 내용은 스크립트에서 /weather-data 로 채웁니다. -->
     <section class="wx" aria-labelledby="wx-title">
@@ -2156,22 +2186,37 @@ loadFromServer();
 
 // ---------- 날씨 (홈 맨 아래) ----------
 // 웹의 /weather-data 가 서버 /weather 를 받아 줍니다. 못 받으면 안내 한 줄만 보여 주고 나머지 화면은 그대로 둡니다.
-const WX_ICON = {sun:"☀️", cloud:"☁️", rain:"🌧️", snow:"❄️", fog:"🌫️"};
+// 날씨 아이콘: 이모지 대신 같은 굵기의 선 아이콘(currentColor)으로 통일
+const wxSvg = body => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+const WX_ICON = {
+  sun: wxSvg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+  cloud: wxSvg('<path d="M7 18h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.5 1.5A3 3 0 0 0 7 18z"/>'),
+  rain: wxSvg('<path d="M7 14h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.3A3 3 0 0 0 7 14z"/><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3"/>'),
+  snow: wxSvg('<path d="M7 14h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.3A3 3 0 0 0 7 14z"/><path d="M9 18v3M7.8 19.5h2.4M15 18v3M13.8 19.5h2.4"/>'),
+  fog: wxSvg('<path d="M4 8h16M6 12h12M4 16h16M7 20h10"/>')
+};
 const WX_WEEK = ["일","월","화","수","목","금","토"];
 const wxDate = d => { const [y,m,dd] = d.split("-").map(Number); return `${m}/${dd}(${WX_WEEK[new Date(y,m-1,dd).getDay()]})`; };
 const wxWind = v => v == null ? "-" : `${v}m/s`;
 const wxTemp = d => `${Math.round(d.temp_min)}° / ${Math.round(d.temp_max)}°`;
-const wxIcon = (icon, label) => `<span class="wx-ico" role="img" aria-label="${esc(label)}">${WX_ICON[icon] || "☁️"}</span>`;
+const wxIcon = (icon, label) => `<span class="wx-ico" role="img" aria-label="${esc(label)}">${WX_ICON[icon] || WX_ICON.cloud}</span>`;
 
 function renderWeather(w){
   const areas = w.areas || [];
   // 위쪽에는 오늘·내일만 아이콘으로 보여 주고, 7일 표는 아래에서 접어 둡니다.
   const now = areas.filter(a => a.days && a.days[0]).map(({area, days}) => {
-    const one = (t, lab) => !t ? "" : `<div class="wx-day"><span class="wx-lab">${lab}</span>${wxIcon(t.icon, t.label)}<div>${esc(t.label)}<p class="wx-sub">${wxTemp(t)}${t.rain_prob != null ? ` · 강수 ${t.rain_prob}%` : ""}</p></div></div>`;
+    // 막대: 기온은 -5~25°C 를 100% 로 본 위치, 강수는 확률 그대로(0~100%)
+    const wxBars = t => {
+      const clamp = v => Math.max(0, Math.min(100, v));
+      const left = clamp((t.temp_min + 5) / 30 * 100), width = clamp((t.temp_max - t.temp_min) / 30 * 100);
+      const rain = t.rain_prob == null ? "" : `<span class="wx-bar wx-rain" title="강수 ${t.rain_prob}%"><i style="width:${clamp(t.rain_prob)}%"></i></span>`;
+      return `<span class="wx-bar wx-temp" aria-hidden="true"><i style="left:${left}%;width:${width}%"></i></span>${rain}`;
+    };
+    const one = (t, lab) => !t ? "" : `<div class="wx-day"><span class="wx-lab">${lab}</span>${wxIcon(t.icon, t.label)}<div>${esc(t.label)}<p class="wx-sub">${wxTemp(t)}${t.rain_prob != null ? ` · 강수 ${t.rain_prob}%` : ""}</p>${wxBars(t)}</div></div>`;
     return `<div class="wx-now"><b>${esc(area)}</b><div class="wx-days">${one(days[0], "오늘")}${one(days[1], "내일")}</div></div>`;
   }).join("");
   const tables = areas.map(({area, days}) => {
-    const rows = days.map(d => `<tr><td>${wxDate(d.date)}</td><td>${WX_ICON[d.icon] || "☁️"} ${esc(d.label)}</td><td>${wxTemp(d)}</td><td>${d.rain_prob == null ? "-" : d.rain_prob + "%"}</td><td>${wxWind(d.wind_max)}</td><td>${wxWind(d.gust_max)}</td></tr>`).join("");
+    const rows = days.map(d => `<tr><td>${wxDate(d.date)}</td><td>${WX_ICON[d.icon] || WX_ICON.cloud} ${esc(d.label)}</td><td>${wxTemp(d)}</td><td>${d.rain_prob == null ? "-" : d.rain_prob + "%"}</td><td>${wxWind(d.wind_max)}</td><td>${wxWind(d.gust_max)}</td></tr>`).join("");
     return `<div class="wx-tbl"><table><caption>${esc(area)} 7일 날씨</caption><thead><tr><th>날짜</th><th>날씨</th><th>기온</th><th>강수</th><th>최대 풍속</th><th>최대 돌풍</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }).join("");
   // 기상특보: 기상청이 발표한 제주 특보를 오늘 날씨 바로 아래 밝은 회색 상자(2줄 높이)에 둡니다. 많으면 상자 안에서 스크롤해요.
@@ -2180,9 +2225,11 @@ function renderWeather(w){
   const kmaLink = `<a href="${KMA_URL}" target="_blank" rel="noopener noreferrer">기상청 ↗</a>`;
   const alerts = w.kma_alerts || [];
   const kmaLines = !w.kma_ok ? `<p class="wx-kma-line">기상청 특보를 불러오지 못했어요. ${kmaLink}에서 확인하세요.</p>`
-    : alerts.length ? alerts.map(a => `<p class="wx-kma-line${a.level === "경보" ? " warn" : ""}">${esc(a.text)}</p>`).join("")
+    : alerts.length ? alerts.map(a => { const [cls, label] = a.level === "경보" ? ["warn", "경보"] : a.text.includes("주의보") ? ["watch", "주의보"] : ["pre", "예비특보"]; return `<p class="wx-kma-line ${cls}"><b class="wx-badge">${label}</b>${esc(a.text)}</p>`; }).join("")
     : `<p class="wx-kma-line">지금 제주 지역에 발효 중인 특보가 없어요.</p>`;
-  const kmaHtml = `<div class="wx-kma" role="region" aria-label="기상청 기상특보 (제주)" tabindex="0"><p class="wx-kma-head"><b>[기상특보]</b> 기상청 발표 · 제주${w.kma_ok ? ` ${alerts.length}건 ${kmaLink}` : ""}</p>${kmaLines}</div>`;
+  // 접기(details): 경보가 있으면 펼쳐 두고, 없으면 제목만 보여 줍니다
+  const kmaOpen = alerts.some(a => a.level === "경보") ? " open" : "";
+  const kmaHtml = `<details class="wx-kma"${kmaOpen}><summary><b>[기상특보]</b> 기상청 발표 · 제주${w.kma_ok ? ` ${alerts.length}건 ${kmaLink}` : ""}</summary>${kmaLines}</details>`;
   // 예보 값으로 계산한 강풍 참고 표시는 공식 특보와 섞이지 않게 [강풍 참고] 줄로 따로 둡니다.
   const adv = (w.advisories || []).map(a => `<p class="wx-alert${a.level === "warning" ? " warn" : ""}"><b>[강풍 참고]</b> ${esc(a.area)} ${wxDate(a.date)} · ${esc(a.text)}</p>`).join("");
   const advHtml = adv
