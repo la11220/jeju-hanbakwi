@@ -107,21 +107,17 @@ class Spot {
   }
 }
 
-/// `GET /spots` 의 응답: 목록 + 전체 개수 + 쪽 번호.
+/// `GET /spots` 의 응답: 목록 + 다음 묶음의 커서(없으면 null).
 class SpotList {
   final List<Spot> items;
-  final int total;
-  final int page;
-  final int size;
+  final int? nextCursor;
 
-  const SpotList({required this.items, required this.total, required this.page, required this.size});
+  const SpotList({required this.items, required this.nextCursor});
 
   factory SpotList.fromJson(Map<String, dynamic> json) {
     return SpotList(
       items: (json['items'] as List).map((e) => Spot.fromJson(e as Map<String, dynamic>)).toList(),
-      total: (json['total'] ?? 0) as int,
-      page: (json['page'] ?? 1) as int,
-      size: (json['size'] ?? 20) as int,
+      nextCursor: json['next_cursor'] as int?,
     );
   }
 }

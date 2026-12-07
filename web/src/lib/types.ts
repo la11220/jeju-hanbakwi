@@ -40,9 +40,7 @@ export type Spot = {
 // GET /spots 의 응답 (docs/api.md)
 export type SpotList = {
   items: Spot[];
-  total: number;
-  page: number;
-  size: number;
+  next_cursor: number | null;
 };
 
 /** 챗봇 대화 한 줄. docs/api.md 의 POST /chat 의 history 와 같은 모양 */

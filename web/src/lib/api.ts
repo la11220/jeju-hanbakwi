@@ -31,11 +31,13 @@ export class ApiError extends Error {
   }
 }
 
-async function fetchSpotPage(page: number, size: number): Promise<SpotList> {
+async function fetchSpotPage(cursor: number | null, size: number): Promise<SpotList> {
+  const query = new URLSearchParams({ size: String(size) });
+  if (cursor !== null) query.set("cursor", String(cursor));
   let res: Response;
   try {
     // 촬영지를 DB 에서 고치면 바로 보이도록 캐시하지 않습니다.
-    res = await fetch(`${API_URL}/spots?page=${page}&size=${size}`, { cache: "no-store" });
+    res = await fetch(`${API_URL}/spots?${query}`, { cache: "no-store" });
   } catch {
     throw new ApiError(0, "서버에 연결하지 못했어요.");
   }
@@ -48,14 +50,16 @@ async function fetchSpotPage(page: number, size: number): Promise<SpotList> {
  * 촬영지가 50곳을 넘으면 다음 쪽을 이어 받아 합칩니다. (작품을 계속 더해도 뒤쪽이 빠지지 않게)
  */
 export async function fetchSpots(size = 50, maxPages = 20): Promise<SpotList> {
-  const first = await fetchSpotPage(1, size);
-  const items = [...first.items];
-  for (let page = 2; items.length < first.total && page <= maxPages; page++) {
-    const next = await fetchSpotPage(page, size);
-    if (next.items.length === 0) break; // 그사이 DB 가 줄었을 때 끝없이 돌지 않게
-    items.push(...next.items);
+  const items: SpotList["items"] = [];
+  let cursor: number | null = null;
+  for (let i = 0; i < maxPages; i++) {
+    const page = await fetchSpotPage(cursor, size);
+    items.push(...page.items);
+    // next_cursor 가 null 이면 끝. 빈 쪽이 와도 끝 (그사이 DB 가 줄었을 때 끝없이 돌지 않게)
+    if (page.next_cursor === null || page.items.length === 0) break;
+    cursor = page.next_cursor;
   }
-  return { items, total: first.total, page: 1, size: items.length };
+  return { items, next_cursor: null };
 }
 
 // ---------- 찜 (로그인 필요: 토큰을 Authorization 헤더로) ----------

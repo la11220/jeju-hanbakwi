@@ -4,7 +4,7 @@
 => DB 가 바뀌어도 이 파일만 고치면 되고, 테스트에서는 가짜(tests/fakes.py)로 바꿔 끼울 수 있습니다.
 
 다른 파일이 기대하는 함수는 아래가 전부입니다. 가짜 DB 도 이 이름과 모양만 맞추면 됩니다.
-  list_spots(page, size) → (목록, 전체 개수)
+  list_spots(after_id, size) → 행 목록 (size+1 개까지, 커서 방식)
   get_spot(spot_id) → 한 곳 또는 None
   list_spot_briefs() → 챗봇에 넘길 전체 관광지의 짧은 정보(번호·이름·지역·분류·한 줄·주제)
   consume_free_chat(user_id, limit) → 새 사용 횟수 또는 -1(한도) / refund_free_chat / get_free_chat_used  (챗봇 무료 횟수)
@@ -43,12 +43,13 @@ class SupabaseRepo:
         self.db = client
 
     # ---------- 관광지 ----------
-    def list_spots(self, page=1, size=20):
-        """보이는 관광지를 id 순서로 쪽을 나눠 돌려줍니다. 숨긴 곳은 뺍니다. → (목록, 전체 개수)"""
-        query = self.db.table("spots").select("*", count="exact").eq("hidden", False)
-        start = (page - 1) * size
-        result = query.order("id").range(start, start + size - 1).execute()
-        return result.data, result.count or 0
+    def list_spots(self, after_id=None, size=20):
+        """보이는 관광지를 id 순서로 커서 방식으로 돌려줍니다. 숨긴 곳은 뺍니다.
+        after_id 보다 큰 id 만 가져오고, size+1 개를 가져와 다음 묶음이 있는지 알립니다. → 행 목록"""
+        query = self.db.table("spots").select("*").eq("hidden", False)
+        if after_id is not None:
+            query = query.gt("id", after_id)
+        return query.order("id").limit(size + 1).execute().data
 
     def get_spot(self, spot_id: int, include_hidden=False):
         query = self.db.table("spots").select("*").eq("id", spot_id)

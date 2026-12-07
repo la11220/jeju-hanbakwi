@@ -39,11 +39,16 @@ class ApiClient {
   /// (촬영지는 수십 곳이라 한 번에 받아 두고 화면에서 거릅니다. 웹도 같은 방식)
   Future<List<Spot>> getAllSpots({int size = 50}) async {
     final all = <Spot>[];
-    for (var page = 1; page <= 20; page++) {
-      final json = await _send('GET', '/spots', query: {'page': '$page', 'size': '$size'});
+    String? cursor;
+    for (var i = 0; i < 20; i++) {
+      final query = <String, String>{'size': '$size'};
+      if (cursor != null) query['cursor'] = cursor;
+      final json = await _send('GET', '/spots', query: query);
       final list = SpotList.fromJson(json as Map<String, dynamic>);
       all.addAll(list.items);
-      if (list.items.isEmpty || all.length >= list.total) break;
+      // next_cursor 가 null 이면 끝. 빈 쪽이 와도 끝 (끝없이 돌지 않게)
+      if (list.nextCursor == null || list.items.isEmpty) break;
+      cursor = '${list.nextCursor}';
     }
     return all;
   }

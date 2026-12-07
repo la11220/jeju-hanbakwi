@@ -94,7 +94,7 @@ tests/             테스트 (fakes.py = 가짜 DB)
 화면  →  api.ts / api_client.dart  →  GET /spots  →  routers/spots.py
                                                         → repo.list_spots()      (DB)
                                                         → photos.with_photo_addresses()
-화면  ←  { items, total, page, size }
+화면  ←  { items, next_cursor }
 ```
 
 ### 일정을 짤 때

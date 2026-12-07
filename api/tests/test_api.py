@@ -13,9 +13,8 @@ def test_health_and_meta(client):
 
 def test_spots_default_page(client):
     body = client.get("/spots").json()
-    assert body["page"] == 1 and body["size"] == 20
     assert len(body["items"]) == 12
-    assert body["total"] == 12
+    assert body["next_cursor"] is None
     first = body["items"][0]
     assert set(first) == {"id", "title", "category", "area", "address", "lat", "lng", "image_url", "image_credit", "image_source_url", "overview", "one_liner", "theme_tags", "indoor",
                           "road_address", "hours", "closed_days", "fee", "parking", "visit_note", "visit_status", "visit_checked_on", "visit_sources",
@@ -23,17 +22,31 @@ def test_spots_default_page(client):
                           "entry_notice", "entry_notice_source"}
 
 
-def test_spots_paging(client):
-    last = client.get("/spots", params={"page": 3, "size": 5}).json()
-    assert [s["id"] for s in last["items"]] == [11, 12]
-    assert last["total"] == 12
-    assert client.get("/spots", params={"page": 4, "size": 5}).json()["items"] == []
+def test_spots_cursor_walks_all_without_overlap_or_gap(client):
+    ids, cursor = [], None
+    while True:
+        params = {"size": 5} | ({"cursor": cursor} if cursor is not None else {})
+        body = client.get("/spots", params=params).json()
+        assert set(body) == {"items", "next_cursor"}
+        assert len(body["items"]) <= 5
+        ids += [s["id"] for s in body["items"]]
+        cursor = body["next_cursor"]
+        if cursor is None:
+            break
+    assert ids == list(range(1, 13))  # 겹침·빠짐 없이 전부
+
+
+def test_spots_last_page_has_no_cursor(client):
+    body = client.get("/spots", params={"cursor": 10, "size": 5}).json()
+    assert [s["id"] for s in body["items"]] == [11, 12]
+    assert body["next_cursor"] is None
+    assert client.get("/spots", params={"cursor": 12}).json() == {"items": [], "next_cursor": None}
 
 
 def test_spots_bad_query_is_rejected(client):
     assert client.get("/spots", params={"size": 0}).status_code == 422
     assert client.get("/spots", params={"size": 51}).status_code == 422
-    assert client.get("/spots", params={"page": 0}).status_code == 422
+    assert client.get("/spots", params={"cursor": -1}).status_code == 422
 
 
 def test_spot_detail_and_404(client):

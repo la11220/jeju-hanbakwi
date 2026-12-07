@@ -137,14 +137,18 @@
 | `area` | `동부` | 지역 |
 | `category` | `관광지` | 분류 |
 | `indoor` | `true` / `false` | 실내 / 실외 |
-| `page` | `1` | 쪽 번호(1부터) |
-| `size` | `20` | 한 쪽 개수(1~50, 기본 20) |
+| `cursor` | `12` | 이어 받기 위치. 앞 쪽 응답의 `next_cursor` 값을 그대로 넣습니다. 처음에는 넣지 않습니다. |
+| `size` | `20` | 한 번에 받는 개수(1~50, 기본 20) |
 
 응답:
 
 ```json
-{ "items": [ Spot, ... ], "total": 42, "page": 1, "size": 20 }
+{ "items": [ Spot, ... ], "next_cursor": 12 }
 ```
+
+- `items` 는 번호(id) 순서입니다. `next_cursor` 는 다음 묶음이 있으면 마지막 촬영지 번호, 없으면 `null` 입니다.
+- `next_cursor` 가 `null` 이면 끝입니다. 전체 개수는 주지 않습니다.
+- 숨긴 촬영지는 목록에서 빠집니다.
 
 ### GET /weather
 

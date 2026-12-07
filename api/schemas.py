@@ -45,9 +45,7 @@ class Spot(BaseModel):
 
 class SpotList(BaseModel):
     items: list[Spot]
-    total: int
-    page: int
-    size: int
+    next_cursor: int | None  # 다음 묶음의 시작 번호(마지막 촬영지 id). 없으면 null
 
 
 class Meta(BaseModel):

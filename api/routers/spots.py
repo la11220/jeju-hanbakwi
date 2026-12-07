@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from constants import AREAS, CATEGORIES, THEMES
 from repo import get_repo
 from schemas import Meta, Spot, SpotList
+from services.admin_spots import cut_page
 
 router = APIRouter(tags=["관광지"])
 
@@ -16,12 +17,13 @@ def meta():
 
 @router.get("/spots", response_model=SpotList)
 def list_spots(
-    page: int = Query(default=1, ge=1),
+    cursor: int | None = Query(default=None, ge=0),
     size: int = Query(default=20, ge=1, le=50),
     repo=Depends(get_repo),
 ):
-    items, total = repo.list_spots(page=page, size=size)
-    return {"items": items, "total": total, "page": page, "size": size}
+    rows = repo.list_spots(after_id=cursor, size=size)
+    items, next_cursor = cut_page(rows, size)
+    return {"items": items, "next_cursor": next_cursor}
 
 
 @router.get("/spots/{spot_id}", response_model=Spot)

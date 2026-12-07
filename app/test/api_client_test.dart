@@ -11,20 +11,20 @@ http.Response jsonResponse(Object body, [int status = 200]) =>
     http.Response.bytes(utf8.encode(jsonEncode(body)), status, headers: {'content-type': 'application/json'});
 
 void main() {
-  test('촬영지를 50건씩 받아, 전체 수만큼 다음 쪽을 이어 받는다', () async {
-    final pages = <String>[];
+  test('촬영지를 50건씩 받아, next_cursor 가 null 이 될 때까지 이어 받는다', () async {
+    final queries = <String>[];
     final api = ApiClient(
       baseUrl: 'http://api',
       client: MockClient((req) async {
-        pages.add(req.url.query);
-        final page = int.parse(req.url.queryParameters['page']!);
-        final items = page == 1 ? List.generate(50, (i) => spotJson(id: i + 1)) : [spotJson(id: 51)];
-        return jsonResponse({'items': items, 'total': 51, 'page': page, 'size': 50});
+        queries.add(req.url.query);
+        final cursor = req.url.queryParameters['cursor'];
+        final items = cursor == null ? List.generate(50, (i) => spotJson(id: i + 1)) : [spotJson(id: 51)];
+        return jsonResponse({'items': items, 'next_cursor': cursor == null ? 50 : null});
       }),
     );
     final spots = await api.getAllSpots();
     expect(spots.length, 51);
-    expect(pages, ['page=1&size=50', 'page=2&size=50']);
+    expect(queries, ['size=50', 'size=50&cursor=50']);
     expect(spots.first.visitSources.length, 2); // 방문 정보 칸도 읽힌다
   });
 

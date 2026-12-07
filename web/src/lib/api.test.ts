@@ -1,14 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError, fetchSpots } from "./api";
 
-// 서버 대신 쪽마다 정해진 목록을 돌려주는 가짜 fetch
+// 서버 대신 커서(마지막 번호 다음부터)로 목록을 돌려주는 가짜 fetch
 function fakeServer(total: number) {
   return vi.fn(async (url: string) => {
     const q = new URL(url).searchParams;
-    const page = Number(q.get("page")), size = Number(q.get("size"));
-    const start = (page - 1) * size;
-    const items = Array.from({ length: Math.max(0, Math.min(size, total - start)) }, (_, i) => ({ id: start + i + 1 }));
-    return new Response(JSON.stringify({ items, total, page, size }));
+    const size = Number(q.get("size"));
+    const start = Number(q.get("cursor") ?? 0);
+    const count = Math.max(0, Math.min(size, total - start));
+    const items = Array.from({ length: count }, (_, i) => ({ id: start + i + 1 }));
+    const next_cursor = start + count < total ? start + count : null;
+    return new Response(JSON.stringify({ items, next_cursor }));
   });
 }
 
@@ -18,9 +20,8 @@ describe("fetchSpots", () => {
   it("한 쪽에 다 들어가면 한 번만 부릅니다", async () => {
     const f = fakeServer(29);
     vi.stubGlobal("fetch", f);
-    const { items, total } = await fetchSpots();
+    const { items } = await fetchSpots();
     expect(items).toHaveLength(29);
-    expect(total).toBe(29);
     expect(f).toHaveBeenCalledTimes(1);
   });
 

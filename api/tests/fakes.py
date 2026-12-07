@@ -70,10 +70,11 @@ class FakeRepo:
     def _visible(self):
         return [s for s in self.spots if not s.get("hidden", False)]
 
-    def list_spots(self, page=1, size=20):
-        visible = self._visible()
-        start = (page - 1) * size
-        return visible[start : start + size], len(visible)
+    def list_spots(self, after_id=None, size=20):
+        visible = sorted(self._visible(), key=lambda s: s["id"])
+        if after_id is not None:
+            visible = [s for s in visible if s["id"] > after_id]
+        return visible[: size + 1]
 
     def get_spot(self, spot_id, include_hidden=False):
         pool = self.spots if include_hidden else self._visible()
