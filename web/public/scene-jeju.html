@@ -90,6 +90,9 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.65}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+/* 하단 20% 지도 배경(가장 뒤, z -1). 웹 첫 화면(/)이 이 시안을 보여 주므로 여기에도 둡니다(Next 쪽 .map-backdrop 과 같은 그림). */
+.map-backdrop{position:fixed;inset:auto 0 0 0;height:20dvh;z-index:-1;pointer-events:none;background:url("/img/jeju-map-bg.webp") center bottom / cover no-repeat}
+.map-backdrop::before{content:"";position:absolute;inset:0;background:rgb(255 255 255 / 0.7)}
 .wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.25;text-wrap:balance}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
@@ -336,7 +339,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .mapcard .map{width:100%;height:360px;display:block;border-radius:10px;overflow:hidden;isolation:isolate}
 /* 마이페이지 지도·목록 전환 · 실제 지도 번호 핀 · 분위기 칩 */
 .lv{display:flex;gap:6px;margin:-4px 0 10px}
-.mymap{height:320px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.mymap{height:320px;border-radius:12px;overflow:hidden;border:1px solid var(--line);isolation:isolate}
 .pin{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--bg);border:2.5px solid var(--route);font-weight:800;font-size:12px;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .mapfallback{padding:24px 14px;text-align:center;color:var(--muted);font-size:.9rem}
 .areas{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
@@ -507,6 +510,7 @@ body[data-view="home"] footer{display:none}
 </style>
 </head>
 <body>
+<div aria-hidden="true" class="map-backdrop"></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
