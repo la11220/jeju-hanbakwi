@@ -1156,7 +1156,7 @@ const credit = s => s.photo.source
 
 const $ = s => document.querySelector(s);
 // likeMode: "server" 면 하트를 서버 찜에도 저장, "local" 이면 이 브라우저에만 (서버에 닿지 못할 때)
-const state = {view:"home", scenery:"바다", work:"전체", mood:"전체", area:"seogwipo-east", day:1, dayOf:null, liked:new Set(), marked:new Set(), likeMode:"local", myView:{liked:"list", marked:"list"}, route:[], sceneryLayout:"go"};
+const state = {view:"home", scenery:"전체", work:"전체", mood:"전체", area:"seogwipo-east", day:1, dayOf:null, liked:new Set(), marked:new Set(), likeMode:"local", myView:{liked:"list", marked:"list"}, route:[], sceneryLayout:"go"};
 // 하트·북마크는 이 브라우저에만 저장합니다. (예전 '찜' 목록은 하트로 옮겨 읽습니다)
 try {
   const read = k => JSON.parse(localStorage.getItem(k) || "[]");
