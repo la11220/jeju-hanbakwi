@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../scene.dart';
 
 /// 하단 탭의 순서. 웹 시안의 화면(view) 이름과 같습니다.
-enum AppTab { home, works, route, scenery, my }
+enum AppTab { works, route, home, scenery, my }
 
 /// 탭 이동과 탭 사이에 넘기는 고른 값(풍경 · 작품 · 지역)을 맡는 작은 컨트롤러.
 /// 예: 작품 카드의 "촬영지 보기" → 풍경 탭으로 가면서 작품을 골라 둠
@@ -11,6 +11,7 @@ class ShellController extends ChangeNotifier {
   AppTab tab = AppTab.home;
   String scenery = allSceneries;
   String work = allWorks;
+  String mood = allMoods;
   String area = 'seogwipo-east';
   /// 풍경 목록 보기: true = 바둑식(카드 격자, 기본), false = 나열식(한 줄에 하나)
   bool gridView = true;
@@ -27,6 +28,11 @@ class ShellController extends ChangeNotifier {
 
   void selectWork(String value) {
     work = value;
+    notifyListeners();
+  }
+
+  void selectMood(String value) {
+    mood = value;
     notifyListeners();
   }
 

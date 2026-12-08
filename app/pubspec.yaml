@@ -73,6 +73,8 @@ flutter:
   # 홈의 계절 수채화 4장 (웹 web/public/img/season-*.webp 와 같은 그림)
   assets:
     - assets/img/
+    # 날씨 수채화 아이콘 5장 (웹 web/public/img/weather 와 같은 그림). 하위 폴더는 따로 적어야 들어갑니다.
+    - assets/img/weather/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

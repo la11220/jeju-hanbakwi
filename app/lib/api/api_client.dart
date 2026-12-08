@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import '../config.dart';
 import '../models/spot.dart';
+import '../models/weather.dart';
 
 /// 서버가 돌려준 오류(또는 서버에 닿지 못한 상황)를 한국어 메시지로 담습니다.
 class ApiException implements Exception {
@@ -51,6 +52,12 @@ class ApiClient {
       cursor = '${list.nextCursor}';
     }
     return all;
+  }
+
+  /// 제주 날씨(오늘 · 내일 · 7일 · 특보). 웹도 같은 주소를 씁니다.
+  Future<Weather> getWeather() async {
+    final json = await _send('GET', '/weather') as Map<String, dynamic>;
+    return Weather.fromJson(json);
   }
 
   // ---- 로그인이 필요한 주소 (익명 로그인 토큰도 그대로 통합니다) ----

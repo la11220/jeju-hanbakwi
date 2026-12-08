@@ -47,6 +47,20 @@ class MarkButtons extends StatelessWidget {
                 _toast(context, '${spot.name} — ${marked ? '북마크에서 뺐어요' : '북마크했어요'}.');
               },
             ),
+            // 내 동선: 하트나 북마크한 촬영지에만 나옵니다(웹과 같은 규칙)
+            if (liked || marked)
+              IconButton(
+                tooltip: '${spot.name} ${marks.inRoute(spot.id) ? '내 동선에서 빼기' : '내 동선에 넣기'}',
+                isSelected: marks.inRoute(spot.id),
+                icon: const Icon(Icons.route, color: AppColors.muted),
+                selectedIcon: const Icon(Icons.route, color: Color(0xFF16A34A)),
+                onPressed: () async {
+                  final on = !marks.inRoute(spot.id);
+                  await marks.toggleRoute(spot.id);
+                  if (!context.mounted) return;
+                  _toast(context, '${spot.name} — ${on ? '내 동선에 넣었어요' : '내 동선에서 뺐어요'}.');
+                },
+              ),
           ],
         );
       },

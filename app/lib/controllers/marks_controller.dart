@@ -21,6 +21,9 @@ class MarksController extends ChangeNotifier with SafeNotifier {
   Set<int> liked = {};
   Set<int> marked = {};
 
+  /// 내 동선: 촬영지를 넣은 순서대로. 이 기기에만 저장합니다(웹과 같은 규칙).
+  Set<int> route = {};
+
   /// true 면 하트가 서버에 저장되는 중(서버와 맞춘 상태), false 면 이 기기에만.
   bool serverMode = false;
 
@@ -31,6 +34,7 @@ class MarksController extends ChangeNotifier with SafeNotifier {
   Future<void> init() async {
     liked = await store.read(LocalMarks.likedKey);
     marked = await store.read(LocalMarks.markedKey);
+    route = await store.read(LocalMarks.routeKey);
     notifyListeners();
     await syncLikes();
   }
@@ -89,6 +93,10 @@ class MarksController extends ChangeNotifier with SafeNotifier {
 
   /// 북마크하기/빼기. 기기에만 저장합니다.
   Future<void> toggleMark(int id) => _apply(LocalMarks.markedKey, marked, id, !marked.contains(id));
+
+  /// 내 동선에 넣기/빼기. 넣은 순서가 코스 순서가 됩니다.
+  bool inRoute(int id) => route.contains(id);
+  Future<void> toggleRoute(int id) => _apply(LocalMarks.routeKey, route, id, !route.contains(id));
 
   Future<void> _apply(String key, Set<int> set, int id, bool on) async {
     on ? set.add(id) : set.remove(id);

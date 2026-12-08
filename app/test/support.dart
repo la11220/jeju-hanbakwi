@@ -1,5 +1,27 @@
 import 'package:jeju_hanbakwi/api/api_client.dart';
 import 'package:jeju_hanbakwi/models/spot.dart';
+import 'package:jeju_hanbakwi/models/weather.dart';
+
+/// 테스트용 날씨 한 벌(docs/api.md 의 Weather 모양): 제주시 · 서귀포시, 오늘 · 내일 · 7일 중 2일, 특보 1건
+Weather sampleWeather() => Weather.fromJson({
+      'rainy_today': false,
+      'message': '오늘은 대체로 맑아요.',
+      'advisories': <Map<String, dynamic>>[],
+      'kma_alerts': [
+        {'kind': '강풍', 'level': '주의보', 'area': '제주도', 'issued_at': '', 'effective_at': '', 'text': '강풍주의보 (제주도)'},
+      ],
+      'kma_ok': true,
+      'areas': [
+        for (final area in ['제주시', '서귀포시'])
+          {
+            'area': area,
+            'days': [
+              {'date': '2026-12-08', 'label': '맑음', 'icon': 'sun', 'temp_min': 2.0, 'temp_max': 9.0, 'rain_prob': 10},
+              {'date': '2026-12-09', 'label': '비', 'icon': 'rain', 'temp_min': 4.0, 'temp_max': 8.0, 'rain_prob': 70},
+            ],
+          },
+      ],
+    });
 
 /// 테스트에서 쓰는 촬영지 JSON (docs/api.md 의 Spot 모양).
 Map<String, dynamic> spotJson({
@@ -69,6 +91,16 @@ class FakeApi extends ApiClient {
     calls.add('spots');
     if (failSpots) throw const ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
     return spots;
+  }
+
+  /// 날씨 주소. 기본은 실패(서버 없음)로 두어 화면 테스트가 안내 문구를 보게 합니다.
+  bool failWeather = true;
+
+  @override
+  Future<Weather> getWeather() async {
+    calls.add('weather');
+    if (failWeather) throw const ApiException('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.');
+    return sampleWeather();
   }
 
   @override

@@ -76,7 +76,11 @@ class SceneSpot {
     this.pet,
     this.able,
     this.notice,
+    this.likes = 0,
   });
+
+  /// 하트 수(서버). BEST 촬영지 순서를 정할 때 씁니다.
+  final int likes;
 
   /// 풍경 이름(그림·글자에 씀)
   String get kind => scenery;
@@ -134,6 +138,7 @@ SceneSpot? toSceneSpot(Spot spot) {
     photoUrl: hasPhoto ? spot.imageUrl : null,
     photoCredit: hasPhoto ? spot.imageCredit : null,
     photoSource: hasPhoto ? spot.imageSourceUrl : null,
+    likes: spot.likeCount,
     visit: SceneVisit(
       address: spot.roadAddress,
       hours: spot.hours,
@@ -155,8 +160,43 @@ SceneSpot? toSceneSpot(Spot spot) {
 List<SceneSpot> toSceneSpots(List<Spot> spots) => spots.map(toSceneSpot).whereType<SceneSpot>().toList();
 
 /// 풍경 화면: 고른 풍경 + 고른 작품('전체' 면 모든 작품)의 촬영지
-List<SceneSpot> filterScenery(List<SceneSpot> all, {required String scenery, required String work}) =>
-    all.where((s) => (scenery == allSceneries || s.scenery == scenery) && (work == allWorks || s.work == work)).toList();
+List<SceneSpot> filterScenery(List<SceneSpot> all, {required String scenery, required String work, String mood = allMoods}) =>
+    all
+        .where((s) =>
+            (scenery == allSceneries || s.scenery == scenery) &&
+            (work == allWorks || s.work == work) &&
+            (mood == allMoods || moodOf(s).contains(mood)))
+        .toList();
+
+/// 분위기 칩의 '전체'
+const String allMoods = '전체';
+
+/// 분위기 칩 세 가지. 장소의 성격으로 짐작한 처음 기준이라 확인해서 고쳐 주세요(웹 시안 MOOD_TAGS 와 같음).
+const List<String> moodTags = ['비 오는 날', '아이 동반', '나홀로 힐링'];
+
+/// 촬영지 이름 → 분위기 (웹 시안 MOOD 표와 같음)
+const Map<String, List<String>> _moodByName = {
+  '벵뒤굴': ['비 오는 날'],
+  '카페 서연의집': ['비 오는 날', '나홀로 힐링'],
+  '봄날카페': ['비 오는 날'],
+  '에브리바디빈티지': ['비 오는 날'],
+  '5·16도로 숲터널': ['비 오는 날', '나홀로 힐링'],
+  '관음사': ['비 오는 날', '나홀로 힐링'],
+  '서귀포 치유의 숲': ['비 오는 날', '아이 동반', '나홀로 힐링'],
+  '제주민속오일시장': ['비 오는 날', '아이 동반'],
+  '고성오일시장': ['비 오는 날', '아이 동반'],
+  '제주돌문화공원': ['아이 동반'],
+  '월정리 밭담테마공원 바닷가': ['아이 동반'],
+  '광치기해변': ['아이 동반'],
+  '새연교': ['아이 동반'],
+  '한담해안산책로': ['아이 동반', '나홀로 힐링'],
+  '아끈다랑쉬오름': ['나홀로 힐링'],
+  '금오름': ['나홀로 힐링'],
+  '오조포구': ['나홀로 힐링'],
+  '비양도': ['나홀로 힐링'],
+};
+
+List<String> moodOf(SceneSpot s) => _moodByName[s.name] ?? const [];
 
 /// 작품 칩의 '전체'
 const String allWorks = '전체';

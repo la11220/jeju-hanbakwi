@@ -16,7 +16,8 @@ import 'works_screen.dart';
 class HomeShell extends StatelessWidget {
   const HomeShell({super.key});
 
-  static const _pages = <Widget>[HomeScreen(), WorksScreen(), RouteScreen(), SceneryScreen(), MyScreen()];
+  // 탭 순서는 웹 시안과 같습니다: 작품 · 동선 · 홈 · 풍경 · 마이페이지 (AppTab 순서와 맞춰 둡니다)
+  static const _pages = <Widget>[WorksScreen(), RouteScreen(), HomeScreen(), SceneryScreen(), MyScreen()];
 
   @override
   Widget build(BuildContext context) {
@@ -67,9 +68,9 @@ class HomeShell extends StatelessWidget {
               selectedIndex: shell.tab.index,
               onDestinationSelected: (i) => shell.goTab(AppTab.values[i]),
               destinations: [
-                const NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: '홈'),
                 const NavigationDestination(icon: Icon(Icons.movie_outlined), selectedIcon: Icon(Icons.movie), label: '작품'),
                 const NavigationDestination(icon: Icon(Icons.route_outlined), selectedIcon: Icon(Icons.route), label: '동선'),
+                const NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: '홈'),
                 const NavigationDestination(icon: Icon(Icons.landscape_outlined), selectedIcon: Icon(Icons.landscape), label: '풍경'),
                 NavigationDestination(
                   icon: Badge(isLabelVisible: count > 0, label: Text('$count'), child: const Icon(Icons.person_outline)),

@@ -31,7 +31,7 @@ void main() {
     await pumpApp(tester, api: FakeApi(failSpots: true));
     expect(find.text('내가 제주를 알려줄게.'), findsOneWidget);
     expect(find.text('제주는 이런 곳이에요'), findsOneWidget);
-    expect(find.text('한라산'), findsOneWidget);
+    expect(find.text('제주는요'), findsOneWidget); // 한라산 등 여섯 주제는 '제주는요' 안에 묶입니다
   });
 
   testWidgets('홈: 주제 버튼을 누르면 설명이 바뀌고, 제주 팁에 탐나는전이 보인다', (tester) async {
@@ -42,7 +42,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('탐나는전'), findsOneWidget);
     expect(find.text('옷차림'), findsNothing);
-    await tester.tap(find.text('한라산'));
+    await tester.tap(find.text('제주는요'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(InkWell, '한라산'));
     await tester.pumpAndSettle();
     expect(find.text('정상 코스'), findsOneWidget);
   });
@@ -69,20 +71,21 @@ void main() {
     expect(find.text('김녕해변'), findsNothing);
   });
 
-  testWidgets('풍경: 칩으로 거르고, 없는 조합은 귤복이 안내와 "모든 작품 보기"', (tester) async {
+  testWidgets('풍경: 칩으로 거르고, 없는 조합은 귤복이 안내와 "전체 보기"', (tester) async {
     await pumpApp(tester);
     await goTab(tester, '풍경');
     expect(find.textContaining('전체 · '), findsOneWidget); // 처음 열면 풍경 '전체'
-    await tester.tap(find.widgetWithText(ChoiceChip, '바다'));
+    await tester.tap(find.widgetWithText(InkWell, '바다'));
     await tester.pumpAndSettle();
     expect(find.text('바다 · 2곳'), findsOneWidget);
     expect(find.text('2화'), findsNothing); // 산인 성산일출봉은 바다 칩에서 안 보임
     expect(find.text('회차 확인 중'), findsNothing);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, '우리들의 블루스'));
+    // 작품 칩은 풍경 화면에서 뺐으므로, 없는 검색어로 빈 결과를 만듭니다
+    await tester.enterText(find.byType(TextField), 'zzzz없는검색');
     await tester.pumpAndSettle();
     expect(find.text('아직 이 조합은 없어요'), findsOneWidget);
-    await tester.tap(find.text('모든 작품 보기'));
+    await tester.tap(find.text('전체 보기'));
     await tester.pumpAndSettle();
     expect(find.text('바다 · 2곳'), findsOneWidget);
   });
@@ -90,7 +93,7 @@ void main() {
   testWidgets('풍경 카드: 줄거리는 접혀 있고 눌러야 보인다, 방문 정보도 접힘', (tester) async {
     await pumpApp(tester);
     await goTab(tester, '풍경');
-    await tester.tap(find.widgetWithText(ChoiceChip, '산'));
+    await tester.tap(find.widgetWithText(InkWell, '산'));
     await tester.pumpAndSettle();
     expect(find.text('애순과 관식의 어린 시절 장면.'), findsNothing);
     await tester.tap(find.textContaining('어떤 장면인지 보기', findRichText: true));
@@ -170,7 +173,7 @@ void main() {
     api.failSpots = false;
     await tester.tap(find.text('다시 시도'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, '바다'));
+    await tester.tap(find.widgetWithText(InkWell, '바다'));
     await tester.pumpAndSettle();
     expect(find.text('바다 · 2곳'), findsOneWidget);
   });

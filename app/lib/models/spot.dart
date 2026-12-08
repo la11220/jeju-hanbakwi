@@ -66,11 +66,16 @@ class Spot {
     this.barrierFreeSource,
     this.entryNotice,
     this.entryNoticeSource,
+    this.likeCount = 0,
   });
+
+  /// 하트 수(서버 like_count). BEST 촬영지를 고를 때 씁니다.
+  final int likeCount;
 
   factory Spot.fromJson(Map<String, dynamic> json) {
     return Spot(
       id: json['id'] as int,
+      likeCount: (json['like_count'] ?? 0) as int,
       title: json['title'] as String,
       category: (json['category'] ?? '') as String,
       area: (json['area'] ?? '') as String,

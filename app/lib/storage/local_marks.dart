@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 abstract class LocalMarks {
   static const likedKey = 'liked';
   static const markedKey = 'marked';
+  // 내 동선: 넣은 순서대로 저장합니다(Set 은 넣은 순서를 지키므로 같은 저장 방식을 씁니다).
+  static const routeKey = 'myRoute';
 
   Future<Set<int>> read(String key);
   Future<void> write(String key, Set<int> ids);

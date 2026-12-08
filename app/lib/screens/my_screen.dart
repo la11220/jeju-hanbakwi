@@ -45,6 +45,15 @@ class MyScreen extends StatelessWidget {
                         title: '북마크한 촬영지',
                         list: spots.where((s) => marks.isMarked(s.id)).toList(),
                       ),
+                      const SizedBox(height: 20),
+                      // 내 동선: 넣은 순서가 코스 순서입니다(웹의 내 동선 패널과 같음). 지도는 아직 없습니다.
+                      _MyList(
+                        icon: const Icon(Icons.route, color: Color(0xFF16A34A), size: 20),
+                        label: '내 동선',
+                        title: '내 동선',
+                        emptyMessage: '아직 내 동선에 넣은 촬영지가 없어요.\n하트나 북마크한 촬영지의 내 동선 버튼을 눌러 보세요.',
+                        list: [for (final id in marks.route) ...spots.where((s) => s.id == id)],
+                      ),
                     ],
                   ),
                 ),
@@ -58,11 +67,12 @@ class MyScreen extends StatelessWidget {
 }
 
 class _MyList extends StatelessWidget {
-  const _MyList({required this.icon, required this.label, required this.title, required this.list});
+  const _MyList({required this.icon, required this.label, required this.title, required this.list, this.emptyMessage});
   final Widget icon;
   final String label;
   final String title;
   final List<SceneSpot> list;
+  final String? emptyMessage; // 비었을 때 안내 문구(없으면 기본 문구)
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +91,7 @@ class _MyList extends StatelessWidget {
         if (list.isEmpty)
           GyulEmpty(
             title: '아직 비어 있어요',
-            message: '아직 $label를 누른 촬영지가 없어요.\n촬영지 카드의 $label 버튼을 눌러 보세요.',
+            message: emptyMessage ?? '아직 $label를 누른 촬영지가 없어요.\n촬영지 카드의 $label 버튼을 눌러 보세요.',
             actionLabel: '촬영지 둘러보기',
             onAction: () => shell.goTab(AppTab.scenery),
           )
