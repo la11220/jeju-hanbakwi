@@ -34,6 +34,7 @@ async function forward(req: NextRequest, ctx: Ctx) {
       headers: { Authorization: `Bearer ${got.session.access_token}`, "Content-Type": "application/json" },
       body: hasBody ? await req.text() : undefined,
       cache: "no-store",
+      signal: AbortSignal.timeout(10_000), // 서버가 멈춰도 화면이 무한정 기다리지 않게 (api.ts 의 일반 요청과 같은 10초)
     });
   } catch {
     return NextResponse.json({ error: "서버에 연결하지 못했어요." }, { status: 502 });

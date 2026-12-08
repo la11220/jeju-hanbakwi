@@ -48,6 +48,7 @@ async function authRequest(path: string, body: object): Promise<Session> {
     headers: { apikey: ANON_KEY, "Content-Type": "application/json" },
     body: JSON.stringify(body),
     cache: "no-store",
+    signal: AbortSignal.timeout(10_000), // Supabase 가 멈춰도 10초 뒤에는 오류로 돌려보냄
   });
   if (!res.ok) throw new Error(`익명 로그인 실패 (${res.status})`);
   const session = toSession(await res.json(), Math.floor(Date.now() / 1000));

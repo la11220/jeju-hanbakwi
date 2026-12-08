@@ -332,7 +332,8 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .steps .step{opacity:.55;transition:opacity .3s}
 .steps .step.is-now{opacity:1}
 .pin.on{background:var(--route);color:var(--bg);transform:scale(1.25);transition:transform .2s}
-.mapcard .map{width:100%;height:360px;display:block;border-radius:10px;overflow:hidden}
+/* isolation: Leaflet 의 컨트롤(+/−)과 타일 칸이 z-index 1000 으로 헤더(z 5) 위로 새지 않게 이 지도 안에 가둡니다. */
+.mapcard .map{width:100%;height:360px;display:block;border-radius:10px;overflow:hidden;isolation:isolate}
 /* 마이페이지 지도·목록 전환 · 실제 지도 번호 핀 · 분위기 칩 */
 .lv{display:flex;gap:6px;margin:-4px 0 10px}
 .mymap{height:320px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
