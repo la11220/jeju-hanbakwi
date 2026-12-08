@@ -64,3 +64,19 @@ if __name__=="__main__":
     box=(420,260,512,420)
     w=Image.new("RGBA",b.size,(255,255,255,255));w.alpha_composite(b)
     w.crop(box).resize((368,640),Image.LANCZOS).save("hole2.png")
+
+def make_ring(y0=298,y1=352):
+    # 팔 안쪽(몸통 쪽) 가장자리에 붙일 진한 갈색 테두리. 몸통 테두리와 같은 굵기·색
+    ring=Image.new("RGBA",g.size,(0,0,0,0));rp=ring.load()
+    for y in range(y0,y1):
+        for x in range(425,W):
+            c=0
+            for sy in range(4):
+                for sx in range(4):
+                    d=math.hypot(x+(sx+.5)/4-cx,y+(sy+.5)/4-cy)
+                    if R-T<=d<=R+1.0: c+=1
+            if c:
+                # 위아래 끝은 서서히 사라지게
+                f=min(1,(y-y0)/5,(y1-y)/3)
+                rp[x,y]=(63,36,36,int(255*c/16*max(0,f)))
+    return ring

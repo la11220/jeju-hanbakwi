@@ -22,32 +22,29 @@ w=wave.open("work/voice.wav");raw=array.array('h');raw.frombytes(w.readframes(w.
 def amp(t):
     a=int(t*sr);seg=raw[a:a+int(sr/FPS)]
     return min(1,(math.sqrt(sum(x*x for x in seg[::4])/max(1,len(seg[::4]))) if len(seg) else 0)/5000)
-# 자막 조각(문장 -> 26자 이하 덩어리, 글자 수 비례 시간)
-def chunks(s,mx=26):
-    # 쉼표 단위로 나누되, 짧은 조각은 앞뒤와 합치고 긴 조각은 띄어쓰기 중간에서 균형 있게 자른다
-    parts=[p.strip() for p in re.split(r"(?<=[,!?.])\s*",s) if p.strip()]
-    m=[]
-    for p in parts:
-        if m and (len(m[-1])<8 or len(p)<8) and len(m[-1])+1+len(p)<=mx+6: m[-1]+=" "+p
-        else: m.append(p)
-    out=[]
-    for p in m:
-        while len(p)>mx+4:
-            mid=len(p)//2; sp=[k for k,c in enumerate(p) if c==" "]
-            k=min(sp,key=lambda x:abs(x-mid)) if sp else mid
-            out.append(p[:k].strip()); p=p[k:].strip()
-        out.append(p)
-    return out
+# 자막: 원본 자막 조각(cues.srt) 그대로, 시간은 음성의 문장 경계 안에서 글자 수에 비례해 배정
+from script import SLIDE_CUES
 subs=[]
+def nsp(s): return len(re.sub(r"\s","",s))
 for i,bs in enumerate(B):
-    for (a,b,txt) in bs:
-        cs=chunks(txt); tot=sum(len(c) for c in cs); x=a
-        for c in cs:
-            l=(b-a)*len(c)/tot; subs.append((starts[i]+LEAD+x-0.0, starts[i]+LEAD+x+l, c)); x+=l
+    cues=SLIDE_CUES[i]
+    # 비공백 글자 위치 -> 시간 (문장별 선형)
+    tl=[];c0=0
+    for (a,b_,txt) in bs:
+        n=nsp(txt);tl.append((c0,c0+n,a,b_));c0+=n
+    total=c0;assert total==sum(nsp(c) for c in cues),(i+1,total,sum(nsp(c) for c in cues))
+    def at(c):
+        for (s0,s1,a,b_) in tl:
+            if c<=s1 or (s0,s1,a,b_)==tl[-1]: return a+(b_-a)*(c-s0)/max(1,s1-s0)
+    pos=0;ranges=[]
+    for c in cues: ranges.append((pos,pos+nsp(c)));pos+=nsp(c)
+    for k,c in enumerate(cues):
+        a=at(ranges[k][0]); e=at(ranges[k+1][0]) if k+1<len(cues) else at(ranges[k][1])
+        subs.append((starts[i]+LEAD+a,starts[i]+LEAD+e,c))
 def ts(t): return f"{int(t//3600):02}:{int(t%3600//60):02}:{int(t%60):02},{int(t%1*1000):03}"
 open("work/subs.srt","w",encoding="utf-8").write("\n".join(f"{k+1}\n{ts(a)} --> {ts(b)}\n{c}\n" for k,(a,b,c) in enumerate(subs)))
 # 그림
-SL="slides/슬라이드%d.PNG"
+SL="s6/슬라이드%d.PNG"
 _g=Image.open("gyul.png").convert("RGBA");gy=Image.new("RGBA",(_g.width+90,_g.height),(0,0,0,0));gy.paste(_g,(0,0))  # 오른쪽 여백: 팔을 들어도 안 잘리게
 bg_cache={}
 # 오른팔만 떼어 어깨 기준으로 흔들기
@@ -57,6 +54,9 @@ ARM=Image.new("RGBA",gy.size,(0,0,0,0));ARM.paste(gy,(0,0),_m)
 _a=gy.split()[3].point(lambda v:v);_a.paste(0,(0,0),_m)
 from fix import make_body  # 팔을 떼어 낸 자리를 몸통 색·테두리로 메운 몸통
 BODY=Image.new('RGBA',gy.size,(0,0,0,0));BODY.paste(make_body(),(0,0))
+from fix import make_ring
+_ring=Image.new('RGBA',gy.size,(0,0,0,0));_ring.paste(make_ring(),(0,0))
+ARM=Image.alpha_composite(ARM,_ring)  # 팔 안쪽 테두리 추가
 _arm_cache={}
 def sprite(ang):
     k=round(ang)
@@ -75,17 +75,18 @@ def bg(i):
     d.text((1780,100),f"{i+1} / {N}",font=ImageFont.truetype("C:/Windows/Fonts/malgun.ttf",26),fill=(150,120,90),anchor="mm")
     return im
 FS=ImageFont.truetype("C:/Windows/Fonts/malgunbd.ttf",54)
+BOB_AMP=14.0
+SPR_W=int(290*gy.width/512);SPR_H=int(290*485/512)
+SPR=gy.resize((SPR_W,SPR_H+2),Image.LANCZOS)  # 위아래 1px 여유
 def frame(t,idx):
     i=min(idx,N-1)
     if i not in bg_cache: bg_cache[i]=bg(i)
     im=bg_cache[i].copy()
-    speaking=any(a<=t<=b for (a,b,c) in subs); A=amp(t)
-    # 귤복이: 말할 때 통통 + 소리 크기만큼 늘어남
-    bob=abs(math.sin(t*4.5))*8*(0.4+A) if speaking else math.sin(t*2)*3
-    s=1.0; w0=int(290*s*gy.width/512);h0=int(290*485/512*s)
-    ang=(4+20*(0.5+0.5*math.sin(t*3.5))) if speaking else 0
-    g=sprite(ang).resize((w0,h0),Image.LANCZOS)
-    im.paste(g,(1735-int(290*s)//2,830-h0-int(bob)+20),g)
+    # 귤복이: 2초 주기로 위로 1초, 아래로 1초(부드러운 코사인 곡선), 소리·말 여부와 상관없이 일정
+    bob=BOB_AMP*(0.5-0.5*math.cos(2*math.pi*t/2.0))        # 0 -> 최대 -> 0
+    yf=830-SPR_H+20-bob; iy=math.floor(yf); fy=yf-iy         # 소수점 이동은 보간으로 처리해 떨림 방지
+    g=SPR.transform(SPR.size,Image.AFFINE,(1,0,0,0,1,-fy),resample=Image.BICUBIC)
+    im.paste(g,(1735-290//2,iy),g)
     # 말풍선 꼬리 없는 자막 막대
     cur=[c for (a,b,c) in subs if a<=t<b]
     if cur:
