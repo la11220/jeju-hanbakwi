@@ -16,6 +16,8 @@ export default function HomePage() {
 
   return (
     <div className="space-y-8">
+      {/* 지도 배경은 홈에만 둡니다(다른 화면에서는 없음) */}
+      <div aria-hidden="true" className="map-backdrop" />
       <section className="space-y-4 pt-2">
         <h1 className="text-3xl font-extrabold md:text-4xl">{BRAND.greeting}</h1>
         <SearchBar onSearch={(q) => router.push(`/explore${buildQuery({ q })}`)} />

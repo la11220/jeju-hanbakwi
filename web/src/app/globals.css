@@ -40,7 +40,7 @@ body {
   height: 20dvh;
   z-index: -1;
   pointer-events: none;
-  background: url("/img/jeju-map-bg.webp") center bottom / cover no-repeat;
+  background: url("/img/jeju-map-bg-wide.webp") center / cover no-repeat;
 }
 .map-backdrop::before {
   content: "";
