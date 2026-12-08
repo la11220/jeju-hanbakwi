@@ -284,11 +284,18 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 
 /* 카드 */
 .count{color:var(--muted);font-size:.9rem;margin:14px 0}
+.countrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.countrow .lv{margin:0}
+/* 보기 방식 아이콘 버튼: 고른 쪽은 주황 테두리 */
+.lv-btn{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--muted);display:grid;place-items:center;padding:0}
+.lv-btn svg{width:18px;height:18px;fill:currentColor}
+.lv-btn[aria-pressed="true"]{border-color:var(--tangerine);color:var(--tangerine)}
 /* BEST: 풍경·분위기가 '전체'일 때 하트 많은 순 1~3위 */
 .best{margin:14px 0 0}
 .best h3{font-size:1rem;margin:0 0 10px}
 .best .grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.grid.list{grid-template-columns:minmax(0,1fr)}
 .card{border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);transition:box-shadow .15s}
 .card:hover{box-shadow:0 6px 20px rgba(0,0,0,.07)}
 .card .art{height:120px;background:var(--cs);position:relative;color:var(--c)}
@@ -722,7 +729,14 @@ body[data-view="home"] footer{display:none}
       <div class="bar" id="moodBar"><span class="label">분위기</span></div>
     </div>
     <section class="best" id="best" aria-labelledby="best-title" hidden></section>
-    <p class="count" id="count"></p>
+    <!-- 보기 방식 아이콘은 개수 줄의 오른쪽에 둡니다. 바둑식 = 카드 격자(기본), 나열식 = 한 줄에 하나씩 -->
+    <div class="countrow">
+      <p class="count" id="count"></p>
+      <div class="lv" id="layoutBar" role="group" aria-label="촬영지 보기 방식">
+        <button class="lv-btn" type="button" data-layout="go" aria-pressed="true" aria-label="바둑식" title="바둑식"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></button>
+        <button class="lv-btn" type="button" data-layout="list" aria-pressed="false" aria-label="나열식" title="나열식"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="3" rx="1.5"/><rect x="4" y="10.5" width="16" height="3" rx="1.5"/><rect x="4" y="16" width="16" height="3" rx="1.5"/></svg></button>
+      </div>
+    </div>
     <div class="grid" id="grid"></div>
   </section>
 
@@ -1142,7 +1156,7 @@ const credit = s => s.photo.source
 
 const $ = s => document.querySelector(s);
 // likeMode: "server" 면 하트를 서버 찜에도 저장, "local" 이면 이 브라우저에만 (서버에 닿지 못할 때)
-const state = {view:"home", scenery:"바다", work:"전체", mood:"전체", area:"seogwipo-east", day:1, dayOf:null, liked:new Set(), marked:new Set(), likeMode:"local", myView:{liked:"list", marked:"list"}, route:[]};
+const state = {view:"home", scenery:"바다", work:"전체", mood:"전체", area:"seogwipo-east", day:1, dayOf:null, liked:new Set(), marked:new Set(), likeMode:"local", myView:{liked:"list", marked:"list"}, route:[], sceneryLayout:"go"};
 // 하트·북마크는 이 브라우저에만 저장합니다. (예전 '찜' 목록은 하트로 옮겨 읽습니다)
 try {
   const read = k => JSON.parse(localStorage.getItem(k) || "[]");
@@ -1638,6 +1652,9 @@ const STEP_WHY = {
 
 // ---------- 화면별 그리기 ----------
 function renderScenery(){
+  // 보기 방식: 나열식이면 격자를 한 줄짜리로 바꿉니다.
+  $("#grid").classList.toggle("list", state.sceneryLayout==="list");
+  document.querySelectorAll("[data-layout]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.layout===state.sceneryLayout)));
   document.querySelectorAll("[data-scenery]").forEach(b => b.setAttribute("aria-pressed", b.dataset.scenery===state.scenery));
   document.querySelectorAll("[data-mood]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mood===state.mood));
   // 검색어가 있으면 풍경·분위기 선택과 상관없이 전체 촬영지에서 찾습니다.
@@ -2174,11 +2191,19 @@ Object.entries(SCENERY).forEach(([k,c]) => $("#sceneryBar").insertAdjacentHTML("
   `<button class="chip" data-scenery="${k}" style="--c:var(--${c});--cs:var(--${c}-soft)">${k}</button>`));
 ["전체", ...MOOD_TAGS].forEach(k => $("#moodBar").insertAdjacentHTML("beforeend",
   `<button class="chip" data-mood="${k}">${k}</button>`));
+$("#layoutBar").addEventListener("click", e => {
+  const b = e.target.closest("[data-layout]");
+  if (!b) return;
+  state.sceneryLayout = b.dataset.layout;
+  renderScenery();
+});
 renderSeason();
 setMyNote();
 renderSummary();
 $("#asofFooter").textContent = `정보 기준일: ${INFO_DATE}`;
-openFromHash();
+// 처음 열면 홈부터 보입니다. 챗봇 카드 링크(#spot/번호)만 그 촬영지로 바로 연결합니다.
+if (location.hash.startsWith("#spot/")) openFromHash();
+else { history.replaceState(null, "", location.pathname + location.search); setView("home"); }
 
 // ---------- 서버 DB 의 촬영지로 바꾸기 ----------
 // 웹(Next.js)의 /scene-data 가 FastAPI 서버 → DB 에서 받아 온 촬영지를 줍니다.
