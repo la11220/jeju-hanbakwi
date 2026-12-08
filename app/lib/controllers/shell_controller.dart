@@ -9,9 +9,11 @@ enum AppTab { home, works, route, scenery, my }
 /// 예: 작품 카드의 "촬영지 보기" → 풍경 탭으로 가면서 작품을 골라 둠
 class ShellController extends ChangeNotifier {
   AppTab tab = AppTab.home;
-  String scenery = '바다';
+  String scenery = allSceneries;
   String work = allWorks;
   String area = 'seogwipo-east';
+  /// 풍경 목록 보기: true = 바둑식(카드 격자, 기본), false = 나열식(한 줄에 하나)
+  bool gridView = true;
 
   void goTab(AppTab next) {
     tab = next;
@@ -25,6 +27,11 @@ class ShellController extends ChangeNotifier {
 
   void selectWork(String value) {
     work = value;
+    notifyListeners();
+  }
+
+  void selectGridView(bool value) {
+    gridView = value;
     notifyListeners();
   }
 

@@ -156,13 +156,17 @@ List<SceneSpot> toSceneSpots(List<Spot> spots) => spots.map(toSceneSpot).whereTy
 
 /// 풍경 화면: 고른 풍경 + 고른 작품('전체' 면 모든 작품)의 촬영지
 List<SceneSpot> filterScenery(List<SceneSpot> all, {required String scenery, required String work}) =>
-    all.where((s) => s.scenery == scenery && (work == allWorks || s.work == work)).toList();
+    all.where((s) => (scenery == allSceneries || s.scenery == scenery) && (work == allWorks || s.work == work)).toList();
 
 /// 작품 칩의 '전체'
 const String allWorks = '전체';
 
+/// 풍경 칩의 '전체' (웹 시안과 같이 처음 열면 모든 풍경을 보여 줍니다)
+const String allSceneries = '전체';
+
 /// 작품 카드의 "촬영지 보기": 그 작품의 촬영지가 있는 풍경으로 맞춰 '결과 없음'이 먼저 뜨지 않게 합니다.
 String sceneryForWork(List<SceneSpot> all, {required String work, required String current}) {
+  if (current == allSceneries) return current;
   if (all.any((s) => s.work == work && s.scenery == current)) return current;
   for (final k in sceneries.keys) {
     if (all.any((s) => s.work == work && s.scenery == k)) return k;

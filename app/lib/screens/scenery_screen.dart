@@ -28,7 +28,7 @@ class SceneryScreen extends StatelessWidget {
                 const ViewHead(title: '풍경', sub: Brand.scenerySub),
                 _ChipRow(
                   label: '풍경',
-                  options: [for (final k in sceneries.keys) (k, k)],
+                  options: [(allSceneries, '전체'), for (final k in sceneries.keys) (k, k)],
                   selected: shell.scenery,
                   onSelect: shell.selectScenery,
                 ),
@@ -56,10 +56,29 @@ class SceneryScreen extends StatelessWidget {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text('${shell.scenery} · ${list.length}곳', style: const TextStyle(color: AppColors.muted)),
+                      Row(children: [
+                        Expanded(
+                          child: Text('${shell.scenery} · ${list.length}곳', style: const TextStyle(color: AppColors.muted)),
+                        ),
+                        _LayoutToggle(grid: shell.gridView, onSelect: shell.selectGridView),
+                      ]),
                       const SizedBox(height: 10),
-                      for (final s in list)
-                        Padding(padding: const EdgeInsets.only(bottom: 16), child: SceneCard(spot: s)),
+                      if (shell.gridView)
+                        // 바둑식: 폭에 맞춰 250px 안팎의 카드를 여러 칸에 놓습니다(웹 시안의 격자와 같음)
+                        LayoutBuilder(builder: (context, c) {
+                          const gap = 16.0;
+                          final cols = (c.maxWidth / 250).floor().clamp(1, 4);
+                          final w = (c.maxWidth - gap * (cols - 1)) / cols;
+                          return Wrap(
+                            spacing: gap,
+                            runSpacing: gap,
+                            children: [for (final s in list) SizedBox(width: w, child: SceneCard(spot: s))],
+                          );
+                        })
+                      else
+                        // 나열식: 한 줄에 카드 하나
+                        for (final s in list)
+                          Padding(padding: const EdgeInsets.only(bottom: 16), child: SceneCard(spot: s)),
                     ],
                   );
                 }),
@@ -67,6 +86,58 @@ class SceneryScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// 바둑식 · 나열식 보기 전환 아이콘 두 개(고른 쪽은 주황 테두리)
+class _LayoutToggle extends StatelessWidget {
+  const _LayoutToggle({required this.grid, required this.onSelect});
+  final bool grid;
+  final ValueChanged<bool> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      _LayoutButton(icon: Icons.grid_view, tip: '바둑식', selected: grid, onTap: () => onSelect(true)),
+      const SizedBox(width: 6),
+      _LayoutButton(icon: Icons.view_agenda_outlined, tip: '나열식', selected: !grid, onTap: () => onSelect(false)),
+    ]);
+  }
+}
+
+class _LayoutButton extends StatelessWidget {
+  const _LayoutButton({required this.icon, required this.tip, required this.selected, required this.onTap});
+  final IconData icon;
+  final String tip;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? AppColors.tangerine : AppColors.muted;
+    return Tooltip(
+      message: tip,
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: tip,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.box),
+          child: Container(
+            width: 36,
+            height: 36,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.bg,
+              borderRadius: BorderRadius.circular(AppRadius.box),
+              border: Border.all(color: selected ? AppColors.tangerine : AppColors.line, width: 1.5),
+            ),
+            child: Icon(icon, size: 18, color: color),
+          ),
+        ),
       ),
     );
   }

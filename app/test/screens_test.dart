@@ -63,7 +63,8 @@ void main() {
     expect(stripeColorOf('《웰컴투 삼달리》'), toneColor(Tone.oreum).$1);
     await tester.tap(find.text('제주 촬영지 1곳 보기 →').last); // 웰컴투 삼달리 (블루스도 1곳이라 마지막 카드)
     await tester.pumpAndSettle();
-    expect(find.text('바다 · 1곳'), findsOneWidget);
+    // 풍경 기본값이 '전체'라서 작품 카드에서 와도 풍경은 그대로 '전체'로 남습니다.
+    expect(find.text('전체 · 1곳'), findsOneWidget);
     expect(find.text('오조포구'), findsOneWidget);
     expect(find.text('김녕해변'), findsNothing);
   });
@@ -71,6 +72,9 @@ void main() {
   testWidgets('풍경: 칩으로 거르고, 없는 조합은 귤복이 안내와 "모든 작품 보기"', (tester) async {
     await pumpApp(tester);
     await goTab(tester, '풍경');
+    expect(find.textContaining('전체 · '), findsOneWidget); // 처음 열면 풍경 '전체'
+    await tester.tap(find.widgetWithText(ChoiceChip, '바다'));
+    await tester.pumpAndSettle();
     expect(find.text('바다 · 2곳'), findsOneWidget);
     expect(find.text('2화'), findsNothing); // 산인 성산일출봉은 바다 칩에서 안 보임
     expect(find.text('회차 확인 중'), findsNothing);
@@ -165,6 +169,8 @@ void main() {
     expect(find.text('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.'), findsOneWidget);
     api.failSpots = false;
     await tester.tap(find.text('다시 시도'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, '바다'));
     await tester.pumpAndSettle();
     expect(find.text('바다 · 2곳'), findsOneWidget);
   });

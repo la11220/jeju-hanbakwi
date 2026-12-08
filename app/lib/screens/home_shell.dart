@@ -41,7 +41,23 @@ class HomeShell extends StatelessWidget {
           ),
         ),
         // 탭을 오가도 스크롤 위치·접은 상자가 그대로 남도록 IndexedStack 으로 모두 들고 있습니다.
-        body: IndexedStack(index: shell.tab.index, children: _pages),
+        // 뒤에 제주 수채화 지도를 깔고, 그 위에 화면을 올립니다(웹 시안의 하단 지도 배경과 같은 그림).
+        // 그림은 폭에 맞춰 잘리지 않게 두고, 흰 막(70%)으로 글자 대비를 확보합니다.
+        body: Stack(fit: StackFit.expand, children: [
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: IgnorePointer(
+              child: AspectRatio(
+                aspectRatio: 1376 / 768,
+                child: Stack(fit: StackFit.expand, children: [
+                  Image.asset('assets/img/jeju-map-bg.webp', fit: BoxFit.fill),
+                  ColoredBox(color: AppColors.bg.withValues(alpha: 0.7)),
+                ]),
+              ),
+            ),
+          ),
+          IndexedStack(index: shell.tab.index, children: _pages),
+        ]),
         bottomNavigationBar: ListenableBuilder(
           listenable: Listenable.merge([scope.marks, scope.spots]),
           builder: (context, _) {
