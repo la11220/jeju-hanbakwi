@@ -293,6 +293,17 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | 작품 탭 묶음별 색상 통일 (2026-12-04) | ✅ `WorkKind` 에 묶음 색(`Tone`)을 두고 `WorksScreen` 의 묶음 제목 원형 표시·카드 왼쪽 색 띠·'제주 촬영지 보기' 버튼을 같은 묶음 색으로 통일(`scene_data.dart` · `works_screen.dart`). `flutter analyze` 0건 · `flutter test` 47건(묶음 4개 고유 색·같은 묶음 카드 색 일치 검증 추가) / ⏳ 앱 크롬·안드로이드 에뮬레이터 실화면 실행은 이번 작업에서 생략 |
 | 홈 제주 소개를 주제 탭으로 · [제주 팁] 추가 (2026-12-04) | ✅ `jejuFacts` → `JejuTopic`·`jejuTopics`(웹과 같은 내용), `HomeScreen` 에 주제 버튼(Wrap)과 설명 칸. `flutter analyze` 0건 · `flutter test` 48건(주제 버튼 전환·제주 팁 탐나는전 검증 추가) / ⏳ 앱 크롬·안드로이드 에뮬레이터 실화면 실행은 이번 작업에서 생략 |
 
+## GitHub 포트폴리오 정리 (2026-12-08)
+
+| 항목 | 상태 |
+|---|---|
+| 저장소 공개(Public) | ✅ `gh repo view` 로 PUBLIC 확인 |
+| README 맨 위 목차, 한 줄 소개, 배포 주소, 화면 사진 3장 | ✅ 배포 주소 200 확인, 사진은 `portfolio/screens/` |
+| README 에 쓴 기술 · 내가 한 일 · 막힌 것과 해결 | ✅ 발표 PPT 8~10쪽 내용으로 정리 |
+| `portfolio/` 에 발표 PPT · 시연 영상 · 자막 | ✅ |
+| 키 · 토큰 · `.env` 가 올라가지 않았는지 | ✅ 커밋 기록 전체에서 `.env`·`env.json` 0건, 키 모양 값은 테스트용 가짜 키 1건뿐 |
+| 프로필 첫 화면에 저장소 고정(Pin) | ⏳ GitHub 웹에서 사람이 할 일 |
+
 ## 확인하다 찾아 고친 것
 
 | 날짜 | 문제 | 원인과 수정 |
